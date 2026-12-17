@@ -14,7 +14,7 @@ An exhaustive, interactive, open Rust course in **28 modules (~340 hours)**. It 
 
 ## What makes it different
 
-- **Run and edit every example in your browser.** Code runs on the official Rust Playground (stable, edition 2024). The page shows the compiler's errors and warnings, the program's output and its exit status. A **🔬 Miri** switch runs code under Miri, which detects undefined behaviour in `unsafe` code. Examples that are *meant* not to compile are labelled with their error code, so you learn to read rustc's diagnostics.
+- **Run and edit every example in your browser.** Code runs on the official Rust Playground (stable, edition 2024). The page shows the compiler's errors and warnings, the program's output and its exit status. A **🔬 Miri** switch runs code under Miri, which detects undefined behaviour in `unsafe` code. Examples that are *meant* not to compile are labelled with their error code, so you learn to read rustc's diagnostics. Examples using popular crates (serde, rayon, tokio, anyhow, thiserror) run too, because the Playground provides them.
 - **Heavy use of graphics:**
   - **🧠 Step-through memory diagrams** show stack frames, heap blocks and pointer arrows line by line. Moved-from variables are struck through, and dropped values are marked as they're freed, so ownership becomes something you can *see*.
   - **Diagrams of every key idea:**
@@ -26,8 +26,8 @@ An exhaustive, interactive, open Rust course in **28 modules (~340 hours)**. It 
     - raw-pointer arithmetic and struct padding, with a `repr(C)` toggle;
     - a sorting visualiser, binary search and growth rates;
     - an edit-distance DP table, a cache simulator and Amdahl's law.
-- **A quiz after every concept**: 274 questions, single-answer and multiple-answer, each with an explanation.
-- **137 auto-graded coding exercises, one per concept.** Write Rust in the browser, press ▶ Run tests, and see exactly which checks pass. Every exercise is followed by a **full line-by-line explanation** of the solution.
+- **A quiz after every concept**: 277 questions, single-answer and multiple-answer, each with an explanation.
+- **141 auto-graded coding exercises, one per concept.** Write Rust in the browser, press ▶ Run tests, and see exactly which checks pass. Every exercise is followed by a **full line-by-line explanation** of the solution.
 - **An ambitious project after every module**, with a complete solution explained line by line:
   - Game of Life, a Sudoku solver, an ownership-tracing inventory, Gaussian elimination with `split_at_mut`;
   - a symbolic differentiator, a zero-copy JSON parser and a limit order book;
@@ -98,6 +98,7 @@ docs/           the generated website (do not edit by hand)
 ```rust panic         must compile cleanly and exit with a non-zero status
 ```rust miri          run with Miri ticked by default (unsafe-code examples)
 ```rust noexec        compiled only (network servers, long-running code)
+```rust crates        runs with crates.io crates the Playground provides (checked locally with cargo)
 ```rust norun         display only (external crates, multi-file layouts)
 
 :::quiz single | multi            :::answer Optional title         :::note / warn / deep / tip

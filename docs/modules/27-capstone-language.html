@@ -32,7 +32,7 @@
   <main class="content" id="main">
 <article class="module" data-module="27-capstone-language">
   <div class="module-hero">
-    <div class="kicker">Module 27 <span class="pill focus">★★★ Expert</span><span class="pill">⏱ 16 h</span><span class="pill">8 quizzes</span><span class="pill">4 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <div class="kicker">Module 27 <span class="pill focus">★★★ Expert</span><span class="pill">⏱ 16 h</span><span class="pill">8 quizzes</span><span class="pill">5 exercises</span><span class="pill">0 memory diagrams</span></div>
     <h1>Capstone: Building a Programming Language</h1>
     <p class="lede">Everything in the course, in one program. How languages are implemented - the pipeline from source text to tokens, syntax tree, bytecode and a virtual machine; a hand-written lexer; recursive-descent and Pratt parsing with precedence and associativity; abstract syntax trees as enums and passes over them such as constant folding; compiling to stack-machine bytecode with jump patching; and a VM with call frames, a value stack and good error messages. Project: Ferrite, a small but complete language with functions, recursion, loops, strings and line-numbered errors, in about 450 lines.</p>
     <div class="mod-score" data-mod="27-capstone-language"></div>
@@ -625,6 +625,152 @@ fn exec(code: &amp;[Op]) -&gt; Result&lt;Vec&lt;i64&gt;, String&gt; {
 <li><strong>L14–L16</strong> <code>Dup</code> copies the top without popping; <code>last()</code> returns <code>None</code> on an empty stack, and <code>?</code> turns that into an error instead of a panic.</li>
 <li><strong>L17–L21</strong> Binary operators pop the right operand first (it was pushed last).</li>
 <li><strong>L22–L23</strong> Unconditional and conditional jumps simply set the instruction pointer.</li>
+</ul></div></details></div>
+<div class="exercise" data-eid="27-capstone-language-ex5"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Compile an expression tree to stack code</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn compile(e: &amp;Expr, code: &amp;mut Vec&lt;Op&gt;)</code> that appends stack-machine instructions for an expression tree, so that executing them leaves the expression's value on the stack. Literals become <code>Push(n)</code>; variables become <code>Load(slot)</code> with the slot found in <code>vars</code> (the position of the name in the slice; unknown names give <code>Err("unknown variable x")</code>); binary operations compile their <strong>left operand, then their right operand, then the operator</strong>. The signature is <code>fn compile(e: &amp;Expr, vars: &amp;[&amp;str], code: &amp;mut Vec&lt;Op&gt;) -&gt; Result&lt;(), String&gt;</code>.</p></div><textarea class="ex-starter" hidden>#[derive(Debug, Clone, Copy, PartialEq)]
+enum Op { Push(i64), Load(usize), Add, Sub, Mul }
+
+enum Expr { Num(i64), Var(&amp;&#x27;static str), Bin(Box&lt;Expr&gt;, char, Box&lt;Expr&gt;) }
+
+fn compile(e: &amp;Expr, vars: &amp;[&amp;str], code: &amp;mut Vec&lt;Op&gt;) -&gt; Result&lt;(), String&gt; {
+    match e {
+        Expr::Num(n) =&gt; code.push(Op::Push(*n)),
+        Expr::Var(_) =&gt; code.push(Op::Load(0)),
+        Expr::Bin(a, op, b) =&gt; {
+            code.push(match op { &#x27;+&#x27; =&gt; Op::Add, &#x27;-&#x27; =&gt; Op::Sub, _ =&gt; Op::Mul });
+            compile(a, vars, code)?;
+            compile(b, vars, code)?;
+        }
+    }
+    Ok(())
+}</textarea><textarea class="ex-tests" hidden>fn run(code: &amp;[Op], env: &amp;[i64]) -&gt; i64 {
+    let mut st = Vec::new();
+    for op in code {
+        match *op {
+            Op::Push(n) =&gt; st.push(n),
+            Op::Load(s) =&gt; st.push(env[s]),
+            _ =&gt; { let b = st.pop().unwrap(); let a = st.pop().unwrap();
+                   st.push(match *op { Op::Add =&gt; a + b, Op::Sub =&gt; a - b, _ =&gt; a * b }); }
+        }
+    }
+    st.pop().unwrap()
+}
+fn bin(a: Expr, op: char, b: Expr) -&gt; Expr { Expr::Bin(Box::new(a), op, Box::new(b)) }
+
+fn main() {
+    use Expr::*;
+    let e = bin(bin(Num(2), &#x27;+&#x27;, Var(&quot;x&quot;)), &#x27;*&#x27;, bin(Var(&quot;y&quot;), &#x27;-&#x27;, Num(1)));   // (2 + x) * (y - 1)
+    let mut code = Vec::new();
+    check!(compile(&amp;e, &amp;[&quot;x&quot;, &quot;y&quot;], &amp;mut code).is_ok());
+    check_eq!(code, vec![Op::Push(2), Op::Load(0), Op::Add, Op::Load(1), Op::Push(1), Op::Sub, Op::Mul]);
+    check_eq!(run(&amp;code, &amp;[3, 10]), 45);
+    let mut c2 = Vec::new();
+    check_eq!(compile(&amp;bin(Num(8), &#x27;-&#x27;, Num(3)), &amp;[], &amp;mut c2).map(|_| run(&amp;c2, &amp;[])), Ok(5));
+    check_eq!(compile(&amp;Var(&quot;z&quot;), &amp;[&quot;x&quot;], &amp;mut Vec::new()), Err(&quot;unknown variable z&quot;.to_string()));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check!(compile(&amp;e, &amp;[&quot;x&quot;, &quot;y&quot;], &amp;mut code).is_ok());</code></li><li><code>check_eq!(code, vec![Op::Push(2), Op::Load(0), Op::Add, Op::Load(1), Op::Push(1), Op::Sub, Op::Mul]);</code></li><li><code>check_eq!(run(&amp;code, &amp;[3, 10]), 45);</code></li><li><code>check_eq!(compile(&amp;bin(Num(8), &#x27;-&#x27;, Num(3)), &amp;[], &amp;mut c2).map(|_| run(&amp;c2, &amp;[])), Ok(5));</code></li><li><code>check_eq!(compile(&amp;Var(&quot;z&quot;), &amp;[&quot;x&quot;], &amp;mut Vec::new()), Err(&quot;unknown variable z&quot;.to_string()));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">code</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="n">Op</span><span class="p">],</span><span class="w"> </span><span class="n">env</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">i64</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">op</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="o">*</span><span class="n">op</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Op</span><span class="p">::</span><span class="n">Push</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Op</span><span class="p">::</span><span class="n">Load</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">env</span><span class="p">[</span><span class="n">s</span><span class="p">]),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">pop</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">pop</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="ln"><span class="w">                   </span><span class="n">st</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="k">match</span><span class="w"> </span><span class="o">*</span><span class="n">op</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Add</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Sub</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">});</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">st</span><span class="p">.</span><span class="n">pop</span><span class="p">().</span><span class="n">unwrap</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">bin</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Expr</span><span class="p">,</span><span class="w"> </span><span class="n">op</span><span class="p">:</span><span class="w"> </span><span class="kt">char</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Expr</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Expr</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Expr</span><span class="p">::</span><span class="n">Bin</span><span class="p">(</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="n">op</span><span class="p">,</span><span class="w"> </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">b</span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">use</span><span class="w"> </span><span class="n">Expr</span><span class="p">::</span><span class="o">*</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bin</span><span class="p">(</span><span class="n">bin</span><span class="p">(</span><span class="n">Num</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="sc">'+'</span><span class="p">,</span><span class="w"> </span><span class="n">Var</span><span class="p">(</span><span class="s">"x"</span><span class="p">)),</span><span class="w"> </span><span class="sc">'*'</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">(</span><span class="n">Var</span><span class="p">(</span><span class="s">"y"</span><span class="p">),</span><span class="w"> </span><span class="sc">'-'</span><span class="p">,</span><span class="w"> </span><span class="n">Num</span><span class="p">(</span><span class="mi">1</span><span class="p">)));</span><span class="w">   </span><span class="c1">// (2 + x) * (y - 1)</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">compile</span><span class="p">(</span><span class="o">&amp;</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="s">"x"</span><span class="p">,</span><span class="w"> </span><span class="s">"y"</span><span class="p">],</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">code</span><span class="p">).</span><span class="n">is_ok</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">code</span><span class="p">,</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="n">Op</span><span class="p">::</span><span class="n">Push</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Load</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Add</span><span class="p">,</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Load</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Push</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Sub</span><span class="p">,</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Mul</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="o">&amp;</span><span class="n">code</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">]),</span><span class="w"> </span><span class="mi">45</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">c2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">compile</span><span class="p">(</span><span class="o">&amp;</span><span class="n">bin</span><span class="p">(</span><span class="n">Num</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span><span class="w"> </span><span class="sc">'-'</span><span class="p">,</span><span class="w"> </span><span class="n">Num</span><span class="p">(</span><span class="mi">3</span><span class="p">)),</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[],</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">c2</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="n">run</span><span class="p">(</span><span class="o">&amp;</span><span class="n">c2</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[])),</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="mi">5</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">compile</span><span class="p">(</span><span class="o">&amp;</span><span class="n">Var</span><span class="p">(</span><span class="s">"z"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="s">"x"</span><span class="p">],</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">()),</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="s">"unknown variable z"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn run(code: &amp;[Op], env: &amp;[i64]) -&gt; i64 {
+    let mut st = Vec::new();
+    for op in code {
+        match *op {
+            Op::Push(n) =&gt; st.push(n),
+            Op::Load(s) =&gt; st.push(env[s]),
+            _ =&gt; { let b = st.pop().unwrap(); let a = st.pop().unwrap();
+                   st.push(match *op { Op::Add =&gt; a + b, Op::Sub =&gt; a - b, _ =&gt; a * b }); }
+        }
+    }
+    st.pop().unwrap()
+}
+fn bin(a: Expr, op: char, b: Expr) -&gt; Expr { Expr::Bin(Box::new(a), op, Box::new(b)) }
+
+fn main() {
+    use Expr::*;
+    let e = bin(bin(Num(2), &#x27;+&#x27;, Var(&quot;x&quot;)), &#x27;*&#x27;, bin(Var(&quot;y&quot;), &#x27;-&#x27;, Num(1)));   // (2 + x) * (y - 1)
+    let mut code = Vec::new();
+    check!(compile(&amp;e, &amp;[&quot;x&quot;, &quot;y&quot;], &amp;mut code).is_ok());
+    check_eq!(code, vec![Op::Push(2), Op::Load(0), Op::Add, Op::Load(1), Op::Push(1), Op::Sub, Op::Mul]);
+    check_eq!(run(&amp;code, &amp;[3, 10]), 45);
+    let mut c2 = Vec::new();
+    check_eq!(compile(&amp;bin(Num(8), &#x27;-&#x27;, Num(3)), &amp;[], &amp;mut c2).map(|_| run(&amp;c2, &amp;[])), Ok(5));
+    check_eq!(compile(&amp;Var(&quot;z&quot;), &amp;[&quot;x&quot;], &amp;mut Vec::new()), Err(&quot;unknown variable z&quot;.to_string()));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#[derive(Debug, Clone, Copy, PartialEq)]</span>
+</span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="nc">Op</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Push</span><span class="p">(</span><span class="kt">i64</span><span class="p">),</span><span class="w"> </span><span class="n">Load</span><span class="p">(</span><span class="kt">usize</span><span class="p">),</span><span class="w"> </span><span class="n">Add</span><span class="p">,</span><span class="w"> </span><span class="n">Sub</span><span class="p">,</span><span class="w"> </span><span class="n">Mul</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="nc">Expr</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Num</span><span class="p">(</span><span class="kt">i64</span><span class="p">),</span><span class="w"> </span><span class="n">Var</span><span class="p">(</span><span class="o">&amp;'</span><span class="nb">static</span><span class="w"> </span><span class="kt">str</span><span class="p">),</span><span class="w"> </span><span class="n">Bin</span><span class="p">(</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">Expr</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="p">,</span><span class="w"> </span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">Expr</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Expr</span><span class="p">,</span><span class="w"> </span><span class="n">vars</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="o">&amp;</span><span class="kt">str</span><span class="p">],</span><span class="w"> </span><span class="n">code</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Op</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">(),</span><span class="w"> </span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Expr</span><span class="p">::</span><span class="n">Num</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">code</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">Op</span><span class="p">::</span><span class="n">Push</span><span class="p">(</span><span class="o">*</span><span class="n">n</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Expr</span><span class="p">::</span><span class="n">Var</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">slot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vars</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">position</span><span class="p">(</span><span class="o">|</span><span class="n">v</span><span class="o">|</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">name</span><span class="p">).</span><span class="n">ok_or</span><span class="p">(</span><span class="fm">format!</span><span class="p">(</span><span class="s">"unknown variable {name}"</span><span class="p">))</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="n">code</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">Op</span><span class="p">::</span><span class="n">Load</span><span class="p">(</span><span class="n">slot</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Expr</span><span class="p">::</span><span class="n">Bin</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">op</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">compile</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">vars</span><span class="p">,</span><span class="w"> </span><span class="n">code</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="n">compile</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">vars</span><span class="p">,</span><span class="w"> </span><span class="n">code</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="n">code</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="k">match</span><span class="w"> </span><span class="n">op</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="sc">'+'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Add</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                </span><span class="sc">'-'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Sub</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                </span><span class="sc">'*'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="n">Mul</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                </span><span class="n">other</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="fm">format!</span><span class="p">(</span><span class="s">"unknown operator {other}"</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">            </span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Ok</span><span class="p">(())</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#[derive(Debug, Clone, Copy, PartialEq)]
+enum Op { Push(i64), Load(usize), Add, Sub, Mul }
+
+enum Expr { Num(i64), Var(&amp;&#x27;static str), Bin(Box&lt;Expr&gt;, char, Box&lt;Expr&gt;) }
+
+fn compile(e: &amp;Expr, vars: &amp;[&amp;str], code: &amp;mut Vec&lt;Op&gt;) -&gt; Result&lt;(), String&gt; {
+    match e {
+        Expr::Num(n) =&gt; code.push(Op::Push(*n)),
+        Expr::Var(name) =&gt; {
+            let slot = vars.iter().position(|v| v == name).ok_or(format!(&quot;unknown variable {name}&quot;))?;
+            code.push(Op::Load(slot));
+        }
+        Expr::Bin(a, op, b) =&gt; {
+            compile(a, vars, code)?;
+            compile(b, vars, code)?;
+            code.push(match op {
+                &#x27;+&#x27; =&gt; Op::Add,
+                &#x27;-&#x27; =&gt; Op::Sub,
+                &#x27;*&#x27; =&gt; Op::Mul,
+                other =&gt; return Err(format!(&quot;unknown operator {other}&quot;)),
+            });
+        }
+    }
+    Ok(())
+}</textarea></div><ul>
+<li><strong>L6–L8</strong> A post-order walk of the tree produces postfix (reverse Polish) code. A literal is a leaf: push it.</li>
+<li><strong>L9–L12</strong> Variables were resolved to slots by name, at compile time; the virtual machine only ever sees numbers. The starter loaded slot 0 for every variable.</li>
+<li><strong>L13–L22</strong> Operands first, then the operator. When the operator runs, its two inputs are the top two values on the stack, left below right; that is why <code>-</code> computes <code>a - b</code> correctly. The starter emitted the operator <strong>before</strong> its operands (prefix order), which a stack machine can't execute. Unknown operators become errors rather than silently compiling to <code>Mul</code>.</li>
 </ul></div></details></div>
 <h2 id="module-project-ferrite-a-complete-small-language"><a class="anchor" href="#module-project-ferrite-a-complete-small-language">#</a>Module project: Ferrite, a complete small language</h2>
 <p><strong>Goal.</strong> Put the pieces together into a working language called Ferrite with numbers, booleans, strings, <code>let</code> variables with block scoping, assignment, <code>if</code>/<code>else if</code>/<code>else</code>, <code>while</code>, functions with parameters, recursion and early <code>return</code> (callable before their definition), <code>print</code>, and <code>~</code> for string concatenation. Lex with line numbers; parse statements by recursive descent and expressions with Pratt binding powers; resolve every variable to a slot at compile time; compile to bytecode with backpatched jumps; run on a VM with call frames, a recursion limit and runtime errors that name the function and line. Print the disassembly of a small program, run a demo with primes, Fibonacci and Newton's method, and show the error messages for six broken programs.</p>

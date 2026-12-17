@@ -7,7 +7,7 @@ The course runs to about **340 hours** and is deliberately **unequal**. What mak
 | I · Foundations | 01–04 | Beginner | 36 h | 11% |
 | II · Ownership and Memory ★ | 05–12 | Intermediate | 100 h | 30% |
 | III · Abstraction and Real Programs ★ | 13–19 | Advanced | 92 h | 27% |
-| IV · Systems and Expert | 20–26 | Expert | 84 h | 25% |
+| IV · Systems and Expert | 20–26 | Expert | 86 h | 25% |
 | V · Capstone and Practice | 27–28 | Expert | 26 h | 7% |
 
 **Choose a pace**
@@ -23,7 +23,7 @@ The course runs to about **340 hours** and is deliberately **unequal**. What mak
 1. **Predict, then run.** Before pressing ▶ Run, write down what you expect: the output, or which compiler error you'll get and why. Wrong predictions are where learning happens.
 2. **Read compiler errors in full.** Many examples are *meant* to fail to compile (marked with their error code, such as E0382). Rust's error messages explain the problem and often the fix, so learn to read them like documentation.
 3. **Break things on purpose.** Move a value and use it again, keep a borrow alive across a mutation, index past the end, overflow an integer. Then see whether the compiler catches it or the program panics. In unsafe code, tick 🔬 Miri and read its report.
-4. **Step through every 🧠 memory diagram** (Modules 1, 2, 4, 5, 6, 12 and 15) until stack frames, heap blocks, moves and drops become second nature. Draw your own on paper for the exercises.
+4. **Step through every 🧠 memory diagram** (Modules 1, 2, 4, 5, 6, 12, 15, 17, 20, 22 and 25) until stack frames, heap blocks, moves and drops become second nature. Draw your own on paper for the exercises.
 5. **Solve every auto-graded exercise** (one per concept). Press ▶ Run tests until all pass, then read the line-by-line walkthrough even if you passed: it often shows a subtlety you got right by luck.
 6. **Quizzes are not optional.** Retry until you are correct *and* can explain why each wrong option is wrong.
 7. **Build each module project yourself first.** Open the solution only to compare, then type it in, run it and change it.

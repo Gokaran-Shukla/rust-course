@@ -208,6 +208,40 @@ fn main() {
 - **L4** Start from the square of the first expression, so the sum has the arguments' own type (integer or float), and append `+ { … }` per remaining expression. Each block binds its expression to `v` **once** and squares it, so `next()` runs once; `$x * $x` would call it twice. The starter added the values without squaring them.
 :::
 
+:::exercise A matrix literal with nested repetitions
+Write a macro `matrix!` that turns rows separated by `;` and elements separated by `,` into a `Vec<Vec<T>>`: `matrix![1, 2, 3; 4, 5, 6]` gives `vec![vec![1, 2, 3], vec![4, 5, 6]]`. Allow an optional trailing `;`. Then make it **check at run time** that all rows have the same length, panicking with `"matrix!: ragged rows"` otherwise.
+```rust starter
+macro_rules! matrix {
+    ($($($x:expr),+);+ $(;)?) => {
+        vec![$($(vec![$x]),+),+]
+    };
+}
+```
+```rust solution
+macro_rules! matrix {
+    ($($($x:expr),+);+ $(;)?) => {{
+        let m = vec![$(vec![$($x),+]),+];
+        assert!(m.iter().all(|row| row.len() == m[0].len()), "matrix!: ragged rows");
+        m
+    }};
+}
+```
+```rust tests
+fn main() {
+    let m: Vec<Vec<i32>> = matrix![1, 2, 3; 4, 5, 6];
+    check_eq!(m, vec![vec![1, 2, 3], vec![4, 5, 6]]);
+    check_eq!(matrix![1.5; 2.5;], vec![vec![1.5], vec![2.5]]);
+    check_eq!(matrix!["a", "b"].len(), 1);
+    check_panics!(matrix![1, 2; 3]);
+    cm::done();
+}
+```
+- **L2** Two levels of repetition: the outer `$( … );+` matches rows separated by `;`, the inner `$($x:expr),+` matches the elements of each row separated by `,`. Then comes an optional trailing `;`.
+- **L3** The transcriber mirrors the nesting: an inner `vec![…]` per row, collected into an outer `vec![…]`. The starter wrapped each *element* in its own `vec!`, so every number became a one-element row: the repetition levels must line up with the structure you want.
+- **L4** A macro can expand to statements as well as values. Checking the shape here catches ragged rows wherever the macro is used. (A compile-time check is possible too, by counting tokens with a helper macro, but it is much harder to write.)
+- **L5** The block's final expression is the matrix.
+:::
+
 ## 24.3 Recursive macros and tt munchers
 
 A macro may invoke itself, which lets it process input piece by piece. The most powerful pattern is the **tt muncher**: match the first few tokens, handle them, and recurse on the remaining `$($rest:tt)*`. **Internal rules** — conventionally starting with `@name` — keep helper states out of the public interface:
