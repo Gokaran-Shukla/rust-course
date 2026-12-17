@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>★ Ownership: Stack, Heap, Moves, Copies and Drop · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class="active"><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="05-ownership">
+  <div class="module-hero">
+    <div class="kicker">Module 05 <span class="pill focus">★★★ Essential</span><span class="pill">⏱ 14 h</span><span class="pill">10 quizzes</span><span class="pill">5 exercises</span><span class="pill">3 memory diagrams</span></div>
+    <h1>★ Ownership: Stack, Heap, Moves, Copies and Drop</h1>
+    <p class="lede">The idea at the centre of Rust. Why programs need a heap, and what a String looks like in memory (pointer, length, capacity); the three ownership rules; scope and drop, and drop order; move semantics and the use-after-move error; Copy types versus Clone; how ownership flows into and out of functions; and moving values out of places with std::mem::take and replace. Project: an inventory simulator that logs every move and every drop.</p>
+    <div class="mod-score" data-mod="05-ownership"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#5-1-the-stack-and-the-heap">5.1 The stack and the heap</a></li><li><a href="#5-2-the-ownership-rules-scope-and-drop">5.2 The ownership rules, scope and drop</a></li><li><a href="#5-3-moves">5.3 Moves</a></li><li><a href="#5-4-copy-and-clone">5.4 Copy and Clone</a></li><li><a href="#5-5-ownership-across-functions-take-and-replace">5.5 Ownership across functions, take and replace</a></li><li><a href="#module-project-an-ownership-tracing-inventory">Module project: an ownership-tracing inventory</a></li></ol></details>
+  <p>Every language must answer one question: <strong>who frees memory, and when?</strong> C trusts the programmer, and decades of crashes and security holes are the result. Java, Python and Go use a garbage collector, which costs speed, memory and predictability. Rust's answer is <strong>ownership</strong>: every value has exactly one owner, and the value is freed — <strong>dropped</strong> — the moment its owner goes out of scope. The compiler tracks owners, so the freeing code is inserted automatically, at exactly the right places, with no run-time cost.</p>
+<p>This module is the most important in the course. Take it slowly, and step through every memory diagram.</p>
+<h2 id="5-1-the-stack-and-the-heap"><a class="anchor" href="#5-1-the-stack-and-the-heap">#</a>5.1 The stack and the heap</h2>
+<p>Module 4 showed the <strong>stack</strong>: fast, automatically managed, but fixed-size per frame and short-lived. Some data doesn't fit that model:</p>
+<ul>
+<li>data whose <strong>size isn't known at compile time</strong> (text the user types, a list that grows);</li>
+<li>data that must <strong>outlive the function</strong> that created it;</li>
+<li>data that is <strong>large</strong> (the stack is only a few MiB).</li>
+</ul>
+<p>Such data goes on the <strong>heap</strong>: a large pool of memory where blocks of any size are requested at run time (<em>allocated</em>) and must later be given back (<em>freed</em>, or <em>deallocated</em>). A <code>String</code> is the classic example. The <code>String</code> value itself is a small, fixed-size struct of three machine words — a pointer, a length and a capacity — which lives on the stack; the characters live in a heap block it points to:</p>
+<figure class="diagram custom"><div class="svgbox"><svg class="dg" viewBox="0 0 680 190" width="680" role="img">
+<defs><marker id="ah51" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fA"/></marker></defs>
+<text x="30" y="24" class="b">stack: let s = String::from("hello");</text>
+<text x="420" y="24" class="b">heap block (8 bytes)</text>
+<g class="mono sm">
+<rect class="boxa" x="30" y="40" width="80" height="34"/><text x="70" y="62" text-anchor="middle">ptr</text>
+<rect class="boxa" x="110" y="40" width="80" height="34"/><text x="150" y="62" text-anchor="middle">len = 5</text>
+<rect class="boxa" x="190" y="40" width="80" height="34"/><text x="230" y="62" text-anchor="middle">cap = 8</text>
+<rect class="boxg" x="420" y="40" width="30" height="34"/><text x="435" y="62" text-anchor="middle">h</text>
+<rect class="boxg" x="450" y="40" width="30" height="34"/><text x="465" y="62" text-anchor="middle">e</text>
+<rect class="boxg" x="480" y="40" width="30" height="34"/><text x="495" y="62" text-anchor="middle">l</text>
+<rect class="boxg" x="510" y="40" width="30" height="34"/><text x="525" y="62" text-anchor="middle">l</text>
+<rect class="boxg" x="540" y="40" width="30" height="34"/><text x="555" y="62" text-anchor="middle">o</text>
+<rect class="boxw" x="570" y="40" width="30" height="34"/>
+<rect class="boxw" x="600" y="40" width="30" height="34"/>
+<rect class="boxw" x="630" y="40" width="30" height="34"/>
+</g>
+<path class="lnA" d="M70,74 C70,120 435,120 435,78" fill="none" marker-end="url(#ah51)"/>
+<text x="30" y="100" class="sm t-mut">8 bytes each</text>
+<text x="420" y="96" class="sm t-mut">in use (len)</text><text x="572" y="96" class="sm t-mut">spare (cap − len)</text>
+<text x="30" y="150" class="sm">The String owns the heap block: when s goes out of scope, Rust frees the block automatically.</text>
+<text x="30" y="172" class="sm t-mut">A string literal "hello" is different: its bytes are baked into the program file and are never freed.</text>
+</svg></div><figcaption>A String is 24 bytes on the stack (on 64-bit machines) pointing to its text on the heap. len is how many bytes are in use; cap is how many the block can hold before it must be reallocated</figcaption></figure>
+<p>Heap allocation costs more than stack allocation (the allocator must find a free block, and later the block must be freed), and following the pointer costs a memory access. That's why Rust keeps fixed-size data on the stack and makes heap allocation explicit: types like <code>String</code>, <code>Vec&lt;T&gt;</code> and <code>Box&lt;T&gt;</code> allocate; integers, arrays and tuples don't.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">with_capacity</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span><span class="w">       </span><span class="c1">// ask for a 4-byte heap block up front</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"len {} cap {} at {:p}"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">capacity</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="s">"hi"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"len {} cap {} at {:p}"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">capacity</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">());</span><span class="w">   </span><span class="c1">// same block</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="s">", world"</span><span class="p">);</span><span class="w">                       </span><span class="c1">// too big: a new, larger block is allocated</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"len {} cap {} at {:p}"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">capacity</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"the String value itself is {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut s = String::with_capacity(4);       // ask for a 4-byte heap block up front
+    println!(&quot;len {} cap {} at {:p}&quot;, s.len(), s.capacity(), s.as_ptr());
+    s.push_str(&quot;hi&quot;);
+    println!(&quot;len {} cap {} at {:p}&quot;, s.len(), s.capacity(), s.as_ptr());   // same block
+    s.push_str(&quot;, world&quot;);                       // too big: a new, larger block is allocated
+    println!(&quot;len {} cap {} at {:p}&quot;, s.len(), s.capacity(), s.as_ptr());
+    println!(&quot;the String value itself is {} bytes&quot;, std::mem::size_of::&lt;String&gt;());
+}</textarea></div>
+<p>When a <code>String</code> (or <code>Vec</code>) outgrows its block, it allocates a bigger one (usually double), copies the bytes over and frees the old block. That's why <code>capacity()</code> jumps in steps, and why pre-sizing with <code>with_capacity</code> helps when you know the final size.</p>
+<div class="quiz" data-qid="05-ownership-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Where is the text of <code>let s = String::from("hello");</code> stored?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q1"><span class="opt-text">Entirely on the stack</span></label><label class="opt" data-correct="1"><input type="radio" name="05-ownership-q1"><span class="opt-text">On the heap; the stack holds a pointer, a length and a capacity</span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q1"><span class="opt-text">In the program file, like a string literal</span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q1"><span class="opt-text">In a garbage-collected area</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>String::from</code> copies the literal's bytes into a newly allocated heap block, which <code>s</code> owns.</p></div></div>
+<div class="quiz" data-qid="05-ownership-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about the heap are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q2"><span class="opt-text">It holds data whose size is only known at run time</span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q2"><span class="opt-text">Data on the heap can outlive the function that created it</span></label><label class="opt" data-correct="0"><input type="checkbox" name="05-ownership-q2"><span class="opt-text">Allocating on the heap is as cheap as pushing a stack frame</span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q2"><span class="opt-text">Every heap block must be freed exactly once</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Freeing a block twice, or using it after freeing, corrupts memory. Ownership makes both impossible in safe Rust.</p></div></div>
+<div class="exercise" data-eid="05-ownership-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Reuse the allocation</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn strip_trailing_spaces(s: String) -&gt; String</code> that removes trailing spaces and returns the result <strong>in the same heap block</strong> — no new allocation. <code>s.truncate(n)</code> shortens a <code>String</code> to <code>n</code> bytes in place, and <code>s.trim_end_matches(' ').len()</code> tells you how long the text is without its trailing spaces. The tests check the returned string's address with <code>as_ptr()</code>.</p></div><textarea class="ex-starter" hidden>fn strip_trailing_spaces(s: String) -&gt; String {
+    s.trim_end_matches(&#x27; &#x27;).to_string()
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let s = String::from(&quot;hello   &quot;);
+    let p = s.as_ptr();
+    let r = strip_trailing_spaces(s);
+    check_eq!(r, &quot;hello&quot;);
+    check!(r.as_ptr() == p);
+    check_eq!(strip_trailing_spaces(&quot;   &quot;.to_string()), &quot;&quot;);
+    check_eq!(strip_trailing_spaces(&quot;a b&quot;.to_string()), &quot;a b&quot;);
+    let s = String::from(&quot;tab\t  &quot;);
+    let p = s.as_ptr();
+    let r = strip_trailing_spaces(s);
+    check_eq!(r, &quot;tab\t&quot;);
+    check!(r.as_ptr() == p);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(r, &quot;hello&quot;);</code></li><li><code>check!(r.as_ptr() == p);</code></li><li><code>check_eq!(strip_trailing_spaces(&quot;   &quot;.to_string()), &quot;&quot;);</code></li><li><code>check_eq!(strip_trailing_spaces(&quot;a b&quot;.to_string()), &quot;a b&quot;);</code></li><li><code>check_eq!(r, &quot;tab\t&quot;);</code></li><li><code>check!(r.as_ptr() == p);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"hello   "</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strip_trailing_spaces</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="s">"hello"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">p</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">strip_trailing_spaces</span><span class="p">(</span><span class="s">"   "</span><span class="p">.</span><span class="n">to_string</span><span class="p">()),</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">strip_trailing_spaces</span><span class="p">(</span><span class="s">"a b"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()),</span><span class="w"> </span><span class="s">"a b"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"tab</span><span class="se">\t</span><span class="s">  "</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strip_trailing_spaces</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="s">"tab</span><span class="se">\t</span><span class="s">"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">p</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let s = String::from(&quot;hello   &quot;);
+    let p = s.as_ptr();
+    let r = strip_trailing_spaces(s);
+    check_eq!(r, &quot;hello&quot;);
+    check!(r.as_ptr() == p);
+    check_eq!(strip_trailing_spaces(&quot;   &quot;.to_string()), &quot;&quot;);
+    check_eq!(strip_trailing_spaces(&quot;a b&quot;.to_string()), &quot;a b&quot;);
+    let s = String::from(&quot;tab\t  &quot;);
+    let p = s.as_ptr();
+    let r = strip_trailing_spaces(s);
+    check_eq!(r, &quot;tab\t&quot;);
+    check!(r.as_ptr() == p);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">strip_trailing_spaces</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">keep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">trim_end_matches</span><span class="p">(</span><span class="sc">' '</span><span class="p">).</span><span class="n">len</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">truncate</span><span class="p">(</span><span class="n">keep</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn strip_trailing_spaces(mut s: String) -&gt; String {
+    let keep = s.trim_end_matches(&#x27; &#x27;).len();
+    s.truncate(keep);
+    s
+}</textarea></div><ul>
+<li><strong>L1</strong> The function takes ownership of the <code>String</code>; <code>mut s</code> lets it modify what it now owns.</li>
+<li><strong>L2</strong> <code>trim_end_matches</code> returns a <em>view</em> (a <code>&amp;str</code>) into the same bytes, without copying; only its length is needed.</li>
+<li><strong>L3</strong> <code>truncate</code> lowers <code>len</code>; the block and its capacity stay the same.</li>
+<li><strong>L4</strong> Hand the same <code>String</code> — same pointer, same block — back to the caller. The starter's <code>to_string()</code> allocated a fresh block and copied the text into it, then dropped the original: correct text, wasted work.</li>
+</ul></div></details></div>
+<h2 id="5-2-the-ownership-rules-scope-and-drop"><a class="anchor" href="#5-2-the-ownership-rules-scope-and-drop">#</a>5.2 The ownership rules, scope and drop</h2>
+<p>The rules are short:</p>
+<ol>
+<li>Each value in Rust has an <strong>owner</strong> (a variable, a field, an element of a collection…).</li>
+<li>There can only be <strong>one owner at a time</strong>.</li>
+<li>When the owner goes <strong>out of scope</strong>, the value is <strong>dropped</strong>: its destructor runs and its memory is freed.</li>
+</ol>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"outer"</span><span class="p">);</span><span class="w">          </span><span class="c1">// a owns a heap block</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"inner"</span><span class="p">);</span><span class="w">      </span><span class="c1">// b owns another</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{a} {b}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w">                                       </span><span class="c1">// b goes out of scope: "inner" is freed here</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{a}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span><span class="w">                                           </span><span class="c1">// a goes out of scope: "outer" is freed here</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let a = String::from(&quot;outer&quot;);          // a owns a heap block
+    {
+        let b = String::from(&quot;inner&quot;);      // b owns another
+        println!(&quot;{a} {b}&quot;);
+    }                                       // b goes out of scope: &quot;inner&quot; is freed here
+    println!(&quot;{a}&quot;);
+}                                           // a goes out of scope: &quot;outer&quot; is freed here</textarea></div>
+<div class="memviz" data-title="Each String is freed at the closing brace of the scope that owns it"><script type="application/json">{"code": ["fn main() {", "    let a = String::from(\"outer\");", "    {", "        let b = String::from(\"inner\");", "        println!(\"{a} {b}\");", "    }", "    println!(\"{a}\");", "}"], "steps": [{"line": 2, "caption": "a is created: 24 bytes on the stack, 5 bytes on the heap", "stack": [{"name": "main", "vars": [{"name": "a", "type": "String", "changed": true, "items": [{"to": "#b1", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "5"}, {"label": "cap", "v": "5"}]}]}], "heap": [{"name": "#b1", "type": "[u8; 5]", "items": [{"v": "o"}, {"v": "u"}, {"v": "t"}, {"v": "e"}, {"v": "r"}]}], "static": []}, {"line": 4, "caption": "b is created in the inner block", "stack": [{"name": "main", "vars": [{"name": "a", "type": "String", "items": [{"to": "#b1", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "5"}, {"label": "cap", "v": "5"}]}, {"name": "b", "type": "String", "changed": true, "items": [{"to": "#b2", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "5"}, {"label": "cap", "v": "5"}]}]}], "heap": [{"name": "#b1", "type": "[u8; 5]", "items": [{"v": "o"}, {"v": "u"}, {"v": "t"}, {"v": "e"}, {"v": "r"}]}, {"name": "#b2", "type": "[u8; 5]", "changed": true, "items": [{"v": "i"}, {"v": "n"}, {"v": "n"}, {"v": "e"}, {"v": "r"}]}], "static": []}, {"line": 6, "caption": "end of the inner scope: b is dropped and its heap block freed", "stack": [{"name": "main", "vars": [{"name": "a", "type": "String", "items": [{"to": "#b1", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "5"}, {"label": "cap", "v": "5"}]}]}], "heap": [{"name": "#b1", "type": "[u8; 5]", "items": [{"v": "o"}, {"v": "u"}, {"v": "t"}, {"v": "e"}, {"v": "r"}]}, {"name": "#b2", "type": "[u8; 5]", "freed": true, "items": [{"v": "?"}, {"v": "?"}, {"v": "?"}, {"v": "?"}, {"v": "?"}]}], "static": []}, {"line": 8, "caption": "end of main: a is dropped too. Nothing leaks, nothing is freed twice", "stack": [{"name": "main", "vars": []}], "heap": [{"name": "#b1", "type": "[u8; 5]", "freed": true, "items": [{"v": "?"}, {"v": "?"}, {"v": "?"}, {"v": "?"}, {"v": "?"}]}, {"name": "#b2", "type": "[u8; 5]", "freed": true, "items": [{"v": "?"}, {"v": "?"}, {"v": "?"}, {"v": "?"}, {"v": "?"}]}], "static": []}]}</script><div class="memviz-loading muted">Loading memory diagram…</div></div>
+<p>This pattern — a resource is acquired when a value is created and released when the value is dropped — is called <strong>RAII</strong> ("resource acquisition is initialisation"). It isn't only for memory: files close, locks unlock and network connections shut when their owning values are dropped. You'll implement the <code>Drop</code> trait yourself in Module 15; here, a small preview shows <strong>drop order</strong>:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Noisy</span><span class="p">(</span><span class="o">&amp;'</span><span class="nb">static</span><span class="w"> </span><span class="kt">str</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">Drop</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Noisy</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">drop</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"drop {}"</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">_first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Noisy</span><span class="p">(</span><span class="s">"first"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">_second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Noisy</span><span class="p">(</span><span class="s">"second"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">_inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Noisy</span><span class="p">(</span><span class="s">"inner"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Noisy</span><span class="p">(</span><span class="s">"temp"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">temp</span><span class="p">);</span><span class="w">                      </span><span class="c1">// drop early, explicitly</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"end of main"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span><span class="w">                                    </span><span class="c1">// locals dropped in REVERSE order: second, then first</span>
+</span></code></pre><textarea class="raw" hidden>struct Noisy(&amp;&#x27;static str);
+
+impl Drop for Noisy {
+    fn drop(&amp;mut self) {
+        println!(&quot;drop {}&quot;, self.0);
+    }
+}
+
+fn main() {
+    let _first = Noisy(&quot;first&quot;);
+    let _second = Noisy(&quot;second&quot;);
+    {
+        let _inner = Noisy(&quot;inner&quot;);
+    }
+    let temp = Noisy(&quot;temp&quot;);
+    drop(temp);                      // drop early, explicitly
+    println!(&quot;end of main&quot;);
+}                                    // locals dropped in REVERSE order: second, then first</textarea></div>
+<p>Locals are dropped in the <strong>reverse</strong> of their declaration order, so a value that was created later (and might refer to an earlier one) is always destroyed first. <code>drop(x)</code> — a function that simply takes ownership and lets the value go — ends a value's life early.</p>
+<div class="quiz" data-qid="05-ownership-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>When is the heap memory of <code>let s = String::from("x");</code> freed?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q3"><span class="opt-text">When the program exits</span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q3"><span class="opt-text">When the garbage collector runs</span></label><label class="opt" data-correct="1"><input type="radio" name="05-ownership-q3"><span class="opt-text">When <code>s</code> goes out of scope (or when ownership moves elsewhere and <em>that</em> owner goes out of scope)</span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q3"><span class="opt-text">Never: you must call <code>free</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The compiler inserts the call to the destructor at the end of the owner's scope.</p></div></div>
+<div class="quiz" data-qid="05-ownership-q4" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about dropping are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q4"><span class="opt-text">Local variables are dropped in the reverse order of declaration</span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q4"><span class="opt-text"><code>drop(x)</code> ends <code>x</code>'s life early</span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q4"><span class="opt-text">RAII also closes files and releases locks</span></label><label class="opt" data-correct="0"><input type="checkbox" name="05-ownership-q4"><span class="opt-text">You can call <code>x.drop()</code> directly to free a value early</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Calling the <code>Drop::drop</code> method directly is a compile error (E0040), because the value would then be dropped twice. Use <code>drop(x)</code>.</p></div></div>
+<div class="exercise" data-eid="05-ownership-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Release the lock before notifying</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>The tests define a <code>Lock</code> type: creating one logs <code>"lock NAME"</code> and dropping it logs <code>"unlock NAME"</code>; <code>record(msg)</code> logs a message. Write <code>fn update()</code> so that the log is exactly <code>lock db</code>, <code>write</code>, <code>unlock db</code>, <code>notify</code>: the notification must be sent <strong>after</strong> the lock is released, so other code isn't kept waiting.</p></div><textarea class="ex-starter" hidden>fn update() {
+    let guard = Lock::new(&quot;db&quot;);
+    record(&quot;write&quot;);
+    record(&quot;notify&quot;);
+}</textarea><textarea class="ex-tests" hidden>use std::cell::RefCell;
+thread_local! { static LOG: RefCell&lt;Vec&lt;String&gt;&gt; = RefCell::new(Vec::new()); }
+fn record(msg: &amp;str) { LOG.with(|l| l.borrow_mut().push(msg.to_string())); }
+struct Lock(&amp;&#x27;static str);
+impl Lock {
+    fn new(name: &amp;&#x27;static str) -&gt; Lock { record(&amp;format!(&quot;lock {name}&quot;)); Lock(name) }
+}
+impl Drop for Lock {
+    fn drop(&amp;mut self) { record(&amp;format!(&quot;unlock {}&quot;, self.0)); }
+}
+
+fn main() {
+    update();
+    let log = LOG.with(|l| l.borrow().clone());
+    check_eq!(log, vec![&quot;lock db&quot;, &quot;write&quot;, &quot;unlock db&quot;, &quot;notify&quot;]);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 1 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(log, vec![&quot;lock db&quot;, &quot;write&quot;, &quot;unlock db&quot;, &quot;notify&quot;]);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">cell</span><span class="p">::</span><span class="n">RefCell</span><span class="p">;</span>
+</span><span class="ln"><span class="fm">thread_local!</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">LOG</span><span class="p">:</span><span class="w"> </span><span class="nc">RefCell</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">RefCell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">());</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">record</span><span class="p">(</span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">LOG</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">l</span><span class="o">|</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">borrow_mut</span><span class="p">().</span><span class="n">push</span><span class="p">(</span><span class="n">msg</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Lock</span><span class="p">(</span><span class="o">&amp;'</span><span class="nb">static</span><span class="w"> </span><span class="kt">str</span><span class="p">);</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Lock</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="nb">static</span><span class="w"> </span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Lock</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">record</span><span class="p">(</span><span class="o">&amp;</span><span class="fm">format!</span><span class="p">(</span><span class="s">"lock {name}"</span><span class="p">));</span><span class="w"> </span><span class="n">Lock</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">Drop</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Lock</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">drop</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">record</span><span class="p">(</span><span class="o">&amp;</span><span class="fm">format!</span><span class="p">(</span><span class="s">"unlock {}"</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="mi">0</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">update</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LOG</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">l</span><span class="o">|</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">borrow</span><span class="p">().</span><span class="n">clone</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">log</span><span class="p">,</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="s">"lock db"</span><span class="p">,</span><span class="w"> </span><span class="s">"write"</span><span class="p">,</span><span class="w"> </span><span class="s">"unlock db"</span><span class="p">,</span><span class="w"> </span><span class="s">"notify"</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::cell::RefCell;
+thread_local! { static LOG: RefCell&lt;Vec&lt;String&gt;&gt; = RefCell::new(Vec::new()); }
+fn record(msg: &amp;str) { LOG.with(|l| l.borrow_mut().push(msg.to_string())); }
+struct Lock(&amp;&#x27;static str);
+impl Lock {
+    fn new(name: &amp;&#x27;static str) -&gt; Lock { record(&amp;format!(&quot;lock {name}&quot;)); Lock(name) }
+}
+impl Drop for Lock {
+    fn drop(&amp;mut self) { record(&amp;format!(&quot;unlock {}&quot;, self.0)); }
+}
+
+fn main() {
+    update();
+    let log = LOG.with(|l| l.borrow().clone());
+    check_eq!(log, vec![&quot;lock db&quot;, &quot;write&quot;, &quot;unlock db&quot;, &quot;notify&quot;]);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">update</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">guard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Lock</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"db"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">record</span><span class="p">(</span><span class="s">"write"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">guard</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">record</span><span class="p">(</span><span class="s">"notify"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn update() {
+    let guard = Lock::new(&quot;db&quot;);
+    record(&quot;write&quot;);
+    drop(guard);
+    record(&quot;notify&quot;);
+}</textarea></div><ul>
+<li><strong>L2</strong> The lock is held from here until <code>guard</code> is dropped.</li>
+<li><strong>L3</strong> The work that needs the lock.</li>
+<li><strong>L4</strong> Release it explicitly. In the starter, <code>guard</code> lived until the closing brace, so <code>notify</code> ran while the lock was still held — and the log order was <code>write</code>, <code>notify</code>, <code>unlock db</code>. (An inner <code>{ … }</code> block around the first two lines works too.)</li>
+<li><strong>L5</strong> Now the notification runs without the lock.</li>
+</ul></div></details></div>
+<h2 id="5-3-moves"><a class="anchor" href="#5-3-moves">#</a>5.3 Moves</h2>
+<p>What should this do?</p>
+<div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kd">let</span><span class="w"> </span><span class="n">s1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span>
+</span><span class="ln"><span class="kd">let</span><span class="w"> </span><span class="n">s2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s1</span><span class="p">;</span>
+</span></code></pre><textarea class="raw" hidden>let s1 = String::from(&quot;hello&quot;);
+let s2 = s1;</textarea></div>
+<p>Copying only the stack part (pointer, length, capacity) would leave <strong>two</strong> owners of one heap block, and both would free it at the end of the scope: a <strong>double free</strong>. Copying the heap block too (a "deep copy") would be expensive and hidden. Rust does neither: assignment <strong>moves</strong> ownership. The 24 bytes are copied, and <code>s1</code> is marked as <strong>moved-from</strong> — the compiler refuses any further use of it.</p>
+<div class="memviz" data-title="let s2 = s1 moves the String: one owner, one heap block, no copy of the text"><script type="application/json">{"code": ["fn main() {", "    let s1 = String::from(\"hello\");", "    let s2 = s1;", "    println!(\"{s2}\");", "}"], "steps": [{"line": 2, "caption": "s1 owns the heap block", "stack": [{"name": "main", "vars": [{"name": "s1", "type": "String", "changed": true, "items": [{"to": "#b1", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "5"}, {"label": "cap", "v": "5"}]}]}], "heap": [{"name": "#b1", "type": "[u8; 5]", "items": [{"v": "h"}, {"v": "e"}, {"v": "l"}, {"v": "l"}, {"v": "o"}]}], "static": []}, {"line": 3, "caption": "the move copies the 24-byte header into s2; s1 is now unusable", "stack": [{"name": "main", "vars": [{"name": "s1", "type": "String", "changed": true, "v": "moved"}, {"name": "s2", "type": "String", "changed": true, "items": [{"to": "#b1", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "5"}, {"label": "cap", "v": "5"}]}]}], "heap": [{"name": "#b1", "type": "[u8; 5]", "items": [{"v": "h"}, {"v": "e"}, {"v": "l"}, {"v": "l"}, {"v": "o"}]}], "static": []}, {"line": 5, "caption": "only s2 is dropped, so the block is freed exactly once", "stack": [{"name": "main", "vars": [{"name": "s1", "type": "String", "v": "moved"}]}], "heap": [{"name": "#b1", "type": "[u8; 5]", "freed": true, "items": [{"v": "?"}, {"v": "?"}, {"v": "?"}, {"v": "?"}, {"v": "?"}]}], "static": []}]}</script><div class="memviz-loading muted">Loading memory diagram…</div></div>
+<p>Using a moved-from variable is one of the most common compile errors you'll see, and one of the most valuable: in C, this is exactly how use-after-free bugs happen.</p>
+<div class="code runnable" data-lang="rust" data-mode="error"><div class="code-head"><span class="code-label">Rust · does not compile, on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{s1}, world"</span><span class="p">);</span><span class="w">        </span><span class="c1">// error[E0382]: borrow of moved value: `s1`</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let s1 = String::from(&quot;hello&quot;);
+    let s2 = s1;
+    println!(&quot;{s1}, world&quot;);        // error[E0382]: borrow of moved value: `s1`
+}</textarea></div>
+<p>Moves happen whenever a value is <strong>assigned</strong>, <strong>passed to a function</strong>, <strong>returned</strong>, put into a <strong>collection</strong>, or captured by a <code>move</code> closure. A moved-from variable can be given a new value (if it's <code>mut</code>) and used again. Moving out of a place that is still owned by something else — an element of a vector by indexing, a field behind a reference — isn't allowed, because the owner would then drop a value that's no longer there:</p>
+<div class="code runnable" data-lang="rust" data-mode="error"><div class="code-head"><span class="code-label">Rust · does not compile, on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Ada"</span><span class="p">),</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Grace"</span><span class="p">)];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span><span class="w">           </span><span class="c1">// can't move out of a Vec by indexing</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{first}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let names = vec![String::from(&quot;Ada&quot;), String::from(&quot;Grace&quot;)];
+    let first = names[0];           // can&#x27;t move out of a Vec by indexing
+    println!(&quot;{first}&quot;);
+}</textarea></div>
+<p>The fixes: borrow it (<code>&amp;names[0]</code>, Module 6), clone it (<code>names[0].clone()</code>), or remove it from the vector (<code>names.remove(0)</code>, <code>names.swap_remove(0)</code>, <code>names.into_iter()</code>).</p>
+<div class="quiz" data-qid="05-ownership-q5" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>After <code>let a = vec![1, 2, 3]; let b = a;</code>, how many heap blocks hold the numbers?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="radio" name="05-ownership-q5"><span class="opt-text">One, now owned by <code>b</code></span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q5"><span class="opt-text">Two: one each for <code>a</code> and <code>b</code></span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q5"><span class="opt-text">None: vectors live on the stack</span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q5"><span class="opt-text">It depends on the optimiser</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A move copies only the vector's 24-byte header (pointer, length, capacity); the elements aren't touched.</p></div></div>
+<div class="quiz" data-qid="05-ownership-q6" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which of these move a <code>String</code> named <code>s</code>?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q6"><span class="opt-text"><code>let t = s;</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q6"><span class="opt-text"><code>takes_string(s);</code> where <code>fn takes_string(x: String)</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q6"><span class="opt-text"><code>v.push(s);</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="05-ownership-q6"><span class="opt-text"><code>let n = s.len();</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>s.len()</code> only borrows <code>s</code> temporarily; <code>s</code> is still usable afterwards.</p></div></div>
+<div class="exercise" data-eid="05-ownership-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Measure and give back</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn len_and_back(s: String) -&gt; (String, usize)</code> that returns the string's length in characters (<code>s.chars().count()</code>) <strong>and</strong> gives the same string back to the caller, without copying it: the tests check its address.</p></div><textarea class="ex-starter" hidden>fn len_and_back(s: String) -&gt; (String, usize) {
+    let copy = s.clone();
+    (copy, s.chars().count())
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let s = String::from(&quot;héllo 🦀&quot;);
+    let p = s.as_ptr();
+    let (s, n) = len_and_back(s);
+    check_eq!(n, 7);
+    check!(s.as_ptr() == p);
+    check_eq!(s, &quot;héllo 🦀&quot;);
+    let (e, n) = len_and_back(String::new());
+    check_eq!((e.as_str(), n), (&quot;&quot;, 0));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(n, 7);</code></li><li><code>check!(s.as_ptr() == p);</code></li><li><code>check_eq!(s, &quot;héllo 🦀&quot;);</code></li><li><code>check_eq!((e.as_str(), n), (&quot;&quot;, 0));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"héllo 🦀"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">len_and_back</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">p</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="s">"héllo 🦀"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">len_and_back</span><span class="p">(</span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">e</span><span class="p">.</span><span class="n">as_str</span><span class="p">(),</span><span class="w"> </span><span class="n">n</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let s = String::from(&quot;héllo 🦀&quot;);
+    let p = s.as_ptr();
+    let (s, n) = len_and_back(s);
+    check_eq!(n, 7);
+    check!(s.as_ptr() == p);
+    check_eq!(s, &quot;héllo 🦀&quot;);
+    let (e, n) = len_and_back(String::new());
+    check_eq!((e.as_str(), n), (&quot;&quot;, 0));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">len_and_back</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">count</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn len_and_back(s: String) -&gt; (String, usize) {
+    let n = s.chars().count();
+    (s, n)
+}</textarea></div><ul>
+<li><strong>L2</strong> Compute the length <strong>first</strong>, while <code>s</code> is still owned here.</li>
+<li><strong>L3</strong> Then move <code>s</code> into the returned tuple. The order matters: <code>(s, s.chars().count())</code> would not compile, because the tuple's first field moves <code>s</code> before the second field uses it. The starter avoided that error by cloning, which allocated and copied the whole text just to measure it. Module 6 shows the real fix: don't take ownership at all, borrow with <code>&amp;String</code> or <code>&amp;str</code>.</li>
+</ul></div></details></div>
+<h2 id="5-4-copy-and-clone"><a class="anchor" href="#5-4-copy-and-clone">#</a>5.4 Copy and Clone</h2>
+<p>Not every assignment moves. Simple values that live entirely on the stack and own no resources are <strong><code>Copy</code></strong>: assigning or passing them makes a bitwise copy, and the original stays usable.</p>
+<table>
+<thead>
+<tr>
+<th><code>Copy</code> (assignment copies)</th>
+<th>Not <code>Copy</code> (assignment moves)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>integers, floats, <code>bool</code>, <code>char</code></td>
+<td><code>String</code>, <code>Vec&lt;T&gt;</code>, <code>Box&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>shared references <code>&amp;T</code></td>
+<td>mutable references <code>&amp;mut T</code></td>
+</tr>
+<tr>
+<td>tuples and arrays of <code>Copy</code> types</td>
+<td>tuples and arrays containing a non-<code>Copy</code> type</td>
+</tr>
+<tr>
+<td>function pointers, raw pointers</td>
+<td>any type that implements <code>Drop</code></td>
+</tr>
+</tbody>
+</table>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w">                        </span><span class="c1">// i32 is Copy: x is still usable</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{x} {y}"</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pair</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mf">1.5</span><span class="p">,</span><span class="w"> </span><span class="sc">'z'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pair2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pair</span><span class="p">;</span><span class="w">                 </span><span class="c1">// (f64, char) is Copy too</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{pair:?} {pair2:?}"</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"deep"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span><span class="w">                </span><span class="c1">// an explicit deep copy: a new heap block</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{s} {t} {:p} {:p}"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let x = 5;
+    let y = x;                        // i32 is Copy: x is still usable
+    println!(&quot;{x} {y}&quot;);
+
+    let pair = (1.5, &#x27;z&#x27;);
+    let pair2 = pair;                 // (f64, char) is Copy too
+    println!(&quot;{pair:?} {pair2:?}&quot;);
+
+    let s = String::from(&quot;deep&quot;);
+    let t = s.clone();                // an explicit deep copy: a new heap block
+    println!(&quot;{s} {t} {:p} {:p}&quot;, s.as_ptr(), t.as_ptr());
+}</textarea></div>
+<p><strong><code>Clone</code></strong> is the explicit, possibly expensive duplicate: <code>.clone()</code> on a <code>String</code> allocates a new block and copies the bytes. Rust never clones implicitly, so every <code>clone()</code> in the source is a visible cost. A type can be <code>Copy</code> only if copying its bytes is a complete, correct copy — which is never true for a type that owns heap memory or implements <code>Drop</code>.</p>
+<div class="memviz" data-title="clone() makes an independent copy with its own heap block"><script type="application/json">{"code": ["fn main() {", "    let s = String::from(\"hi\");", "    let t = s.clone();", "    let n = 7;", "    let m = n;", "}"], "steps": [{"line": 2, "caption": "s owns a 2-byte block", "stack": [{"name": "main", "vars": [{"name": "s", "type": "String", "changed": true, "items": [{"to": "#b1", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "2"}, {"label": "cap", "v": "2"}]}]}], "heap": [{"name": "#b1", "type": "[u8; 2]", "items": [{"v": "h"}, {"v": "i"}]}], "static": []}, {"line": 3, "caption": "clone allocates a second block and copies the bytes; both variables stay usable", "stack": [{"name": "main", "vars": [{"name": "s", "type": "String", "items": [{"to": "#b1", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "2"}, {"label": "cap", "v": "2"}]}, {"name": "t", "type": "String", "changed": true, "items": [{"to": "#b2", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "2"}, {"label": "cap", "v": "2"}]}]}], "heap": [{"name": "#b1", "type": "[u8; 2]", "items": [{"v": "h"}, {"v": "i"}]}, {"name": "#b2", "type": "[u8; 2]", "changed": true, "items": [{"v": "h"}, {"v": "i"}]}], "static": []}, {"line": 5, "caption": "integers are Copy: m gets a copy of n and n is still valid", "stack": [{"name": "main", "vars": [{"name": "s", "type": "String", "items": [{"to": "#b1", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "2"}, {"label": "cap", "v": "2"}]}, {"name": "t", "type": "String", "items": [{"to": "#b2", "dangling": false, "label": "ptr", "ptr": true}, {"label": "len", "v": "2"}, {"label": "cap", "v": "2"}]}, {"name": "n", "type": "i32", "v": "7"}, {"name": "m", "type": "i32", "changed": true, "v": "7"}]}], "heap": [{"name": "#b1", "type": "[u8; 2]", "items": [{"v": "h"}, {"v": "i"}]}, {"name": "#b2", "type": "[u8; 2]", "items": [{"v": "h"}, {"v": "i"}]}], "static": []}]}</script><div class="memviz-loading muted">Loading memory diagram…</div></div>
+<div class="quiz" data-qid="05-ownership-q7" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why isn't <code>String</code> a <code>Copy</code> type?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q7"><span class="opt-text">Strings are immutable</span></label><label class="opt" data-correct="1"><input type="radio" name="05-ownership-q7"><span class="opt-text">A bitwise copy would create two owners of the same heap block, which would then be freed twice</span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q7"><span class="opt-text">Strings are too large to copy</span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q7"><span class="opt-text">It's an arbitrary design decision</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>Copy</code> means "copying the bytes is a complete copy". For anything that owns a resource, it isn't.</p></div></div>
+<div class="quiz" data-qid="05-ownership-q8" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which types are <code>Copy</code>?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q8"><span class="opt-text"><code>(i32, bool)</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q8"><span class="opt-text"><code>[u8; 64]</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="05-ownership-q8"><span class="opt-text"><code>Vec&lt;u8&gt;</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q8"><span class="opt-text"><code>&amp;String</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A shared reference is <code>Copy</code>: copying it just creates another read-only pointer to the same <code>String</code>.</p></div></div>
+<div class="exercise" data-eid="05-ownership-ex4"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Take the longest word without cloning</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn take_longest(words: Vec&lt;String&gt;) -&gt; Option&lt;String&gt;</code> that returns the longest word (the first one, if several tie), or <code>None</code> for an empty vector. The function owns the vector, so it can <strong>move</strong> a word out of it instead of cloning: find the index of the longest word first, then use <code>words.swap_remove(i)</code>, which removes element <code>i</code> and returns it. The tests check that the returned string is the original allocation.</p></div><textarea class="ex-starter" hidden>fn take_longest(words: Vec&lt;String&gt;) -&gt; Option&lt;String&gt; {
+    let mut best: Option&lt;String&gt; = None;
+    for w in &amp;words {
+        if best.is_none() || w.len() &gt; best.as_ref().unwrap().len() {
+            best = Some(w.clone());
+        }
+    }
+    best
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let words: Vec&lt;String&gt; = [&quot;fig&quot;, &quot;banana&quot;, &quot;kiwi&quot;, &quot;cherry&quot;].iter().map(|s| s.to_string()).collect();
+    let p = words[1].as_ptr();
+    let got = take_longest(words);
+    check_eq!(got.as_deref(), Some(&quot;banana&quot;));
+    check!(got.map(|s| s.as_ptr() == p).unwrap_or(false));
+    check_eq!(take_longest(vec![]), None);
+    check_eq!(take_longest(vec![&quot;solo&quot;.to_string()]).as_deref(), Some(&quot;solo&quot;));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(got.as_deref(), Some(&quot;banana&quot;));</code></li><li><code>check!(got.map(|s| s.as_ptr() == p).unwrap_or(false));</code></li><li><code>check_eq!(take_longest(vec![]), None);</code></li><li><code>check_eq!(take_longest(vec![&quot;solo&quot;.to_string()]).as_deref(), Some(&quot;solo&quot;));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">words</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s">"fig"</span><span class="p">,</span><span class="w"> </span><span class="s">"banana"</span><span class="p">,</span><span class="w"> </span><span class="s">"kiwi"</span><span class="p">,</span><span class="w"> </span><span class="s">"cherry"</span><span class="p">].</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">to_string</span><span class="p">()).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">as_ptr</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">got</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">take_longest</span><span class="p">(</span><span class="n">words</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">got</span><span class="p">.</span><span class="n">as_deref</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"banana"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">got</span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">p</span><span class="p">).</span><span class="n">unwrap_or</span><span class="p">(</span><span class="kc">false</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">take_longest</span><span class="p">(</span><span class="fm">vec!</span><span class="p">[]),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">take_longest</span><span class="p">(</span><span class="fm">vec!</span><span class="p">[</span><span class="s">"solo"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()]).</span><span class="n">as_deref</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"solo"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let words: Vec&lt;String&gt; = [&quot;fig&quot;, &quot;banana&quot;, &quot;kiwi&quot;, &quot;cherry&quot;].iter().map(|s| s.to_string()).collect();
+    let p = words[1].as_ptr();
+    let got = take_longest(words);
+    check_eq!(got.as_deref(), Some(&quot;banana&quot;));
+    check!(got.map(|s| s.as_ptr() == p).unwrap_or(false));
+    check_eq!(take_longest(vec![]), None);
+    check_eq!(take_longest(vec![&quot;solo&quot;.to_string()]).as_deref(), Some(&quot;solo&quot;));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">take_longest</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">words</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">..</span><span class="n">words</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">words</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="p">[</span><span class="n">best</span><span class="p">].</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Some</span><span class="p">(</span><span class="n">words</span><span class="p">.</span><span class="n">swap_remove</span><span class="p">(</span><span class="n">best</span><span class="p">))</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn take_longest(mut words: Vec&lt;String&gt;) -&gt; Option&lt;String&gt; {
+    if words.is_empty() {
+        return None;
+    }
+    let mut best = 0;
+    for i in 1..words.len() {
+        if words[i].len() &gt; words[best].len() {
+            best = i;
+        }
+    }
+    Some(words.swap_remove(best))
+}</textarea></div><ul>
+<li><strong>L1</strong> <code>mut words</code>: we own the vector and will modify it.</li>
+<li><strong>L2–L4</strong> Nothing to return from an empty vector.</li>
+<li><strong>L5–L10</strong> Find the <strong>index</strong> of the longest word. Indexing like <code>words[i].len()</code> only borrows the element temporarily, so nothing moves yet. The strict <code>&gt;</code> keeps the first of several equally long words.</li>
+<li><strong>L11</strong> Move the winner out. <code>swap_remove</code> replaces it with the last element (O(1)); <code>remove</code> would shift everything after it (O(n)). The rest of the vector is dropped when the function returns. The starter cloned the winner, allocating a copy and then freeing the original along with the vector.</li>
+</ul></div></details></div>
+<h2 id="5-5-ownership-across-functions-take-and-replace"><a class="anchor" href="#5-5-ownership-across-functions-take-and-replace">#</a>5.5 Ownership across functions, take and replace</h2>
+<p>Passing a value to a function moves it in; returning a value moves it out. So a function that takes a <code>String</code> and returns nothing <strong>consumes</strong> it: the string is dropped when the function ends.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">consume</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w">                     </span><span class="c1">// s is dropped at the end of this function</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">produce</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"made here"</span><span class="p">)</span><span class="w">   </span><span class="c1">// ownership moves out to the caller: nothing is freed</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">produce</span><span class="p">();</span><span class="w">          </span><span class="c1">// a now owns the heap block created inside produce</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">consume</span><span class="p">(</span><span class="n">a</span><span class="p">);</span><span class="w">         </span><span class="c1">// a moves in and is dropped inside consume</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{n}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// println!("{a}");         // error: a was moved</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn consume(s: String) -&gt; usize {
+    s.len()                     // s is dropped at the end of this function
+}
+
+fn produce() -&gt; String {
+    String::from(&quot;made here&quot;)   // ownership moves out to the caller: nothing is freed
+}
+
+fn main() {
+    let a = produce();          // a now owns the heap block created inside produce
+    let n = consume(a);         // a moves in and is dropped inside consume
+    println!(&quot;{n}&quot;);
+    // println!(&quot;{a}&quot;);         // error: a was moved
+}</textarea></div>
+<p>Passing ownership in and handing it back out, as in the <code>len_and_back</code> exercise, works but is clumsy. That clumsiness is what <strong>borrowing</strong> (Module 6) solves: a function can take <code>&amp;String</code> to use a value without owning it.</p>
+<p>Sometimes you need to move a value out of a place you only have mutable access to — a slot in a vector, a field of a struct — while leaving something valid behind. Two functions do this:</p>
+<ul>
+<li><strong><code>std::mem::take(&amp;mut x)</code></strong> returns the value and leaves <code>T::default()</code> behind (an empty <code>String</code>, an empty <code>Vec</code>, 0…);</li>
+<li><strong><code>std::mem::replace(&amp;mut x, new)</code></strong> returns the value and leaves <code>new</code> behind.</li>
+</ul>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">slots</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"alpha"</span><span class="p">),</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"beta"</span><span class="p">)];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">taken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">take</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">slots</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span><span class="w">            </span><span class="c1">// slots[0] is now ""</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">replace</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">slots</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"gamma"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{taken} {old} {slots:?}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut slots = vec![String::from(&quot;alpha&quot;), String::from(&quot;beta&quot;)];
+    let taken = std::mem::take(&amp;mut slots[0]);            // slots[0] is now &quot;&quot;
+    let old = std::mem::replace(&amp;mut slots[1], String::from(&quot;gamma&quot;));
+    println!(&quot;{taken} {old} {slots:?}&quot;);
+}</textarea></div>
+<div class="quiz" data-qid="05-ownership-q9" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What does <code>std::mem::take(&amp;mut s)</code> leave in <code>s</code> when <code>s</code> is a <code>String</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q9"><span class="opt-text">Nothing: <code>s</code> becomes moved-from</span></label><label class="opt" data-correct="1"><input type="radio" name="05-ownership-q9"><span class="opt-text">An empty <code>String</code> (its <code>Default</code> value)</span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q9"><span class="opt-text">A copy of the original text</span></label><label class="opt" data-correct="0"><input type="radio" name="05-ownership-q9"><span class="opt-text">It doesn't compile for <code>String</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Leaving a valid value behind is what makes taking from a <code>&amp;mut</code> place safe: the owner will still drop <em>something</em> valid.</p></div></div>
+<div class="quiz" data-qid="05-ownership-q10" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q10"><span class="opt-text">A function that takes <code>String</code> by value and doesn't return it drops it</span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q10"><span class="opt-text">Returning a <code>String</code> from a function moves it to the caller without copying the text</span></label><label class="opt" data-correct="0"><input type="checkbox" name="05-ownership-q10"><span class="opt-text">Passing a <code>String</code> to a function always copies the heap data</span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-ownership-q10"><span class="opt-text"><code>mem::replace</code> swaps in a new value and returns the old one</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Moves never copy heap data; they copy the small header and transfer ownership.</p></div></div>
+<div class="exercise" data-eid="05-ownership-ex5"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Take the first non-empty slot</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn take_first(slots: &amp;mut Vec&lt;String&gt;) -&gt; Option&lt;String&gt;</code> that finds the first non-empty string in <code>slots</code>, takes it out with <code>std::mem::take</code>, leaving an empty string in its place, and returns it. Return <code>None</code> if every slot is empty. The vector's length must not change.</p></div><textarea class="ex-starter" hidden>fn take_first(slots: &amp;mut Vec&lt;String&gt;) -&gt; Option&lt;String&gt; {
+    for s in slots.iter() {
+        if !s.is_empty() {
+            return Some(s.clone());
+        }
+    }
+    None
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let mut v = vec![String::new(), &quot;b&quot;.to_string(), &quot;c&quot;.to_string()];
+    check_eq!(take_first(&amp;mut v), Some(&quot;b&quot;.to_string()));
+    check_eq!(v, vec![&quot;&quot;, &quot;&quot;, &quot;c&quot;]);
+    check_eq!(take_first(&amp;mut v), Some(&quot;c&quot;.to_string()));
+    check_eq!(take_first(&amp;mut v), None);
+    check_eq!(v.len(), 3);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(take_first(&amp;mut v), Some(&quot;b&quot;.to_string()));</code></li><li><code>check_eq!(v, vec![&quot;&quot;, &quot;&quot;, &quot;c&quot;]);</code></li><li><code>check_eq!(take_first(&amp;mut v), Some(&quot;c&quot;.to_string()));</code></li><li><code>check_eq!(take_first(&amp;mut v), None);</code></li><li><code>check_eq!(v.len(), 3);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span><span class="w"> </span><span class="s">"b"</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span><span class="w"> </span><span class="s">"c"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">take_first</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"b"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="s">"c"</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">take_first</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"c"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">take_first</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut v = vec![String::new(), &quot;b&quot;.to_string(), &quot;c&quot;.to_string()];
+    check_eq!(take_first(&amp;mut v), Some(&quot;b&quot;.to_string()));
+    check_eq!(v, vec![&quot;&quot;, &quot;&quot;, &quot;c&quot;]);
+    check_eq!(take_first(&amp;mut v), Some(&quot;c&quot;.to_string()));
+    check_eq!(take_first(&amp;mut v), None);
+    check_eq!(v.len(), 3);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">take_first</span><span class="p">(</span><span class="n">slots</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">slots</span><span class="p">.</span><span class="n">iter_mut</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">take</span><span class="p">(</span><span class="n">s</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">None</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn take_first(slots: &amp;mut Vec&lt;String&gt;) -&gt; Option&lt;String&gt; {
+    for s in slots.iter_mut() {
+        if !s.is_empty() {
+            return Some(std::mem::take(s));
+        }
+    }
+    None
+}</textarea></div><ul>
+<li><strong>L2</strong> <code>iter_mut()</code> yields a <code>&amp;mut String</code> for each slot, so we can modify the slots in place. (The starter's <code>iter()</code> yields read-only <code>&amp;String</code>s, which is why it could only clone.)</li>
+<li><strong>L3–L5</strong> <code>mem::take(s)</code> moves the string out and leaves <code>String::new()</code> behind, which doesn't allocate. The starter cloned the text and left the original in place, so the same string was "taken" again and again.</li>
+<li><strong>L7</strong> No non-empty slot was found.</li>
+</ul></div></details></div>
+<h2 id="module-project-an-ownership-tracing-inventory"><a class="anchor" href="#module-project-an-ownership-tracing-inventory">#</a>Module project: an ownership-tracing inventory</h2>
+<p><strong>Goal.</strong> Watch ownership happen. Model a game inventory where items move between a player's bag, a chest and the world, and make every item <strong>log its own drop</strong>, so the output shows exactly when each heap allocation is freed. The program must demonstrate: moving items between <code>Vec</code>s, cloning, <code>mem::take</code> and <code>mem::replace</code>, consuming an item in a function, and drop order at the end of scopes. (It uses a small <code>struct</code> with a <code>Drop</code> implementation; Modules 8 and 15 cover both in depth.)</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Item</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Item</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  + create {name}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">name</span><span class="p">.</span><span class="n">to_string</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">Clone</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Item</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  + clone {}"</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">name</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">format</span><span class="o">!</span><span class="p">(</span><span class="s">"{} (copy)"</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">Drop</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">drop</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  - drop {}"</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">name</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">names</span><span class="p">(</span><span class="n">bag</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">bag</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">out</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">item</span><span class="p">.</span><span class="n">name</span><span class="p">.</span><span class="n">as_str</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">eat</span><span class="p">(</span><span class="n">food</span><span class="p">:</span><span class="w"> </span><span class="nc">Item</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  eating {}"</span><span class="p">,</span><span class="w"> </span><span class="n">food</span><span class="p">.</span><span class="n">name</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"1. filling the bag"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">bag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="n">Item</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"sword"</span><span class="p">),</span><span class="w"> </span><span class="n">Item</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"apple"</span><span class="p">),</span><span class="w"> </span><span class="n">Item</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"map"</span><span class="p">)];</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"2. moving the map into the chest"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">chest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">map</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bag</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">chest</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">map</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  bag {:?}, chest {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">names</span><span class="p">(</span><span class="o">&amp;</span><span class="n">bag</span><span class="p">),</span><span class="w"> </span><span class="n">names</span><span class="p">(</span><span class="o">&amp;</span><span class="n">chest</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"3. cloning the sword"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">spare</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bag</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">clone</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">chest</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">spare</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"4. eating the apple (moved into a function and dropped there)"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">apple</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bag</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">eat</span><span class="p">(</span><span class="n">apple</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"5. swapping the sword for a shield with mem::replace"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">replace</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">bag</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">Item</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"shield"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  replaced {}"</span><span class="p">,</span><span class="w"> </span><span class="n">old</span><span class="p">.</span><span class="n">name</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">old</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"6. taking the chest's contents with mem::take"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">loot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">take</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">chest</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  loot {:?}, chest is now empty: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">names</span><span class="p">(</span><span class="o">&amp;</span><span class="n">loot</span><span class="p">),</span><span class="w"> </span><span class="n">chest</span><span class="p">.</span><span class="n">is_empty</span><span class="p">());</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"7. a temporary scope"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">_torch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Item</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"torch"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  the torch lights the room"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"8. end of main: remaining locals are dropped in reverse order"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  bag {:?}, loot {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">names</span><span class="p">(</span><span class="o">&amp;</span><span class="n">bag</span><span class="p">),</span><span class="w"> </span><span class="n">names</span><span class="p">(</span><span class="o">&amp;</span><span class="n">loot</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Item {
+    name: String,
+}
+
+impl Item {
+    fn new(name: &amp;str) -&gt; Item {
+        println!(&quot;  + create {name}&quot;);
+        Item { name: name.to_string() }
+    }
+}
+
+impl Clone for Item {
+    fn clone(&amp;self) -&gt; Item {
+        println!(&quot;  + clone {}&quot;, self.name);
+        Item { name: format!(&quot;{} (copy)&quot;, self.name) }
+    }
+}
+
+impl Drop for Item {
+    fn drop(&amp;mut self) {
+        println!(&quot;  - drop {}&quot;, self.name);
+    }
+}
+
+fn names(bag: &amp;Vec&lt;Item&gt;) -&gt; Vec&lt;&amp;str&gt; {
+    let mut out = Vec::new();
+    for item in bag {
+        out.push(item.name.as_str());
+    }
+    out
+}
+
+fn eat(food: Item) {
+    println!(&quot;  eating {}&quot;, food.name);
+}
+
+fn main() {
+    println!(&quot;1. filling the bag&quot;);
+    let mut bag = vec![Item::new(&quot;sword&quot;), Item::new(&quot;apple&quot;), Item::new(&quot;map&quot;)];
+
+    println!(&quot;2. moving the map into the chest&quot;);
+    let mut chest = Vec::new();
+    let map = bag.remove(2);
+    chest.push(map);
+    println!(&quot;  bag {:?}, chest {:?}&quot;, names(&amp;bag), names(&amp;chest));
+
+    println!(&quot;3. cloning the sword&quot;);
+    let spare = bag[0].clone();
+    chest.push(spare);
+
+    println!(&quot;4. eating the apple (moved into a function and dropped there)&quot;);
+    let apple = bag.remove(1);
+    eat(apple);
+
+    println!(&quot;5. swapping the sword for a shield with mem::replace&quot;);
+    let old = std::mem::replace(&amp;mut bag[0], Item::new(&quot;shield&quot;));
+    println!(&quot;  replaced {}&quot;, old.name);
+    drop(old);
+
+    println!(&quot;6. taking the chest&#x27;s contents with mem::take&quot;);
+    let loot = std::mem::take(&amp;mut chest);
+    println!(&quot;  loot {:?}, chest is now empty: {}&quot;, names(&amp;loot), chest.is_empty());
+
+    println!(&quot;7. a temporary scope&quot;);
+    {
+        let _torch = Item::new(&quot;torch&quot;);
+        println!(&quot;  the torch lights the room&quot;);
+    }
+
+    println!(&quot;8. end of main: remaining locals are dropped in reverse order&quot;);
+    println!(&quot;  bag {:?}, loot {:?}&quot;, names(&amp;bag), names(&amp;loot));
+}</textarea></div>
+<ul>
+<li><strong>L1–L3</strong> Each <code>Item</code> owns a heap-allocated <code>String</code> name.</li>
+<li><strong>L5–L10</strong> A constructor that logs creation. <code>name.to_string()</code> copies the borrowed text into a new <code>String</code> the item owns.</li>
+<li><strong>L12–L17</strong> A hand-written <code>Clone</code> (normally you'd write <code>#[derive(Clone)]</code>) that logs, so you can see that cloning creates a brand-new item with its own allocation.</li>
+<li><strong>L19–L23</strong> The <code>Drop</code> implementation runs just before the item's memory is freed. Every <code>- drop</code> line in the output is a heap block being released.</li>
+<li><strong>L25–L31</strong> Builds a list of the names for printing. <code>&amp;Vec&lt;Item&gt;</code> borrows the bag, so printing doesn't move anything (Module 6).</li>
+<li><strong>L33–L35</strong> <code>eat</code> takes an <code>Item</code> <strong>by value</strong>: the item moves in, and since the function doesn't give it back, it's dropped when <code>eat</code> returns.</li>
+<li><strong>L39</strong> <code>vec![…]</code> creates the bag; the three items move into it.</li>
+<li><strong>L41–L45</strong> <code>remove(2)</code> moves the map out of the bag; <code>push</code> moves it into the chest. No clone, no drop: the same allocation changes owner twice.</li>
+<li><strong>L47–L49</strong> <code>bag[0].clone()</code> borrows the sword and builds a new item, which moves into the chest.</li>
+<li><strong>L51–L53</strong> The apple moves out of the bag and into <code>eat</code>, which drops it: watch for <code>- drop apple</code> <em>before</em> step 5 starts.</li>
+<li><strong>L55–L58</strong> <code>mem::replace</code> puts a new shield into the bag's slot and hands back the sword, which is dropped explicitly.</li>
+<li><strong>L60–L62</strong> <code>mem::take</code> moves the whole chest vector out, leaving an empty vector behind. Taking a <code>Vec</code> moves only its header; the items inside don't move at all.</li>
+<li><strong>L64–L68</strong> The torch is dropped at the end of its block.</li>
+<li><strong>L70–L72</strong> When <code>main</code> ends, its locals are dropped in reverse declaration order: <code>loot</code> (map, then the sword's copy), then <code>chest</code> (empty), then <code>bag</code> (the shield). A <code>Vec</code> drops its elements in order.</li>
+</ul>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">1. filling the bag
+</span><span class="ln">  + create sword
+</span><span class="ln">  + create apple
+</span><span class="ln">  + create map
+</span><span class="ln">2. moving the map into the chest
+</span><span class="ln">  bag ["sword", "apple"], chest ["map"]
+</span><span class="ln">3. cloning the sword
+</span><span class="ln">  + clone sword
+</span><span class="ln">4. eating the apple (moved into a function and dropped there)
+</span><span class="ln">  eating apple
+</span><span class="ln">  - drop apple
+</span><span class="ln">5. swapping the sword for a shield with mem::replace
+</span><span class="ln">  + create shield
+</span><span class="ln">  replaced sword
+</span><span class="ln">  - drop sword
+</span><span class="ln">6. taking the chest's contents with mem::take
+</span><span class="ln">  loot ["map", "sword (copy)"], chest is now empty: true
+</span><span class="ln">7. a temporary scope
+</span><span class="ln">  + create torch
+</span><span class="ln">  the torch lights the room
+</span><span class="ln">  - drop torch
+</span><span class="ln">8. end of main: remaining locals are dropped in reverse order
+</span><span class="ln">  bag ["shield"], loot ["map", "sword (copy)"]
+</span><span class="ln">  - drop map
+</span><span class="ln">  - drop sword (copy)
+</span><span class="ln">  - drop shield
+</span></code></pre><textarea class="raw" hidden>1. filling the bag
+  + create sword
+  + create apple
+  + create map
+2. moving the map into the chest
+  bag [&quot;sword&quot;, &quot;apple&quot;], chest [&quot;map&quot;]
+3. cloning the sword
+  + clone sword
+4. eating the apple (moved into a function and dropped there)
+  eating apple
+  - drop apple
+5. swapping the sword for a shield with mem::replace
+  + create shield
+  replaced sword
+  - drop sword
+6. taking the chest&#x27;s contents with mem::take
+  loot [&quot;map&quot;, &quot;sword (copy)&quot;], chest is now empty: true
+7. a temporary scope
+  + create torch
+  the torch lights the room
+  - drop torch
+8. end of main: remaining locals are dropped in reverse order
+  bag [&quot;shield&quot;], loot [&quot;map&quot;, &quot;sword (copy)&quot;]
+  - drop map
+  - drop sword (copy)
+  - drop shield</textarea></div>
+<p>Count the lines: six items were created or cloned (sword, apple, map, sword copy, shield, torch) and exactly six were dropped. No leaks, no double frees, and not a single explicit <code>free</code> in the code.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="05-ownership">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="04-functions-and-the-stack.html">← 04. Functions and the Call Stack</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
