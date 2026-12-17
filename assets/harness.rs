@@ -51,10 +51,12 @@ macro_rules! check {
 macro_rules! check_eq {
     ($a:expr, $b:expr) => {{
         cm::quiet_panics();
-        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| ($a, $b)));
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match (&$a, &$b) {
+            (a_, b_) => (*a_ == *b_, format!("got {:?}, expected {:?}", a_, b_)),
+        }));
         let name = concat!(stringify!($a), " == ", stringify!($b));
         match r {
-            Ok((a_, b_)) => cm::report(a_ == b_, name, format!("got {:?}, expected {:?}", a_, b_)),
+            Ok((ok, msg)) => cm::report(ok, name, msg),
             Err(e) => cm::report(false, name, format!("panicked: {}", cm::panic_text(&*e))),
         }
     }};
