@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class="active"><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="02-data-in-memory">
+  <div class="module-hero">
+    <div class="kicker">Module 02 <span class="pill focus">★★☆ Core</span><span class="pill">⏱ 10 h</span><span class="pill">10 quizzes</span><span class="pill">5 exercises</span><span class="pill">1 memory diagrams</span></div>
+    <h1>Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</h1>
+    <p class="lede">How Rust stores data. Variables, mutability, shadowing, constants and statics; the integer types, two&#x27;s complement and Rust&#x27;s explicit overflow handling (checked, wrapping, saturating); IEEE-754 floating point and its traps; bool, char and Unicode scalar values; conversions with as, From and TryFrom; tuples and arrays and their exact layout in memory. Project: a number inspector that prints the bits and bytes of any value.</p>
+    <div class="mod-score" data-mod="02-data-in-memory"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#2-1-variables-mutability-shadowing-and-constants">2.1 Variables, mutability, shadowing and constants</a></li><li><a href="#2-2-integers-and-overflow">2.2 Integers and overflow</a></li><li><a href="#2-3-floating-point">2.3 Floating point</a></li><li><a href="#2-4-bool-char-and-conversions">2.4 bool, char and conversions</a></li><li><a href="#2-5-tuples-and-arrays">2.5 Tuples and arrays</a></li><li><a href="#module-project-a-number-inspector">Module project: a number inspector</a></li></ol></details>
+  <p>Every value in a running program is a pattern of bits at some address. Rust lets you choose those patterns precisely: an <code>i8</code> is exactly one byte, an array of four <code>u32</code>s is exactly sixteen bytes, back to back, with no hidden header. This module covers the <strong>scalar</strong> types (one value each) and the two built-in <strong>compound</strong> types (tuples and arrays). All of them are fixed-size and live wherever their variable lives — usually on the stack.</p>
+<h2 id="2-1-variables-mutability-shadowing-and-constants"><a class="anchor" href="#2-1-variables-mutability-shadowing-and-constants">#</a>2.1 Variables, mutability, shadowing and constants</h2>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">MAX_PLAYERS</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w">          </span><span class="c1">// compile-time constant, inlined wherever it's used</span>
+</span><span class="ln"><span class="k">static</span><span class="w"> </span><span class="n">GREETING</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"welcome"</span><span class="p">;</span><span class="w">   </span><span class="c1">// a single value at a fixed address for the whole run</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">                       </span><span class="c1">// immutable binding</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w">                  </span><span class="c1">// mutable binding</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">spaces</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"   "</span><span class="p">;</span><span class="w">              </span><span class="c1">// shadowing: a NEW variable with the same name…</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">spaces</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spaces</span><span class="p">.</span><span class="n">len</span><span class="p">();</span><span class="w">       </span><span class="c1">// …which may even have a different type</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span><span class="w">             </span><span class="c1">// shadows x only inside this block</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"inner x = {x}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"x = {x}, y = {y}, spaces = {spaces}, max = {MAX_PLAYERS}, {GREETING}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>const MAX_PLAYERS: u32 = 8;          // compile-time constant, inlined wherever it&#x27;s used
+static GREETING: &amp;str = &quot;welcome&quot;;   // a single value at a fixed address for the whole run
+
+fn main() {
+    let x = 5;                       // immutable binding
+    let mut y = 10;                  // mutable binding
+    y += x;
+
+    let spaces = &quot;   &quot;;              // shadowing: a NEW variable with the same name…
+    let spaces = spaces.len();       // …which may even have a different type
+    {
+        let x = x * 100;             // shadows x only inside this block
+        println!(&quot;inner x = {x}&quot;);
+    }
+    println!(&quot;x = {x}, y = {y}, spaces = {spaces}, max = {MAX_PLAYERS}, {GREETING}&quot;);
+}</textarea></div>
+<ul>
+<li><strong><code>let</code></strong> binds a name to a value. Immutable by default: the compiler rejects any later assignment. Immutability is the default because most variables never change, and code is easier to reason about when you can see at a glance which ones do.</li>
+<li><strong><code>let mut</code></strong> allows reassignment and changes in place.</li>
+<li><strong>Shadowing</strong> declares a <em>new</em> variable that hides an old one. Unlike <code>mut</code>, the new variable can have a different type, and the old value is untouched (it may still be in use by something that borrowed it). Shadowing is idiomatic for transformations: <code>let input = input.trim();</code>.</li>
+<li><strong><code>const</code></strong> values are computed at compile time and copied into each use. Names are <code>SCREAMING_SNAKE_CASE</code>, and the type is mandatory.</li>
+<li><strong><code>static</code></strong> items have one fixed address for the entire run. A <code>static mut</code> can only be touched in <code>unsafe</code> code, because two threads could otherwise change it at the same time (Module 20).</li>
+</ul>
+<div class="memviz" data-title="Shadowing creates a new variable; mut changes the existing one"><script type="application/json">{"code": ["fn main() {", "    let x = 5;", "    let mut y = 10;", "    y += x;", "    let x = x * 2;", "    let x = \"now text\";", "}"], "steps": [{"line": 2, "caption": "x is bound to 5", "stack": [{"name": "main", "vars": [{"name": "x", "type": "i32", "changed": true, "v": "5"}]}], "heap": [], "static": []}, {"line": 3, "caption": "y is mutable", "stack": [{"name": "main", "vars": [{"name": "x", "type": "i32", "v": "5"}, {"name": "y", "type": "i32", "changed": true, "v": "10"}]}], "heap": [], "static": []}, {"line": 4, "caption": "y changes in place", "stack": [{"name": "main", "vars": [{"name": "x", "type": "i32", "v": "5"}, {"name": "y", "type": "i32", "changed": true, "v": "15"}]}], "heap": [], "static": []}, {"line": 5, "caption": "a second variable also named x; the first one still exists but can no longer be named", "stack": [{"name": "main", "vars": [{"name": "x [hidden]", "type": "i32", "v": "5"}, {"name": "y", "type": "i32", "v": "15"}, {"name": "x", "type": "i32", "changed": true, "v": "10"}]}], "heap": [], "static": []}, {"line": 6, "caption": "shadowing can even change the type: x is now a string slice", "stack": [{"name": "main", "vars": [{"name": "x [hidden]", "type": "i32", "v": "5"}, {"name": "y", "type": "i32", "v": "15"}, {"name": "x [hidden]", "type": "i32", "v": "10"}, {"name": "x", "type": "&str", "changed": true, "v": "\"now text\""}]}], "heap": [], "static": []}]}</script><div class="memviz-loading muted">Loading memory diagram…</div></div>
+<div class="quiz" data-qid="02-data-in-memory-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What is the key difference between <code>let mut x</code> and shadowing with a second <code>let x</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q1"><span class="opt-text">There is none</span></label><label class="opt" data-correct="1"><input type="radio" name="02-data-in-memory-q1"><span class="opt-text">Shadowing creates a new variable, which may have a different type; <code>mut</code> lets the same variable change, keeping its type</span></label><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q1"><span class="opt-text"><code>mut</code> creates a new variable</span></label><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q1"><span class="opt-text">Shadowing is only allowed inside loops</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>let mut s = "abc"; s = s.len();</code> is a type error, while <code>let s = "abc"; let s = s.len();</code> is fine.</p></div></div>
+<div class="quiz" data-qid="02-data-in-memory-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about <code>const</code> and <code>static</code> are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q2"><span class="opt-text">A <code>const</code> must have an explicit type</span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q2"><span class="opt-text">A <code>static</code> has a single fixed address for the whole program run</span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q2"><span class="opt-text">Modifying a <code>static mut</code> requires <code>unsafe</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="02-data-in-memory-q2"><span class="opt-text"><code>const</code> values are computed when the program starts</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Constants are evaluated by the compiler; the program contains the finished value.</p></div></div>
+<div class="exercise" data-eid="02-data-in-memory-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Clean up user input with shadowing</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn parse_percent(s: &amp;str) -&gt; u8</code> that turns user input such as <code>" 42% "</code> into a number from 0 to 100: trim surrounding whitespace (<code>s.trim()</code>), remove one trailing <code>%</code> if present (<code>s.strip_suffix('%').unwrap_or(s)</code>), parse as an <code>i32</code> (<code>s.parse::&lt;i32&gt;()</code>, using 0 if parsing fails: <code>.unwrap_or(0)</code>), clamp to 0–100 (<code>n.clamp(0, 100)</code>), and return it as a <code>u8</code>. Use shadowing so that every step reuses the name <code>s</code>.</p></div><textarea class="ex-starter" hidden>fn parse_percent(s: &amp;str) -&gt; u8 {
+    let n = s.parse::&lt;i32&gt;().unwrap_or(0);
+    n as u8
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(parse_percent(&quot;42&quot;), 42);
+    check_eq!(parse_percent(&quot; 42% &quot;), 42);
+    check_eq!(parse_percent(&quot;100%&quot;), 100);
+    check_eq!(parse_percent(&quot;250&quot;), 100);
+    check_eq!(parse_percent(&quot;-7%&quot;), 0);
+    check_eq!(parse_percent(&quot;abc&quot;), 0);
+    check_eq!(parse_percent(&quot;300%&quot;), 100);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 7 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(parse_percent(&quot;42&quot;), 42);</code></li><li><code>check_eq!(parse_percent(&quot; 42% &quot;), 42);</code></li><li><code>check_eq!(parse_percent(&quot;100%&quot;), 100);</code></li><li><code>check_eq!(parse_percent(&quot;250&quot;), 100);</code></li><li><code>check_eq!(parse_percent(&quot;-7%&quot;), 0);</code></li><li><code>check_eq!(parse_percent(&quot;abc&quot;), 0);</code></li><li><code>check_eq!(parse_percent(&quot;300%&quot;), 100);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_percent</span><span class="p">(</span><span class="s">"42"</span><span class="p">),</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_percent</span><span class="p">(</span><span class="s">" 42% "</span><span class="p">),</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_percent</span><span class="p">(</span><span class="s">"100%"</span><span class="p">),</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_percent</span><span class="p">(</span><span class="s">"250"</span><span class="p">),</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_percent</span><span class="p">(</span><span class="s">"-7%"</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_percent</span><span class="p">(</span><span class="s">"abc"</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_percent</span><span class="p">(</span><span class="s">"300%"</span><span class="p">),</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(parse_percent(&quot;42&quot;), 42);
+    check_eq!(parse_percent(&quot; 42% &quot;), 42);
+    check_eq!(parse_percent(&quot;100%&quot;), 100);
+    check_eq!(parse_percent(&quot;250&quot;), 100);
+    check_eq!(parse_percent(&quot;-7%&quot;), 0);
+    check_eq!(parse_percent(&quot;abc&quot;), 0);
+    check_eq!(parse_percent(&quot;300%&quot;), 100);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">parse_percent</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u8</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">trim</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">strip_suffix</span><span class="p">(</span><span class="sc">'%'</span><span class="p">).</span><span class="n">unwrap_or</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">parse</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="p">().</span><span class="n">unwrap_or</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">clamp</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn parse_percent(s: &amp;str) -&gt; u8 {
+    let s = s.trim();
+    let s = s.strip_suffix(&#x27;%&#x27;).unwrap_or(s);
+    let s = s.parse::&lt;i32&gt;().unwrap_or(0);
+    let s = s.clamp(0, 100);
+    s as u8
+}</textarea></div><ul>
+<li><strong>L2</strong> The first shadow removes whitespace. <code>trim</code> returns a view into the original text; nothing is copied.</li>
+<li><strong>L3</strong> <code>strip_suffix('%')</code> returns <code>Some(rest)</code> if the text ends with <code>%</code>, otherwise <code>None</code>; <code>unwrap_or(s)</code> falls back to the unchanged text.</li>
+<li><strong>L4</strong> The third <code>s</code> has a different type, <code>i32</code>. That's legal with shadowing and impossible with <code>mut</code>.</li>
+<li><strong>L5–L6</strong> Clamp to the valid range, so the final <code>as u8</code> conversion can't wrap. The starter converted <code>250</code> with <code>as u8</code> directly, which is fine, but <code>300</code> became <code>44</code> (300 − 256) and <code>-7</code> became <code>249</code>: <code>as</code> between integer types keeps only the low bits (§2.4).</li>
+</ul></div></details></div>
+<h2 id="2-2-integers-and-overflow"><a class="anchor" href="#2-2-integers-and-overflow">#</a>2.2 Integers and overflow</h2>
+<table>
+<thead>
+<tr>
+<th>Bits</th>
+<th>Signed</th>
+<th>Range</th>
+<th>Unsigned</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td><code>i8</code></td>
+<td>−128 … 127</td>
+<td><code>u8</code></td>
+<td>0 … 255</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>i16</code></td>
+<td>−32 768 … 32 767</td>
+<td><code>u16</code></td>
+<td>0 … 65 535</td>
+</tr>
+<tr>
+<td>32</td>
+<td><code>i32</code> (the default)</td>
+<td>≈ ±2.1 × 10⁹</td>
+<td><code>u32</code></td>
+<td>0 … ≈ 4.3 × 10⁹</td>
+</tr>
+<tr>
+<td>64</td>
+<td><code>i64</code></td>
+<td>≈ ±9.2 × 10¹⁸</td>
+<td><code>u64</code></td>
+<td>0 … ≈ 1.8 × 10¹⁹</td>
+</tr>
+<tr>
+<td>128</td>
+<td><code>i128</code></td>
+<td>≈ ±1.7 × 10³⁸</td>
+<td><code>u128</code></td>
+<td>0 … ≈ 3.4 × 10³⁸</td>
+</tr>
+<tr>
+<td>pointer-sized</td>
+<td><code>isize</code></td>
+<td></td>
+<td><code>usize</code></td>
+<td>used for indices and lengths</td>
+</tr>
+</tbody>
+</table>
+<p>Signed integers use <strong>two's complement</strong>: the top bit has a negative weight. Flip bits below to see how one byte reads as both <code>u8</code> and <code>i8</code>:</p>
+<div class="widget" data-widget="intbits" data-args="bits=8 value=200"><div class="widget-loading muted">Loading interactive widget…</div></div>
+<p>Literals can be written as <code>1_000_000</code>, <code>0xff</code>, <code>0o17</code>, <code>0b1010_1010</code>, or <code>b'A'</code> (a <code>u8</code>), and can carry their type as a suffix: <code>255u8</code>, <code>3_i64</code>.</p>
+<h3 id="overflow-is-never-silent-by-accident"><a class="anchor" href="#overflow-is-never-silent-by-accident">#</a>Overflow is never silent by accident</h3>
+<p>In C, signed overflow is undefined behaviour. In Rust it is always defined, and you choose what you want:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th><code>250u8 + 10</code> gives</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a + b</code></td>
+<td><strong>panic</strong> in debug builds; wraps to 4 in release</td>
+<td>overflow would be a bug</td>
+</tr>
+<tr>
+<td><code>a.checked_add(b)</code></td>
+<td><code>None</code></td>
+<td>overflow is possible and must be handled</td>
+</tr>
+<tr>
+<td><code>a.wrapping_add(b)</code></td>
+<td><code>4</code> (mod 256)</td>
+<td>hashes, checksums, random number generators</td>
+</tr>
+<tr>
+<td><code>a.saturating_add(b)</code></td>
+<td><code>255</code> (clamped)</td>
+<td>audio, colours, counters with a cap</td>
+</tr>
+<tr>
+<td><code>a.overflowing_add(b)</code></td>
+<td><code>(4, true)</code></td>
+<td>you need both the result and the flag</td>
+</tr>
+</tbody>
+</table>
+<div class="code runnable" data-lang="rust" data-mode="panic"><div class="code-head"><span class="code-label">Rust · panics on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">level</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"250"</span><span class="p">.</span><span class="n">parse</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span><span class="w">   </span><span class="c1">// a value known only at run time</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"checked:    {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">level</span><span class="p">.</span><span class="n">checked_add</span><span class="p">(</span><span class="mi">10</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"wrapping:   {}"</span><span class="p">,</span><span class="w"> </span><span class="n">level</span><span class="p">.</span><span class="n">wrapping_add</span><span class="p">(</span><span class="mi">10</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"saturating: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">level</span><span class="p">.</span><span class="n">saturating_add</span><span class="p">(</span><span class="mi">10</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"overflowing:{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">level</span><span class="p">.</span><span class="n">overflowing_add</span><span class="p">(</span><span class="mi">10</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">boom</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w">           </span><span class="c1">// debug build: panic, "attempt to add with overflow"</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{boom}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let level: u8 = &quot;250&quot;.parse().unwrap();   // a value known only at run time
+    println!(&quot;checked:    {:?}&quot;, level.checked_add(10));
+    println!(&quot;wrapping:   {}&quot;, level.wrapping_add(10));
+    println!(&quot;saturating: {}&quot;, level.saturating_add(10));
+    println!(&quot;overflowing:{:?}&quot;, level.overflowing_add(10));
+    let boom = level + 10;           // debug build: panic, &quot;attempt to add with overflow&quot;
+    println!(&quot;{boom}&quot;);
+}</textarea></div>
+<p>If the operands are constants, the compiler sees the overflow coming and refuses to compile (<code>250u8 + 10</code> is error <em>this arithmetic operation will overflow</em>); that's why the example reads the value at run time.</p>
+<p>Integer division truncates towards zero (<code>-7 / 2 == -3</code>), and <code>%</code> takes the sign of the left operand (<code>-7 % 3 == -1</code>). For a remainder that is always non-negative — what you want for wrapping indices — use <code>(-7i32).rem_euclid(3) == 2</code>. Dividing by zero always panics.</p>
+<div class="quiz" data-qid="02-data-in-memory-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>In a debug build, what happens when <code>let x: i32 = i32::MAX; let y = x + 1;</code> runs?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q3"><span class="opt-text"><code>y</code> becomes <code>i32::MIN</code></span></label><label class="opt" data-correct="1"><input type="radio" name="02-data-in-memory-q3"><span class="opt-text">The program panics with "attempt to add with overflow"</span></label><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q3"><span class="opt-text">Undefined behaviour</span></label><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q3"><span class="opt-text">It doesn't compile</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>In release builds it wraps to <code>i32::MIN</code>. If you <em>want</em> wrapping, say so with <code>wrapping_add</code>, and the behaviour is the same in every build.</p></div></div>
+<div class="quiz" data-qid="02-data-in-memory-q4" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which expressions have the value 255 (as a <code>u8</code>)?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q4"><span class="opt-text"><code>250u8.saturating_add(10)</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q4"><span class="opt-text"><code>u8::MAX</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="02-data-in-memory-q4"><span class="opt-text"><code>250u8.wrapping_add(10)</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q4"><span class="opt-text"><code>0xFFu8</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>wrapping_add</code> gives 4: (250 + 10) mod 256.</p></div></div>
+<div class="exercise" data-eid="02-data-in-memory-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">The average of many bytes</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn average(values: &amp;[u8]) -&gt; u8</code> that returns the average of the values, rounded down, or 0 for an empty input. <code>values</code> is a <em>slice</em> of bytes (Module 7); <code>values.len()</code> is how many there are and <code>values[i]</code> is the i-th one. A sum of many <code>u8</code>s doesn't fit in a <code>u8</code>: accumulate in a wider type.</p></div><textarea class="ex-starter" hidden>fn average(values: &amp;[u8]) -&gt; u8 {
+    let mut sum: u8 = 0;
+    for i in 0..values.len() {
+        sum += values[i];
+    }
+    sum / values.len() as u8
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(average(&amp;[10, 20, 30]), 20);
+    check_eq!(average(&amp;[200, 250, 255]), 235);
+    check_eq!(average(&amp;[]), 0);
+    check_eq!(average(&amp;[255; 1000]), 255);
+    check_eq!(average(&amp;[1, 2]), 1);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(average(&amp;[10, 20, 30]), 20);</code></li><li><code>check_eq!(average(&amp;[200, 250, 255]), 235);</code></li><li><code>check_eq!(average(&amp;[]), 0);</code></li><li><code>check_eq!(average(&amp;[255; 1000]), 255);</code></li><li><code>check_eq!(average(&amp;[1, 2]), 1);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">average</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">]),</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">average</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">]),</span><span class="w"> </span><span class="mi">235</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">average</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[]),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">average</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">255</span><span class="p">;</span><span class="w"> </span><span class="mi">1000</span><span class="p">]),</span><span class="w"> </span><span class="mi">255</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">average</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">]),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(average(&amp;[10, 20, 30]), 20);
+    check_eq!(average(&amp;[200, 250, 255]), 235);
+    check_eq!(average(&amp;[]), 0);
+    check_eq!(average(&amp;[255; 1000]), 255);
+    check_eq!(average(&amp;[1, 2]), 1);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">average</span><span class="p">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u8</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">sum</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="n">values</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn average(values: &amp;[u8]) -&gt; u8 {
+    if values.is_empty() {
+        return 0;
+    }
+    let mut sum: u64 = 0;
+    for i in 0..values.len() {
+        sum += values[i] as u64;
+    }
+    (sum / values.len() as u64) as u8
+}</textarea></div><ul>
+<li><strong>L2–L4</strong> An empty slice would mean dividing by zero, which panics; handle it first. <code>return</code> exits early.</li>
+<li><strong>L5</strong> <code>u64</code> can hold the sum of more than 72 quadrillion bytes, far more than any input.</li>
+<li><strong>L6–L8</strong> Each byte is widened with <code>as u64</code> before it's added; Rust never mixes integer types implicitly. The starter summed in a <code>u8</code>, which panicked as soon as the sum passed 255.</li>
+<li><strong>L9</strong> The average of <code>u8</code> values always fits in a <code>u8</code>, so this final <code>as</code> can't lose information. The starter's <code>values.len() as u8</code> was also wrong: a length of 1000 becomes 232.</li>
+</ul></div></details></div>
+<h2 id="2-3-floating-point"><a class="anchor" href="#2-3-floating-point">#</a>2.3 Floating point</h2>
+<p><code>f64</code> (the default) and <code>f32</code> follow the IEEE-754 standard: a sign bit, an exponent and a fraction (mantissa), so a float stores values like <em>1.fraction × 2^exponent</em>. Type a number and look at its bits:</p>
+<div class="widget" data-widget="floatbits" data-args="value=0.1"><div class="widget-loading muted">Loading interactive widget…</div></div>
+<p>Consequences every programmer must know:</p>
+<ul>
+<li><strong>Most decimals are inexact.</strong> 0.1 has no finite binary representation, so <code>0.1 + 0.2 == 0.3</code> is <code>false</code>. Compare with a tolerance, or use integers (cents, millimetres) for exact quantities.</li>
+<li><strong>Special values.</strong> <code>1.0 / 0.0</code> is <code>inf</code>, <code>0.0 / 0.0</code> is <code>NaN</code> ("not a number"). Float division by zero doesn't panic.</li>
+<li><strong>NaN is not equal to anything, including itself.</strong> That's why <code>f64</code> implements <code>PartialEq</code> and <code>PartialOrd</code>, but not <code>Eq</code> and <code>Ord</code>: you can't use <code>sort()</code> on a <code>Vec&lt;f64&gt;</code>, or floats as <code>HashMap</code> keys. Use <code>v.sort_by(|a, b| a.total_cmp(b))</code>.</li>
+<li><strong>Precision is relative.</strong> An <code>f64</code> has about 15–17 significant decimal digits; an <code>f32</code>, about 7. Integers above 2⁵³ can't all be represented in an <code>f64</code>.</li>
+</ul>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"0.1 + 0.2 = {a:.20}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"equal to 0.3? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.3</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"close to 0.3? {}"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">0.3</span><span class="p">).</span><span class="n">abs</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">nan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">f64</span><span class="p">::</span><span class="n">NAN</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"NaN == NaN? {}   is_nan? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">nan</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">nan</span><span class="p">,</span><span class="w"> </span><span class="n">nan</span><span class="p">.</span><span class="n">is_nan</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"1/0 = {}, -1/0 = {}"</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0_</span><span class="k">f64</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0_</span><span class="k">f64</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">9.75</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">sort_by</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">total_cmp</span><span class="p">(</span><span class="n">y</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"sorted: {v:?}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"2^53 + 1 as f64 = {}"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="mi">2_</span><span class="k">i64</span><span class="p">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">53</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let a: f64 = 0.1 + 0.2;
+    println!(&quot;0.1 + 0.2 = {a:.20}&quot;);
+    println!(&quot;equal to 0.3? {}&quot;, a == 0.3);
+    println!(&quot;close to 0.3? {}&quot;, (a - 0.3).abs() &lt; 1e-12);
+    let nan = f64::NAN;
+    println!(&quot;NaN == NaN? {}   is_nan? {}&quot;, nan == nan, nan.is_nan());
+    println!(&quot;1/0 = {}, -1/0 = {}&quot;, 1.0_f64 / 0.0, -1.0_f64 / 0.0);
+    let mut v: Vec&lt;f64&gt; = vec![2.5, -1.0, 9.75, 0.0];
+    v.sort_by(|x, y| x.total_cmp(y));
+    println!(&quot;sorted: {v:?}&quot;);
+    println!(&quot;2^53 + 1 as f64 = {}&quot;, (2_i64.pow(53) + 1) as f64);
+}</textarea></div>
+<div class="quiz" data-qid="02-data-in-memory-q5" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why can't you call <code>.sort()</code> on a <code>Vec&lt;f64&gt;</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q5"><span class="opt-text">Floats can't be compared</span></label><label class="opt" data-correct="1"><input type="radio" name="02-data-in-memory-q5"><span class="opt-text"><code>f64</code> doesn't implement the total order <code>Ord</code>, because NaN isn't comparable to anything</span></label><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q5"><span class="opt-text">Vectors of floats are immutable</span></label><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q5"><span class="opt-text">Sorting floats is too slow</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>total_cmp</code> defines an order for every float, including NaN and −0.0, following the IEEE-754 "totalOrder" rule.</p></div></div>
+<div class="quiz" data-qid="02-data-in-memory-q6" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about <code>f64</code> are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q6"><span class="opt-text"><code>0.0 / 0.0</code> evaluates to NaN without panicking</span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q6"><span class="opt-text"><code>f64::NAN == f64::NAN</code> is <code>false</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="02-data-in-memory-q6"><span class="opt-text">Every integer from <code>i64</code> can be represented exactly</span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q6"><span class="opt-text"><code>0.1 + 0.2 != 0.3</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Only integers up to 2⁵³ in magnitude are guaranteed to be exact in an <code>f64</code>.</p></div></div>
+<div class="exercise" data-eid="02-data-in-memory-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Take a float apart</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn float_parts(x: f32) -&gt; (u32, i32, u32)</code> returning the <strong>sign bit</strong>, the <strong>unbiased exponent</strong> and the <strong>23-bit fraction</strong> of an <code>f32</code>. Get the raw bits with <code>x.to_bits()</code> (a <code>u32</code>): bit 31 is the sign, bits 23–30 the exponent field, bits 0–22 the fraction. The unbiased exponent is the exponent field minus 127.</p></div><textarea class="ex-starter" hidden>fn float_parts(x: f32) -&gt; (u32, i32, u32) {
+    let bits = x.to_bits();
+    (bits &gt;&gt; 31, (bits &gt;&gt; 23) as i32, bits)
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(float_parts(1.0), (0, 0, 0));
+    check_eq!(float_parts(-6.5), (1, 2, 0x50_0000));
+    check_eq!(float_parts(0.1), (0, -4, 0x4C_CCCD));
+    check_eq!(float_parts(0.0), (0, -127, 0));
+    check_eq!(float_parts(f32::MAX), (0, 127, 0x7F_FFFF));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(float_parts(1.0), (0, 0, 0));</code></li><li><code>check_eq!(float_parts(-6.5), (1, 2, 0x50_0000));</code></li><li><code>check_eq!(float_parts(0.1), (0, -4, 0x4C_CCCD));</code></li><li><code>check_eq!(float_parts(0.0), (0, -127, 0));</code></li><li><code>check_eq!(float_parts(f32::MAX), (0, 127, 0x7F_FFFF));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">float_parts</span><span class="p">(</span><span class="mf">1.0</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">float_parts</span><span class="p">(</span><span class="o">-</span><span class="mf">6.5</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mh">0x50_0000</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">float_parts</span><span class="p">(</span><span class="mf">0.1</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mh">0x4C_CCCD</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">float_parts</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">127</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">float_parts</span><span class="p">(</span><span class="kt">f32</span><span class="p">::</span><span class="n">MAX</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">127</span><span class="p">,</span><span class="w"> </span><span class="mh">0x7F_FFFF</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(float_parts(1.0), (0, 0, 0));
+    check_eq!(float_parts(-6.5), (1, 2, 0x50_0000));
+    check_eq!(float_parts(0.1), (0, -4, 0x4C_CCCD));
+    check_eq!(float_parts(0.0), (0, -127, 0));
+    check_eq!(float_parts(f32::MAX), (0, 127, 0x7F_FFFF));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">float_parts</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">f32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">to_bits</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">sign</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">31</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">exponent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">bits</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xFF</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">127</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">fraction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x7F_FFFF</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="n">sign</span><span class="p">,</span><span class="w"> </span><span class="n">exponent</span><span class="p">,</span><span class="w"> </span><span class="n">fraction</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn float_parts(x: f32) -&gt; (u32, i32, u32) {
+    let bits = x.to_bits();
+    let sign = bits &gt;&gt; 31;
+    let exponent = ((bits &gt;&gt; 23) &amp; 0xFF) as i32 - 127;
+    let fraction = bits &amp; 0x7F_FFFF;
+    (sign, exponent, fraction)
+}</textarea></div><ul>
+<li><strong>L2</strong> <code>to_bits</code> reinterprets the four bytes of the float as an integer; no conversion of the value happens.</li>
+<li><strong>L3</strong> Shifting right by 31 leaves only the top bit: 1 for negative numbers.</li>
+<li><strong>L4</strong> Shift the exponent field down and mask with <code>0xFF</code> to drop the sign bit (the starter forgot the mask, so negative numbers got an exponent above 255). Then subtract the bias, 127: −6.5 = −1.625 × 2², so its exponent is 2.</li>
+<li><strong>L5</strong> The low 23 bits are the fraction: <code>0x7F_FFFF</code> is 23 one-bits. For 1.0 the fraction is 0 (the leading 1 is implicit); for 0.1 it's the repeating pattern 1001 1001 1100…, rounded at the last bit.</li>
+</ul></div></details></div>
+<h2 id="2-4-bool-char-and-conversions"><a class="anchor" href="#2-4-bool-char-and-conversions">#</a>2.4 bool, char and conversions</h2>
+<ul>
+<li><strong><code>bool</code></strong> is one byte holding <code>true</code> or <code>false</code>. Conditions must be <code>bool</code>: Rust has no "truthy" integers, so <code>if count { … }</code> is a compile error.</li>
+<li><strong><code>char</code></strong> is a <strong>Unicode scalar value</strong>, 4 bytes, written in single quotes: <code>'a'</code>, <code>'ß'</code>, <code>'中'</code>, <code>'🦀'</code>. Any code point from U+0000 to U+10FFFF except the surrogate range is valid. A <code>char</code> is <em>not</em> a byte: text in a <code>String</code> is stored as UTF-8, where one <code>char</code> takes 1 to 4 bytes (Module 7).</li>
+</ul>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">crab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'🦀'</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{crab} is U+{:X}, {} bytes as a char, {} bytes in UTF-8"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">             </span><span class="n">crab</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">crab</span><span class="p">.</span><span class="n">len_utf8</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="sc">'a'</span><span class="p">,</span><span class="w"> </span><span class="sc">'Z'</span><span class="p">,</span><span class="w"> </span><span class="sc">'7'</span><span class="p">,</span><span class="w"> </span><span class="sc">' '</span><span class="p">,</span><span class="w"> </span><span class="sc">'é'</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{c:?}: alphabetic={} numeric={} uppercase={} -&gt; {}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="n">c</span><span class="p">.</span><span class="n">is_alphabetic</span><span class="p">(),</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">is_numeric</span><span class="p">(),</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">is_uppercase</span><span class="p">(),</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">to_ascii_uppercase</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?} {:?}"</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="p">::</span><span class="n">from_u32</span><span class="p">(</span><span class="mh">0x41</span><span class="p">),</span><span class="w"> </span><span class="kt">char</span><span class="p">::</span><span class="n">from_u32</span><span class="p">(</span><span class="mh">0xD800</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"'7' as digit: {:?}"</span><span class="p">,</span><span class="w"> </span><span class="sc">'7'</span><span class="p">.</span><span class="n">to_digit</span><span class="p">(</span><span class="mi">10</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let crab = &#x27;🦀&#x27;;
+    println!(&quot;{crab} is U+{:X}, {} bytes as a char, {} bytes in UTF-8&quot;,
+             crab as u32, std::mem::size_of::&lt;char&gt;(), crab.len_utf8());
+    for c in [&#x27;a&#x27;, &#x27;Z&#x27;, &#x27;7&#x27;, &#x27; &#x27;, &#x27;é&#x27;] {
+        println!(&quot;{c:?}: alphabetic={} numeric={} uppercase={} -&gt; {}&quot;,
+                 c.is_alphabetic(), c.is_numeric(), c.is_uppercase(), c.to_ascii_uppercase());
+    }
+    println!(&quot;{:?} {:?}&quot;, char::from_u32(0x41), char::from_u32(0xD800));
+    println!(&quot;&#x27;7&#x27; as digit: {:?}&quot;, &#x27;7&#x27;.to_digit(10));
+}</textarea></div>
+<h3 id="converting-between-types"><a class="anchor" href="#converting-between-types">#</a>Converting between types</h3>
+<p>Rust <strong>never converts numbers implicitly</strong>: <code>let x: u64 = some_u32;</code> is an error. You choose how to convert:</p>
+<table>
+<thead>
+<tr>
+<th>Conversion</th>
+<th>Behaviour</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x as T</code> between integers</td>
+<td>keeps the low bits (truncates or sign-extends)</td>
+<td><code>300_i32 as u8 == 44</code>, <code>-1_i8 as u8 == 255</code></td>
+</tr>
+<tr>
+<td><code>x as T</code> float → integer</td>
+<td>rounds toward zero, <strong>saturates</strong> at the limits, NaN → 0</td>
+<td><code>3.9_f64 as i32 == 3</code>, <code>1e10 as i32 == i32::MAX</code></td>
+</tr>
+<tr>
+<td><code>x as T</code> integer → float</td>
+<td>nearest representable value</td>
+<td><code>u64::MAX as f32</code></td>
+</tr>
+<tr>
+<td><code>T::from(x)</code> / <code>x.into()</code></td>
+<td>only <strong>lossless</strong> conversions exist</td>
+<td><code>u64::from(5u32)</code>, <code>f64::from(1.5f32)</code></td>
+</tr>
+<tr>
+<td><code>T::try_from(x)</code></td>
+<td>checked: returns <code>Result</code></td>
+<td><code>u8::try_from(300) == Err(..)</code></td>
+</tr>
+<tr>
+<td><code>u8 as char</code>, <code>char as u32</code></td>
+<td>allowed (always valid)</td>
+<td><code>65u8 as char == 'A'</code></td>
+</tr>
+</tbody>
+</table>
+<p>Prefer <code>From</code>/<code>TryFrom</code>: if a conversion compiles with <code>from</code>, it can't lose information, and <code>try_from</code> forces you to handle the case where it would.</p>
+<div class="quiz" data-qid="02-data-in-memory-q7" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What is <code>-1i32 as u32</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q7"><span class="opt-text">0</span></label><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q7"><span class="opt-text">1</span></label><label class="opt" data-correct="1"><input type="radio" name="02-data-in-memory-q7"><span class="opt-text">4294967295 (<code>u32::MAX</code>), because the bits are kept unchanged</span></label><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q7"><span class="opt-text">A compile error</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>as</code> reinterprets the two's-complement bit pattern. <code>u32::try_from(-1i32)</code> returns an error instead.</p></div></div>
+<div class="quiz" data-qid="02-data-in-memory-q8" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which conversions compile?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q8"><span class="opt-text"><code>let a: u64 = u64::from(7u32);</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="02-data-in-memory-q8"><span class="opt-text"><code>let b: u8 = u8::from(300u32);</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q8"><span class="opt-text"><code>let c = 'A' as u32;</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q8"><span class="opt-text"><code>let d = u8::try_from(300u32);</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>There is no <code>From&lt;u32&gt; for u8</code>, because not every <code>u32</code> fits. <code>try_from</code> exists and returns a <code>Result</code>.</p></div></div>
+<div class="exercise" data-eid="02-data-in-memory-ex4"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A Caesar cipher</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn shift_letter(c: char, k: u8) -&gt; char</code> that shifts ASCII letters forward by <code>k</code> places in the alphabet, wrapping around (<code>'z'</code> shifted by 1 is <code>'a'</code>) and preserving case. All other characters, including non-ASCII letters, are returned unchanged. <code>k</code> may be larger than 26.</p></div><textarea class="ex-starter" hidden>fn shift_letter(c: char, k: u8) -&gt; char {
+    (c as u8 + k) as char
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(shift_letter(&#x27;a&#x27;, 1), &#x27;b&#x27;);
+    check_eq!(shift_letter(&#x27;z&#x27;, 1), &#x27;a&#x27;);
+    check_eq!(shift_letter(&#x27;Y&#x27;, 3), &#x27;B&#x27;);
+    check_eq!(shift_letter(&#x27;m&#x27;, 26), &#x27;m&#x27;);
+    check_eq!(shift_letter(&#x27;c&#x27;, 255), &#x27;x&#x27;);
+    check_eq!(shift_letter(&#x27;!&#x27;, 5), &#x27;!&#x27;);
+    check_eq!(shift_letter(&#x27;é&#x27;, 5), &#x27;é&#x27;);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 7 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(shift_letter(&#x27;a&#x27;, 1), &#x27;b&#x27;);</code></li><li><code>check_eq!(shift_letter(&#x27;z&#x27;, 1), &#x27;a&#x27;);</code></li><li><code>check_eq!(shift_letter(&#x27;Y&#x27;, 3), &#x27;B&#x27;);</code></li><li><code>check_eq!(shift_letter(&#x27;m&#x27;, 26), &#x27;m&#x27;);</code></li><li><code>check_eq!(shift_letter(&#x27;c&#x27;, 255), &#x27;x&#x27;);</code></li><li><code>check_eq!(shift_letter(&#x27;!&#x27;, 5), &#x27;!&#x27;);</code></li><li><code>check_eq!(shift_letter(&#x27;é&#x27;, 5), &#x27;é&#x27;);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">shift_letter</span><span class="p">(</span><span class="sc">'a'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="sc">'b'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">shift_letter</span><span class="p">(</span><span class="sc">'z'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="sc">'a'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">shift_letter</span><span class="p">(</span><span class="sc">'Y'</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="sc">'B'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">shift_letter</span><span class="p">(</span><span class="sc">'m'</span><span class="p">,</span><span class="w"> </span><span class="mi">26</span><span class="p">),</span><span class="w"> </span><span class="sc">'m'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">shift_letter</span><span class="p">(</span><span class="sc">'c'</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">),</span><span class="w"> </span><span class="sc">'x'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">shift_letter</span><span class="p">(</span><span class="sc">'!'</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="sc">'!'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">shift_letter</span><span class="p">(</span><span class="sc">'é'</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="sc">'é'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(shift_letter(&#x27;a&#x27;, 1), &#x27;b&#x27;);
+    check_eq!(shift_letter(&#x27;z&#x27;, 1), &#x27;a&#x27;);
+    check_eq!(shift_letter(&#x27;Y&#x27;, 3), &#x27;B&#x27;);
+    check_eq!(shift_letter(&#x27;m&#x27;, 26), &#x27;m&#x27;);
+    check_eq!(shift_letter(&#x27;c&#x27;, 255), &#x27;x&#x27;);
+    check_eq!(shift_letter(&#x27;!&#x27;, 5), &#x27;!&#x27;);
+    check_eq!(shift_letter(&#x27;é&#x27;, 5), &#x27;é&#x27;);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">shift_letter</span><span class="p">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="kt">char</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">is_ascii_lowercase</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="sc">b'a'</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">is_ascii_uppercase</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="sc">b'A'</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">c</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">26</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">26</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">char</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn shift_letter(c: char, k: u8) -&gt; char {
+    let base = if c.is_ascii_lowercase() {
+        b&#x27;a&#x27;
+    } else if c.is_ascii_uppercase() {
+        b&#x27;A&#x27;
+    } else {
+        return c;
+    };
+    let offset = (c as u8 - base + k % 26) % 26;
+    (base + offset) as char
+}</textarea></div><ul>
+<li><strong>L2–L8</strong> Choose the base letter for the case. <code>b'a'</code> is the byte 97. <code>if</code> is an expression, so its value initialises <code>base</code>; the <code>else</code> branch leaves the whole function early with <code>return c</code>, and since <code>return</code> never produces a value, the types still match. The starter shifted every character, so <code>'!'</code> changed, and for <code>'é'</code> the <code>as u8</code> cast simply kept the low byte of its code point.</li>
+<li><strong>L9</strong> <code>c as u8 - base</code> is the letter's position, 0–25. Reducing <code>k</code> with <code>% 26</code> first keeps the sum at most 25 + 25 = 50, so it can't overflow a <code>u8</code>; the starter's <code>c as u8 + k</code> panicked for <code>('c', 255)</code>. The final <code>% 26</code> wraps past <code>z</code>.</li>
+<li><strong>L10</strong> Turn the position back into a letter; <code>u8 as char</code> is always allowed.</li>
+</ul></div></details></div>
+<h2 id="2-5-tuples-and-arrays"><a class="anchor" href="#2-5-tuples-and-arrays">#</a>2.5 Tuples and arrays</h2>
+<p>A <strong>tuple</strong> groups a fixed number of values of possibly different types: <code>(i32, f64, char)</code>. Access fields with <code>.0</code>, <code>.1</code>, … or destructure with a pattern. The empty tuple <code>()</code>, called <strong>unit</strong>, is the value of expressions that produce nothing.</p>
+<p>An <strong>array</strong> <code>[T; N]</code> holds exactly <code>N</code> values of one type, contiguously. <code>N</code> is part of the type: <code>[i32; 3]</code> and <code>[i32; 4]</code> are different types. Arrays live where their variable lives (usually the stack); a growable list on the heap is a <code>Vec&lt;T&gt;</code> (Module 12).</p>
+<figure class="diagram dg-cells"><div class="svgbox"><svg class="dg" viewBox="0 0 540 118" width="540" role="img"><defs><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="pahead"/></marker></defs><text class="dnote" x="70" y="14">primes: [i32; 5] · 4 bytes per element</text><text class="dlabel" x="8" y="60">primes</text><rect class="cell" x="70" y="34" width="90" height="40"/><text class="cellv" x="115.0" y="60" text-anchor="middle">2</text><text class="idx" x="115.0" y="26" text-anchor="middle">[0]</text><text class="addr" x="115.0" y="92" text-anchor="middle">0x7ffc2010</text><rect class="cell" x="160" y="34" width="90" height="40"/><text class="cellv" x="205.0" y="60" text-anchor="middle">3</text><text class="idx" x="205.0" y="26" text-anchor="middle">[1]</text><text class="addr" x="205.0" y="92" text-anchor="middle">0x7ffc2014</text><rect class="cell hl" x="250" y="34" width="90" height="40"/><text class="cellv" x="295.0" y="60" text-anchor="middle">5</text><text class="idx" x="295.0" y="26" text-anchor="middle">[2]</text><text class="addr" x="295.0" y="92" text-anchor="middle">0x7ffc2018</text><rect class="cell" x="340" y="34" width="90" height="40"/><text class="cellv" x="385.0" y="60" text-anchor="middle">7</text><text class="idx" x="385.0" y="26" text-anchor="middle">[3]</text><text class="addr" x="385.0" y="92" text-anchor="middle">0x7ffc201c</text><rect class="cell" x="430" y="34" width="90" height="40"/><text class="cellv" x="475.0" y="60" text-anchor="middle">11</text><text class="idx" x="475.0" y="26" text-anchor="middle">[4]</text><text class="addr" x="475.0" y="92" text-anchor="middle">0x7ffc2020</text></svg></div><figcaption><code>let primes: [i32; 5]</code> in memory: five 4-byte elements back to back, 20 bytes in total, no header. <code>primes[2]</code> is at base + 2 × 4. The length (5) is part of the type, so it isn't stored anywhere.</figcaption></figure>
+<div class="code runnable" data-lang="rust" data-mode="panic"><div class="code-head"><span class="code-label">Rust · panics on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">point</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="sc">'p'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><span class="p">;</span><span class="w">                 </span><span class="c1">// destructuring</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{label}: x = {}, y = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"second field = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">point</span><span class="p">.</span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">primes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">11</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">zeros</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="k">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">16</span><span class="p">];</span><span class="w">                     </span><span class="c1">// 16 zero bytes</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"> </span><span class="mi">2</span><span class="p">];</span><span class="w">                    </span><span class="c1">// 2 rows × 3 columns</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} primes, first {}, last {}"</span><span class="p">,</span><span class="w"> </span><span class="n">primes</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">primes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">primes</span><span class="p">[</span><span class="n">primes</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"sizes: primes {} B, zeros {} B, grid {} B, point {} B"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">             </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of_val</span><span class="p">(</span><span class="o">&amp;</span><span class="n">primes</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of_val</span><span class="p">(</span><span class="o">&amp;</span><span class="n">zeros</span><span class="p">),</span>
+</span><span class="ln"><span class="w">             </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of_val</span><span class="p">(</span><span class="o">&amp;</span><span class="n">grid</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of_val</span><span class="p">(</span><span class="o">&amp;</span><span class="n">point</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">primes</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w">                  </span><span class="c1">// an index computed at run time</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">primes</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span><span class="w">                 </span><span class="c1">// out of bounds: PANIC, never a silent read</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let point = (3, -2.5, &#x27;p&#x27;);
+    let (x, y, label) = point;                 // destructuring
+    println!(&quot;{label}: x = {}, y = {}&quot;, x, y);
+    println!(&quot;second field = {}&quot;, point.1);
+
+    let primes = [2, 3, 5, 7, 11];
+    let zeros = [0u8; 16];                     // 16 zero bytes
+    let grid = [[0; 3]; 2];                    // 2 rows × 3 columns
+    println!(&quot;{} primes, first {}, last {}&quot;, primes.len(), primes[0], primes[primes.len() - 1]);
+    println!(&quot;sizes: primes {} B, zeros {} B, grid {} B, point {} B&quot;,
+             std::mem::size_of_val(&amp;primes), std::mem::size_of_val(&amp;zeros),
+             std::mem::size_of_val(&amp;grid), std::mem::size_of_val(&amp;point));
+
+    let i = primes.len() + 2;                  // an index computed at run time
+    println!(&quot;{}&quot;, primes[i]);                 // out of bounds: PANIC, never a silent read
+}</textarea></div>
+<p>Every array index is <strong>bounds-checked</strong>. Reading <code>primes[7]</code> panics with "index out of bounds: the len is 5 but the index is 7" instead of reading whatever memory lies beyond the array, as C would. (When the compiler can prove an index is in range, as in most loops, the check is optimised away.) To ask instead of panicking, use <code>primes.get(7)</code>, which returns <code>None</code>.</p>
+<p>Arrays are laid out in memory in little-endian byte order on almost every modern CPU, which matters as soon as you look at raw bytes:</p>
+<div class="widget" data-widget="endian" data-args="value=0x12345678"><div class="widget-loading muted">Loading interactive widget…</div></div>
+<div class="quiz" data-qid="02-data-in-memory-q9" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What happens when a Rust program reads <code>arr[10]</code> from an array of length 5?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q9"><span class="opt-text">It reads whatever is in memory after the array</span></label><label class="opt" data-correct="1"><input type="radio" name="02-data-in-memory-q9"><span class="opt-text">It panics with an "index out of bounds" message (or doesn't compile, if the index is a constant)</span></label><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q9"><span class="opt-text">It returns 0</span></label><label class="opt" data-correct="0"><input type="radio" name="02-data-in-memory-q9"><span class="opt-text">It returns <code>None</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Bounds checks make out-of-range reads impossible in safe Rust. <code>arr.get(10)</code> returns <code>None</code> if you'd rather handle it.</p></div></div>
+<div class="quiz" data-qid="02-data-in-memory-q10" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q10"><span class="opt-text"><code>[u8; 4]</code> and <code>[u8; 5]</code> are different types</span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q10"><span class="opt-text">An array stores no length field: the length is part of its type</span></label><label class="opt" data-correct="0"><input type="checkbox" name="02-data-in-memory-q10"><span class="opt-text">Arrays always live on the heap</span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-data-in-memory-q10"><span class="opt-text"><code>()</code> is a value: the empty tuple</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A function with no return type actually returns <code>()</code>.</p></div></div>
+<div class="exercise" data-eid="02-data-in-memory-ex5"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Transpose a matrix</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn transpose(m: [[i32; 3]; 3]) -&gt; [[i32; 3]; 3]</code>, which returns the matrix with rows and columns swapped: element <code>[r][c]</code> of the result is element <code>[c][r]</code> of the input.</p></div><textarea class="ex-starter" hidden>fn transpose(m: [[i32; 3]; 3]) -&gt; [[i32; 3]; 3] {
+    let mut t = m;
+    for r in 0..3 {
+        for c in 0..3 {
+            t[r][c] = t[c][r];
+        }
+    }
+    t
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+    check_eq!(transpose(m), [[1, 4, 7], [2, 5, 8], [3, 6, 9]]);
+    check_eq!(transpose(transpose(m)), m);
+    let id = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    check_eq!(transpose(id), id);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 3 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(transpose(m), [[1, 4, 7], [2, 5, 8], [3, 6, 9]]);</code></li><li><code>check_eq!(transpose(transpose(m)), m);</code></li><li><code>check_eq!(transpose(id), id);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">]];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">transpose</span><span class="p">(</span><span class="n">m</span><span class="p">),</span><span class="w"> </span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">]]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">transpose</span><span class="p">(</span><span class="n">transpose</span><span class="p">(</span><span class="n">m</span><span class="p">)),</span><span class="w"> </span><span class="n">m</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">transpose</span><span class="p">(</span><span class="n">id</span><span class="p">),</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+    check_eq!(transpose(m), [[1, 4, 7], [2, 5, 8], [3, 6, 9]]);
+    check_eq!(transpose(transpose(m)), m);
+    let id = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    check_eq!(transpose(id), id);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">transpose</span><span class="p">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="kt">i32</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"> </span><span class="mi">3</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">[[</span><span class="kt">i32</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"> </span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">3</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">3</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">t</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="n">r</span><span class="p">];</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">t</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn transpose(m: [[i32; 3]; 3]) -&gt; [[i32; 3]; 3] {
+    let mut t = [[0; 3]; 3];
+    for r in 0..3 {
+        for c in 0..3 {
+            t[r][c] = m[c][r];
+        }
+    }
+    t
+}</textarea></div><ul>
+<li><strong>L2</strong> A fresh 3 × 3 array of zeros for the result. Arrays of <code>i32</code> are <code>Copy</code> (Module 5), so <code>m</code> itself is still available to read from.</li>
+<li><strong>L3–L7</strong> Read from the <strong>original</strong>, write to the copy. The starter transposed in place, reading from <code>t</code> itself: by the time it filled row 1, row 0 had already been overwritten, so <code>t[1][0]</code> copied the new 4 instead of the old 2, and the result was <code>[[1,4,7],[4,5,8],[7,8,9]]</code>. (An in-place transpose must <em>swap</em> <code>t[r][c]</code> and <code>t[c][r]</code>, and only for <code>c &gt; r</code>.)</li>
+<li><strong>L8</strong> Return the new array; it is copied out to the caller (36 bytes).</li>
+</ul></div></details></div>
+<h2 id="module-project-a-number-inspector"><a class="anchor" href="#module-project-a-number-inspector">#</a>Module project: a number inspector</h2>
+<p><strong>Goal.</strong> Write a program that shows how values are represented in memory: for each integer, its decimal, hex and binary forms, its little-endian bytes, and how it reads as other types; for each float, its sign, exponent and fraction fields and the exact decimal value it stores. Use only this module's tools: integer methods, <code>to_bits</code>, <code>to_le_bytes</code>, <code>as</code>, <code>TryFrom</code> and formatted printing.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">convert</span><span class="p">::</span><span class="n">TryFrom</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">show_int</span><span class="p">(</span><span class="n">label</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">to_le_bytes</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{label}: {x}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  hex {:#010x}   binary {:032b}"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  little-endian bytes in memory: {:02X?}"</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  same bits as u32: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  as u8 (low byte kept): {}   u8::try_from: {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="kt">u8</span><span class="p">::</span><span class="n">try_from</span><span class="p">(</span><span class="n">x</span><span class="p">).</span><span class="n">ok</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  ones: {}  leading zeros: {}  trailing zeros: {}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">             </span><span class="n">x</span><span class="p">.</span><span class="n">count_ones</span><span class="p">(),</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">leading_zeros</span><span class="p">(),</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">trailing_zeros</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">show_float</span><span class="p">(</span><span class="n">label</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">f32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">to_bits</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">sign</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">31</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">exp_field</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">bits</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xFF</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">fraction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x7F_FFFF</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{label}: {x}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  bits {:01b} {:08b} {:023b}"</span><span class="p">,</span><span class="w"> </span><span class="n">sign</span><span class="p">,</span><span class="w"> </span><span class="n">exp_field</span><span class="p">,</span><span class="w"> </span><span class="n">fraction</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">exp_field</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="mi">0</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  zero or subnormal"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="mh">0xFF</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  {}"</span><span class="p">,</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">fraction</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"infinity"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"NaN"</span><span class="w"> </span><span class="p">}),</span>
+</span><span class="ln"><span class="w">        </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">exp_field</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">127</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fraction</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="k">u32</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">sign</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"-"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"+"</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">            </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  = {s}{m} × 2^{e}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  stored exactly as {:.30}"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[(</span><span class="s">"small"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"negative"</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"big"</span><span class="p">,</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"min"</span><span class="p">,</span><span class="w"> </span><span class="kt">i32</span><span class="p">::</span><span class="n">MIN</span><span class="p">)]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">show_int</span><span class="p">(</span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[(</span><span class="s">"one"</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0_</span><span class="k">f32</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"tenth"</span><span class="p">,</span><span class="w"> </span><span class="mf">0.1</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"negative"</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">6.5</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"huge"</span><span class="p">,</span><span class="w"> </span><span class="kt">f32</span><span class="p">::</span><span class="n">MAX</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"nan"</span><span class="p">,</span><span class="w"> </span><span class="kt">f32</span><span class="p">::</span><span class="n">NAN</span><span class="p">)]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">show_float</span><span class="p">(</span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">overflow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">200</span><span class="k">u8</span><span class="p">.</span><span class="n">checked_mul</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">200u8 * 2 -&gt; {:?}; wrapping {}; saturating {}"</span><span class="p">,</span><span class="w"> </span><span class="n">overflow</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="k">u8</span><span class="p">.</span><span class="n">wrapping_mul</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="mi">200</span><span class="k">u8</span><span class="p">.</span><span class="n">saturating_mul</span><span class="p">(</span><span class="mi">2</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::convert::TryFrom;
+
+fn show_int(label: &amp;str, x: i32) {
+    let bytes = x.to_le_bytes();
+    println!(&quot;{label}: {x}&quot;);
+    println!(&quot;  hex {:#010x}   binary {:032b}&quot;, x, x);
+    println!(&quot;  little-endian bytes in memory: {:02X?}&quot;, bytes);
+    println!(&quot;  same bits as u32: {}&quot;, x as u32);
+    println!(&quot;  as u8 (low byte kept): {}   u8::try_from: {:?}&quot;, x as u8, u8::try_from(x).ok());
+    println!(&quot;  ones: {}  leading zeros: {}  trailing zeros: {}&quot;,
+             x.count_ones(), x.leading_zeros(), x.trailing_zeros());
+}
+
+fn show_float(label: &amp;str, x: f32) {
+    let bits = x.to_bits();
+    let sign = bits &gt;&gt; 31;
+    let exp_field = (bits &gt;&gt; 23) &amp; 0xFF;
+    let fraction = bits &amp; 0x7F_FFFF;
+    println!(&quot;{label}: {x}&quot;);
+    println!(&quot;  bits {:01b} {:08b} {:023b}&quot;, sign, exp_field, fraction);
+    match exp_field {
+        0 =&gt; println!(&quot;  zero or subnormal&quot;),
+        0xFF =&gt; println!(&quot;  {}&quot;, if fraction == 0 { &quot;infinity&quot; } else { &quot;NaN&quot; }),
+        _ =&gt; {
+            let e = exp_field as i32 - 127;
+            let m = 1.0 + fraction as f64 / (1u32 &lt;&lt; 23) as f64;
+            let s = if sign == 1 { &quot;-&quot; } else { &quot;+&quot; };
+            println!(&quot;  = {s}{m} × 2^{e}&quot;);
+        }
+    }
+    println!(&quot;  stored exactly as {:.30}&quot;, x as f64);
+}
+
+fn main() {
+    for (label, x) in [(&quot;small&quot;, 42), (&quot;negative&quot;, -1), (&quot;big&quot;, 1_000_000), (&quot;min&quot;, i32::MIN)] {
+        show_int(label, x);
+    }
+    println!();
+    for (label, x) in [(&quot;one&quot;, 1.0_f32), (&quot;tenth&quot;, 0.1), (&quot;negative&quot;, -6.5), (&quot;huge&quot;, f32::MAX), (&quot;nan&quot;, f32::NAN)] {
+        show_float(label, x);
+    }
+    let overflow = 200u8.checked_mul(2);
+    println!(&quot;\n200u8 * 2 -&gt; {:?}; wrapping {}; saturating {}&quot;, overflow, 200u8.wrapping_mul(2), 200u8.saturating_mul(2));
+}</textarea></div>
+<ul>
+<li><strong>L1</strong> <code>TryFrom</code> is in the prelude since the 2021 edition; importing it explicitly is harmless and documents the intent.</li>
+<li><strong>L3–L4</strong> <code>to_le_bytes</code> returns the value's four bytes in <strong>little-endian</strong> order, the order they occupy in memory on x86 and ARM.</li>
+<li><strong>L6</strong> <code>{:#010x}</code>: hex with the <code>0x</code> prefix, zero-padded to 10 characters in total; <code>{:032b}</code>: all 32 bits.</li>
+<li><strong>L7</strong> <code>{:02X?}</code> applies two-digit hex formatting to every element of the array in Debug output.</li>
+<li><strong>L8–L9</strong> The same 32 bits read as unsigned; <code>as u8</code> keeps the low byte, while <code>u8::try_from</code> refuses out-of-range values and <code>.ok()</code> turns the error into <code>None</code>.</li>
+<li><strong>L10–L11</strong> Bit-counting methods, which compile to single CPU instructions.</li>
+<li><strong>L14–L18</strong> Split the float's bits into its three fields, as in the exercise.</li>
+<li><strong>L20</strong> Print the fields separately so the 1 + 8 + 23 structure is visible.</li>
+<li><strong>L21–L30</strong> <code>match</code> on the exponent field (Module 9 covers <code>match</code> fully). All-zero exponent bits mean zero or a subnormal number; all-one bits mean infinity or NaN; anything else is a normal number, rebuilt as ±1.fraction × 2^e.</li>
+<li><strong>L31</strong> Converting to <code>f64</code> is exact, and printing 30 decimals exposes what the <code>f32</code> really holds: 0.1 is stored as 0.100000001490116119384765625.</li>
+<li><strong>L35–L37</strong> An array of <code>(label, value)</code> tuples, destructured by the <code>for</code> loop.</li>
+<li><strong>L41–L42</strong> The overflow-handling methods side by side.</li>
+</ul>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">small: 42
+</span><span class="ln">  hex 0x0000002a   binary 00000000000000000000000000101010
+</span><span class="ln">  little-endian bytes in memory: [2A, 00, 00, 00]
+</span><span class="ln">  same bits as u32: 42
+</span><span class="ln">  as u8 (low byte kept): 42   u8::try_from: Some(42)
+</span><span class="ln">  ones: 3  leading zeros: 26  trailing zeros: 1
+</span><span class="ln">negative: -1
+</span><span class="ln">  hex 0xffffffff   binary 11111111111111111111111111111111
+</span><span class="ln">  little-endian bytes in memory: [FF, FF, FF, FF]
+</span><span class="ln">  same bits as u32: 4294967295
+</span><span class="ln">  as u8 (low byte kept): 255   u8::try_from: None
+</span><span class="ln">  ones: 32  leading zeros: 0  trailing zeros: 0
+</span><span class="ln">big: 1000000
+</span><span class="ln">  hex 0x000f4240   binary 00000000000011110100001001000000
+</span><span class="ln">  little-endian bytes in memory: [40, 42, 0F, 00]
+</span><span class="ln">  same bits as u32: 1000000
+</span><span class="ln">  as u8 (low byte kept): 64   u8::try_from: None
+</span><span class="ln">  ones: 7  leading zeros: 12  trailing zeros: 6
+</span><span class="ln">min: -2147483648
+</span><span class="ln">  hex 0x80000000   binary 10000000000000000000000000000000
+</span><span class="ln">  little-endian bytes in memory: [00, 00, 00, 80]
+</span><span class="ln">  same bits as u32: 2147483648
+</span><span class="ln">  as u8 (low byte kept): 0   u8::try_from: None
+</span><span class="ln">  ones: 1  leading zeros: 0  trailing zeros: 31
+</span><span class="ln">
+</span><span class="ln">one: 1
+</span><span class="ln">  bits 0 01111111 00000000000000000000000
+</span><span class="ln">  = +1 × 2^0
+</span><span class="ln">  stored exactly as 1.000000000000000000000000000000
+</span><span class="ln">tenth: 0.1
+</span><span class="ln">  bits 0 01111011 10011001100110011001101
+</span><span class="ln">  = +1.600000023841858 × 2^-4
+</span><span class="ln">  stored exactly as 0.100000001490116119384765625000
+</span><span class="ln">negative: -6.5
+</span><span class="ln">  bits 1 10000001 10100000000000000000000
+</span><span class="ln">  = -1.625 × 2^2
+</span><span class="ln">  stored exactly as -6.500000000000000000000000000000
+</span><span class="ln">huge: 340282350000000000000000000000000000000
+</span><span class="ln">  bits 0 11111110 11111111111111111111111
+</span><span class="ln">  = +1.9999998807907104 × 2^127
+</span><span class="ln">  stored exactly as 340282346638528859811704183484516925440.000000000000000000000000000000
+</span><span class="ln">nan: NaN
+</span><span class="ln">  bits 0 11111111 10000000000000000000000
+</span><span class="ln">  NaN
+</span><span class="ln">  stored exactly as NaN
+</span><span class="ln">
+</span><span class="ln">200u8 * 2 -&gt; None; wrapping 144; saturating 255
+</span></code></pre><textarea class="raw" hidden>small: 42
+  hex 0x0000002a   binary 00000000000000000000000000101010
+  little-endian bytes in memory: [2A, 00, 00, 00]
+  same bits as u32: 42
+  as u8 (low byte kept): 42   u8::try_from: Some(42)
+  ones: 3  leading zeros: 26  trailing zeros: 1
+negative: -1
+  hex 0xffffffff   binary 11111111111111111111111111111111
+  little-endian bytes in memory: [FF, FF, FF, FF]
+  same bits as u32: 4294967295
+  as u8 (low byte kept): 255   u8::try_from: None
+  ones: 32  leading zeros: 0  trailing zeros: 0
+big: 1000000
+  hex 0x000f4240   binary 00000000000011110100001001000000
+  little-endian bytes in memory: [40, 42, 0F, 00]
+  same bits as u32: 1000000
+  as u8 (low byte kept): 64   u8::try_from: None
+  ones: 7  leading zeros: 12  trailing zeros: 6
+min: -2147483648
+  hex 0x80000000   binary 10000000000000000000000000000000
+  little-endian bytes in memory: [00, 00, 00, 80]
+  same bits as u32: 2147483648
+  as u8 (low byte kept): 0   u8::try_from: None
+  ones: 1  leading zeros: 0  trailing zeros: 31
+
+one: 1
+  bits 0 01111111 00000000000000000000000
+  = +1 × 2^0
+  stored exactly as 1.000000000000000000000000000000
+tenth: 0.1
+  bits 0 01111011 10011001100110011001101
+  = +1.600000023841858 × 2^-4
+  stored exactly as 0.100000001490116119384765625000
+negative: -6.5
+  bits 1 10000001 10100000000000000000000
+  = -1.625 × 2^2
+  stored exactly as -6.500000000000000000000000000000
+huge: 340282350000000000000000000000000000000
+  bits 0 11111110 11111111111111111111111
+  = +1.9999998807907104 × 2^127
+  stored exactly as 340282346638528859811704183484516925440.000000000000000000000000000000
+nan: NaN
+  bits 0 11111111 10000000000000000000000
+  NaN
+  stored exactly as NaN
+
+200u8 * 2 -&gt; None; wrapping 144; saturating 255</textarea></div></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="02-data-in-memory">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="01-how-rust-works.html">← 01. How Rust Works: From Source Code to a Safe, Fast Program</a><a class="next" href="03-expressions-and-control-flow.html">03. Expressions and Control Flow →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

@@ -148,7 +148,7 @@ def cells_svg(lines: list[str], caption: str) -> str:
             hl |= {int(x) for x in o[3:].split(",")}
         elif o == "noaddr":
             noaddr = True
-    cw, x0, y0 = 66, 70, 34
+    cw, x0, y0 = (66 if noaddr else max(66, 8 * len(hex(base + size * len(values))) + 10)), 70, 34
     W = x0 + cw * len(values) + 20
     H = 118 + (34 if ptrs else 0)
     out = [f'<text class="dlabel" x="8" y="{y0 + 26}">{esc(name)}</text>']
@@ -166,7 +166,7 @@ def cells_svg(lines: list[str], caption: str) -> str:
         out.append(f'<line class="parrow" x1="{x}" y1="{yb - 18}" x2="{x}" y2="{y0 + 64 if not noaddr else y0 + 44}" marker-end="url(#ahp)"/>'
                    f'<text class="pname" x="{x}" y="{yb}" text-anchor="middle">{esc(pn)}</text>')
     defs = '<defs><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="pahead"/></marker></defs>'
-    tag = f'<text class="dnote" x="{x0}" y="14">{esc(typ)} {esc(name)}[{n or len(values)}] · {size} byte{"s" if size != 1 else ""} per element</text>'
+    tag = f'<text class="dnote" x="{x0}" y="14">{esc(name)}: [{esc(typ)}; {n or len(values)}] · {size} byte{"s" if size != 1 else ""} per element</text>'
     svg = f'<svg class="dg" viewBox="0 0 {W} {H}" width="{W}" role="img">{defs}{tag}{"".join(out)}</svg>'
     return svg_wrap(svg, caption, "cells")
 
@@ -335,7 +335,7 @@ def parse_mem(eid: str, lines: list[str]) -> dict:
             cur["stack"].append(region); continue
         if s in ("heap", "static"):
             region = s; continue
-        m = re.match(r"^(#?[\w\"'.\\]+)\s*(\(freed\))?\s*:\s*(.+?)\s*(=|->)\s*(.*?)\s*(\*)?$", s)
+        m = re.match(r"^(#?[\w\"'.\\]+(?: \[[^\]]*\])?)\s*(\(freed\))?\s*:\s*(.+?)\s*(=|->)\s*(.*?)\s*(\*)?$", s)
         if not m:
             raise SyntaxError(f"{eid}: bad mem line: {s}")
         name, freed, typ, op, rest, changed = m.groups()
