@@ -1,0 +1,784 @@
+---
+title: Advanced Traits and Types
+part: Part IV · Systems and Expert
+focus: ★★★ Expert
+time: 12 h
+summary: The type system as a design tool. Associated types versus generic parameters, associated constants, generic associated types (GATs) and lending iterators; operator overloading with std::ops (Add, Mul, Index, Neg, AddAssign); newtypes, PhantomData and units of measure checked at compile time; the typestate pattern that turns protocol violations into compile errors; trait objects in depth - vtables, fat pointers, dyn compatibility, Any and downcasting; supertraits, blanket impls, the orphan rule, sealed traits; variance and the never type. Project: a dimensional-analysis library where adding metres to seconds fails to compile.
+---
+
+By now you know traits as "interfaces" and generics as "templates". This module shows how far the type system can be pushed: types that carry information the compiler checks but that costs nothing at run time. Scientific codes benefit directly — units of measure, matrix shapes, and protocol states can all be checked before the program runs.
+
+## 25.1 Associated types, constants and GATs
+
+A trait can have **associated types**: the implementation chooses one type for each, once. `Iterator` is the classic example: `type Item;`. Compare with a generic parameter, which lets a type implement the trait **many times**:
+
+| | Generic parameter `trait From<T>` | Associated type `trait Iterator { type Item; }` |
+|---|---|---|
+| Implementations per type | many (`String: From<&str>`, `From<char>`…) | exactly one |
+| Caller must name it | often (`From::<&str>::from`) | no, it's determined by the type |
+| Use when | the relationship is many-to-many | the type *determines* the other type |
+
+**Associated constants** attach values to types: `const ZERO: Self;`, `const DIM: usize;`. **Generic associated types (GATs)** let an associated type have its own generic parameters — most usefully a lifetime, for iterators that lend out references into themselves:
+
+```rust
+trait Shape {
+    const SIDES: u32;
+    type Measure;
+    fn area(&self) -> Self::Measure;
+}
+
+struct Square(f64);
+impl Shape for Square {
+    const SIDES: u32 = 4;
+    type Measure = f64;
+    fn area(&self) -> f64 { self.0 * self.0 }
+}
+
+trait LendingIterator {
+    type Item<'a> where Self: 'a;                   // a GAT: the item borrows from the iterator itself
+    fn next(&mut self) -> Option<Self::Item<'_>>;
+}
+
+struct WindowsMut<'s> { data: &'s mut [i32], pos: usize, size: usize }
+
+impl<'s> LendingIterator for WindowsMut<'s> {
+    type Item<'a> = &'a mut [i32] where Self: 'a;
+    fn next(&mut self) -> Option<&mut [i32]> {
+        let w = self.data.get_mut(self.pos..self.pos + self.size)?;
+        self.pos += 1;
+        Some(w)
+    }
+}
+
+fn main() {
+    println!("{} sides, area {}", Square::SIDES, Square(1.5).area());
+    let mut v = [1, 2, 3, 4, 5];
+    let mut it = WindowsMut { data: &mut v, pos: 0, size: 2 };
+    while let Some(w) = it.next() {
+        w[1] += w[0];                               // overlapping mutable windows: running sum
+    }
+    println!("{v:?}");
+}
+```
+
+A standard `Iterator` can't yield overlapping `&mut` windows: all its items may be alive at once, and overlapping mutable borrows would alias. The lending iterator ties each item to a borrow of the iterator, so the previous window must be dead before `next` is called again.
+
+:::quiz single
+When should a trait use an associated type rather than a generic parameter?
+- [ ] Whenever the type is a number
+- [x] When each implementing type determines exactly one choice for that type
+- [ ] When the trait must be implemented many times for the same type
+- [ ] Never; generic parameters are always better
+> `Iterator::Item` is fixed by the iterator; `Add<Rhs>` is generic because a type can be added to several right-hand types.
+:::
+
+:::quiz multi
+Which statements are true?
+- [x] Associated constants can be used in const contexts such as array lengths (with concrete types)
+- [x] A GAT is an associated type with its own generic parameters, such as a lifetime
+- [x] A lending iterator can hand out overlapping mutable slices one at a time
+- [ ] A type can implement `Iterator` twice with different `Item` types
+> Only one `impl Iterator for T` can exist.
+:::
+
+:::exercise Vector spaces with associated constants
+Implement a trait `Space { const DIM: usize; const NAME: &'static str; fn zero() -> Self; fn norm(&self) -> f64; }` for `V2([f64; 2])` (named `"R2"`) and `V3([f64; 3])` (named `"R3"`), with the Euclidean norm, and write a generic `fn describe<S: Space>(v: &S) -> String` returning e.g. `"R3 (dim 3): |v| = 13.000"` (norm with 3 decimals).
+```rust starter
+trait Space {
+    const DIM: usize;
+    const NAME: &'static str;
+    fn zero() -> Self;
+    fn norm(&self) -> f64;
+}
+struct V2([f64; 2]);
+struct V3([f64; 3]);
+impl Space for V2 {
+    const DIM: usize = 2;
+    const NAME: &'static str = "R2";
+    fn zero() -> Self { V2([0.0; 2]) }
+    fn norm(&self) -> f64 { self.0.iter().sum() }
+}
+impl Space for V3 {
+    const DIM: usize = 3;
+    const NAME: &'static str = "R3";
+    fn zero() -> Self { V3([0.0; 3]) }
+    fn norm(&self) -> f64 { self.0.iter().sum() }
+}
+fn describe<S: Space>(v: &S) -> String {
+    format!("{} (dim {}): |v| = {:.3}", S::NAME, S::DIM, v.norm())
+}
+```
+```rust solution
+trait Space {
+    const DIM: usize;
+    const NAME: &'static str;
+    fn zero() -> Self;
+    fn norm(&self) -> f64;
+}
+
+struct V2([f64; 2]);
+struct V3([f64; 3]);
+
+fn euclid(xs: &[f64]) -> f64 {
+    xs.iter().map(|x| x * x).sum::<f64>().sqrt()
+}
+
+impl Space for V2 {
+    const DIM: usize = 2;
+    const NAME: &'static str = "R2";
+    fn zero() -> Self { V2([0.0; 2]) }
+    fn norm(&self) -> f64 { euclid(&self.0) }
+}
+
+impl Space for V3 {
+    const DIM: usize = 3;
+    const NAME: &'static str = "R3";
+    fn zero() -> Self { V3([0.0; 3]) }
+    fn norm(&self) -> f64 { euclid(&self.0) }
+}
+
+fn describe<S: Space>(v: &S) -> String {
+    format!("{} (dim {}): |v| = {:.3}", S::NAME, S::DIM, v.norm())
+}
+```
+```rust tests
+fn main() {
+    check_eq!(describe(&V3([3.0, 4.0, 12.0])), "R3 (dim 3): |v| = 13.000");
+    check_eq!(describe(&V2([3.0, -4.0])), "R2 (dim 2): |v| = 5.000");
+    check_eq!(V3::zero().norm(), 0.0);
+    check_eq!(<V2 as Space>::DIM + <V3 as Space>::DIM, 5);
+    cm::done();
+}
+```
+- **L1–L6** The trait declares two associated constants alongside its methods; each implementor provides values.
+- **L11–L13** A shared helper: square, sum, square root. The starter summed the raw components, which is neither a norm nor non-negative.
+- **L15–L27** The implementations supply constants and methods; the constants are compile-time values, usable as `S::DIM` inside generic code.
+- **L29–L31** `S::NAME` and `S::DIM` are resolved per type at compile time, with no run-time lookup.
+:::
+
+## 25.2 Operator overloading
+
+Operators are traits in `std::ops`: `a + b` calls `Add::add(a, b)`, `-a` is `Neg`, `a[i]` is `Index`/`IndexMut`, `a += b` is `AddAssign`, and comparisons come from `PartialEq`/`PartialOrd`. Implementing them for your own numeric types makes scientific code read like the mathematics:
+
+```rust
+use std::ops::{Add, AddAssign, Index, Mul, Neg, Sub};
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Complex { re: f64, im: f64 }
+
+impl Add for Complex {
+    type Output = Complex;
+    fn add(self, o: Complex) -> Complex { Complex { re: self.re + o.re, im: self.im + o.im } }
+}
+impl Sub for Complex {
+    type Output = Complex;
+    fn sub(self, o: Complex) -> Complex { Complex { re: self.re - o.re, im: self.im - o.im } }
+}
+impl Mul for Complex {
+    type Output = Complex;
+    fn mul(self, o: Complex) -> Complex {
+        Complex { re: self.re * o.re - self.im * o.im, im: self.re * o.im + self.im * o.re }
+    }
+}
+impl Mul<f64> for Complex {                       // Complex * scalar: a different Rhs type
+    type Output = Complex;
+    fn mul(self, k: f64) -> Complex { Complex { re: self.re * k, im: self.im * k } }
+}
+impl Neg for Complex {
+    type Output = Complex;
+    fn neg(self) -> Complex { Complex { re: -self.re, im: -self.im } }
+}
+impl AddAssign for Complex {
+    fn add_assign(&mut self, o: Complex) { self.re += o.re; self.im += o.im; }
+}
+
+struct Poly(Vec<f64>);                            // coefficients c0 + c1 x + …
+impl Index<usize> for Poly {
+    type Output = f64;
+    fn index(&self, i: usize) -> &f64 { self.0.get(i).unwrap_or(&0.0) }   // missing coefficients are 0
+}
+
+fn main() {
+    let i = Complex { re: 0.0, im: 1.0 };
+    let z = Complex { re: 2.0, im: 3.0 };
+    println!("i*i = {:?}", i * i);
+    println!("z*2 - z = {:?}", z * 2.0 - z);
+    let mut acc = -z;
+    acc += z * i;
+    println!("acc = {:?}", acc);
+    let p = Poly(vec![1.0, 0.0, 3.0]);
+    println!("p[2] = {}, p[7] = {}", p[2], p[7]);
+}
+```
+
+`Output` is an associated type because `a + b` must have exactly one result type for given operand types, while `Rhs` is a generic parameter (defaulting to `Self`) because one type may be combined with several others. `Mul<Complex> for f64` (scalar on the left) is also allowed, since `Complex` is your type. Implement operators for references too (`impl Add<&Matrix> for &Matrix`) when values are expensive to move or copy.
+
+:::quiz single
+Why is `Rhs` in `Add<Rhs = Self>` a generic parameter while `Output` is an associated type?
+- [x] A type may be added to several right-hand types, but each combination must have one result type
+- [ ] Generic parameters are faster
+- [ ] Associated types can't have defaults
+- [ ] It's an accident of history
+> `Complex * Complex` and `Complex * f64` are two different impls, each with its own `Output`.
+:::
+
+:::quiz multi
+Which statements are true?
+- [x] `a[i]` desugars to `*a.index(i)` (or `index_mut` in a mutable context)
+- [x] `a += b` uses `AddAssign`, which takes `&mut self`
+- [x] Operators can be implemented for references, avoiding moves of large values
+- [ ] You can overload `&&` and `||`
+> The short-circuit operators can't be overloaded.
+:::
+
+:::exercise 2×2 matrices
+Make `M2 { a: f64, b: f64, c: f64, d: f64 }` (the matrix `[[a, b], [c, d]]`) support `*` with another `M2` (matrix product), `*` with a `V2 { x: f64, y: f64 }` (matrix-vector product, returning `V2`), and `-` (negation). Derive `Debug, Clone, Copy, PartialEq` for both.
+```rust starter
+use std::ops::{Mul, Neg};
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct M2 { a: f64, b: f64, c: f64, d: f64 }
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct V2 { x: f64, y: f64 }
+impl Mul for M2 {
+    type Output = M2;
+    fn mul(self, o: M2) -> M2 { M2 { a: self.a * o.a, b: self.b * o.b, c: self.c * o.c, d: self.d * o.d } }
+}
+impl Mul<V2> for M2 {
+    type Output = V2;
+    fn mul(self, v: V2) -> V2 { V2 { x: self.a * v.x, y: self.d * v.y } }
+}
+impl Neg for M2 {
+    type Output = M2;
+    fn neg(self) -> M2 { self }
+}
+```
+```rust solution
+use std::ops::{Mul, Neg};
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct M2 { a: f64, b: f64, c: f64, d: f64 }
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct V2 { x: f64, y: f64 }
+
+impl Mul for M2 {
+    type Output = M2;
+    fn mul(self, o: M2) -> M2 {
+        M2 {
+            a: self.a * o.a + self.b * o.c,
+            b: self.a * o.b + self.b * o.d,
+            c: self.c * o.a + self.d * o.c,
+            d: self.c * o.b + self.d * o.d,
+        }
+    }
+}
+
+impl Mul<V2> for M2 {
+    type Output = V2;
+    fn mul(self, v: V2) -> V2 {
+        V2 { x: self.a * v.x + self.b * v.y, y: self.c * v.x + self.d * v.y }
+    }
+}
+
+impl Neg for M2 {
+    type Output = M2;
+    fn neg(self) -> M2 { M2 { a: -self.a, b: -self.b, c: -self.c, d: -self.d } }
+}
+```
+```rust tests
+fn main() {
+    let rot = M2 { a: 0.0, b: -1.0, c: 1.0, d: 0.0 };   // 90° rotation
+    let v = V2 { x: 1.0, y: 0.0 };
+    check_eq!(rot * v, V2 { x: 0.0, y: 1.0 });
+    check_eq!(rot * rot * v, V2 { x: -1.0, y: 0.0 });
+    check_eq!(rot * rot, -M2 { a: 1.0, b: 0.0, c: 0.0, d: 1.0 });
+    let m = M2 { a: 1.0, b: 2.0, c: 3.0, d: 4.0 };
+    check_eq!(m * m, M2 { a: 7.0, b: 10.0, c: 15.0, d: 22.0 });
+    cm::done();
+}
+```
+- **L9–L19** Row times column: entry (i, j) of the product is row i of `self` dotted with column j of `o`. The starter multiplied element-wise (the Hadamard product), which is a different operation.
+- **L21–L26** A second `Mul` impl with `Rhs = V2` and its own `Output = V2`; the compiler picks the impl from the operand types.
+- **L28–L31** Unary minus negates every entry.
+:::
+
+## 25.3 Newtypes, PhantomData and typestate
+
+A **newtype** wraps a type in a one-field tuple struct: `struct Meters(f64)`. It has the same size and run-time cost as the inner type, but the compiler treats it as distinct, so you can't pass `Seconds` where `Meters` is expected, and you can implement foreign traits on it (the orphan rule forbids `impl Display for Vec<T>`, but `impl Display for MyVec<T>` is fine).
+
+**`PhantomData<T>`** is a zero-sized marker that says "this type logically involves `T`" without storing one. It lets a type carry a type parameter used only at compile time — a unit, a state, an ID's target type:
+
+```rust
+use std::marker::PhantomData;
+
+struct Id<T> { raw: u32, _of: PhantomData<T> }    // an ID that remembers what it identifies
+impl<T> Id<T> { fn new(raw: u32) -> Self { Id { raw, _of: PhantomData } } }
+
+struct User;
+struct Order;
+
+fn cancel(order: Id<Order>) -> String { format!("order #{} cancelled", order.raw) }
+
+fn main() {
+    let u: Id<User> = Id::new(7);
+    let o: Id<Order> = Id::new(7);
+    println!("{}", cancel(o));
+    // cancel(u);   // error[E0308]: expected Id<Order>, found Id<User>
+    println!("user id {} — same number, different type; size {} bytes", u.raw, std::mem::size_of::<Id<User>>());
+}
+```
+
+The **typestate pattern** encodes an object's state in its type, so methods exist only in the states where they make sense, and each transition consumes the old value:
+
+```rust error E0599
+use std::marker::PhantomData;
+
+struct Closed;
+struct Open;
+struct Port<S> { name: String, _s: PhantomData<S> }
+
+impl Port<Closed> {
+    fn new(name: &str) -> Self { Port { name: name.into(), _s: PhantomData } }
+    fn open(self) -> Port<Open> { Port { name: self.name, _s: PhantomData } }
+}
+impl Port<Open> {
+    fn send(&self, msg: &str) { println!("{} <- {msg}", self.name); }
+    fn close(self) -> Port<Closed> { Port { name: self.name, _s: PhantomData } }
+}
+
+fn main() {
+    let p = Port::new("ttyUSB0");
+    p.send("hello");           // error: `send` exists only on Port<Open>
+}
+```
+
+Using a closed port, sending after close, or opening twice are all compile errors, and the state markers vanish at run time. Builders that require certain fields, connection handshakes and instrument-control sequences are natural fits.
+
+:::quiz single
+What does `PhantomData<T>` cost at run time?
+- [x] Nothing — it's zero-sized
+- [ ] One pointer
+- [ ] The size of `T`
+- [ ] A heap allocation
+> It exists only to tell the compiler about `T` (for type checking, drop check and variance).
+:::
+
+:::quiz multi
+What does the typestate pattern achieve?
+- [x] Invalid state transitions become compile errors
+- [x] Methods are only callable in the states where they're valid
+- [x] Transitions consume the old value, so stale handles can't be used
+- [ ] It adds a run-time state field that is checked on every call
+> State lives in the type, not in a run-time field.
+:::
+
+:::exercise A typestate experiment protocol
+An instrument must be `calibrate`d before it can `measure`, and must be `stop`ped to get its readings out. Implement: `Instrument<Idle>::new()`, `fn calibrate(self, offset: f64) -> Instrument<Ready>`, `Instrument<Ready>::measure(&mut self, raw: f64)` (stores `raw - offset`), and `fn stop(self) -> Vec<f64>` on `Ready`. The struct holds `offset: f64`, `data: Vec<f64>` and a `PhantomData<S>`.
+```rust starter
+use std::marker::PhantomData;
+struct Idle;
+struct Ready;
+struct Instrument<S> { offset: f64, data: Vec<f64>, _s: PhantomData<S> }
+impl Instrument<Idle> {
+    fn new() -> Self { Instrument { offset: 0.0, data: Vec::new(), _s: PhantomData } }
+    fn calibrate(self, _offset: f64) -> Instrument<Ready> {
+        Instrument { offset: 0.0, data: self.data, _s: PhantomData }
+    }
+}
+impl Instrument<Ready> {
+    fn measure(&mut self, raw: f64) { self.data.push(raw); }
+    fn stop(self) -> Vec<f64> { self.data }
+}
+```
+```rust solution
+use std::marker::PhantomData;
+
+struct Idle;
+struct Ready;
+
+struct Instrument<S> { offset: f64, data: Vec<f64>, _s: PhantomData<S> }
+
+impl Instrument<Idle> {
+    fn new() -> Self { Instrument { offset: 0.0, data: Vec::new(), _s: PhantomData } }
+    fn calibrate(self, offset: f64) -> Instrument<Ready> {
+        Instrument { offset, data: self.data, _s: PhantomData }
+    }
+}
+
+impl Instrument<Ready> {
+    fn measure(&mut self, raw: f64) { self.data.push(raw - self.offset); }
+    fn stop(self) -> Vec<f64> { self.data }
+}
+```
+```rust tests
+fn main() {
+    let mut inst = Instrument::new().calibrate(0.5);
+    for raw in [1.5, 2.0, 0.5] { inst.measure(raw); }
+    check_eq!(inst.stop(), vec![1.0, 1.5, 0.0]);
+    check_eq!(std::mem::size_of::<Instrument<Idle>>(), std::mem::size_of::<Instrument<Ready>>());
+    // Instrument::new().measure(1.0);   // would not compile: no `measure` on Instrument<Idle>
+    cm::done();
+}
+```
+- **L6** One struct definition for all states; `S` exists only in the type.
+- **L8–L13** `calibrate` exists only in the `Idle` state and consumes `self`, moving its data into a `Ready` instrument. The starter dropped the offset on the floor.
+- **L15–L18** `measure` and `stop` exist only on `Ready`; `stop` consumes the instrument, so it can't be used afterwards. The starter stored raw values without applying the calibration.
+:::
+
+## 25.4 Trait objects in depth
+
+A `&dyn Trait` (or `Box<dyn Trait>`) is a **fat pointer**: a data pointer plus a pointer to a **vtable**, a static table with the concrete type's size, alignment, drop function and one entry per trait method. A method call loads the function pointer from the vtable and calls it.
+
+:::figure
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace" font-size="13">
+<rect x="20" y="40" width="150" height="70" rx="6" fill="none" stroke="currentColor"/>
+<text x="30" y="30" fill="currentColor">&amp;dyn Shape (16 bytes)</text>
+<line x1="20" y1="75" x2="170" y2="75" stroke="currentColor"/>
+<text x="30" y="62" fill="currentColor">data ptr</text>
+<text x="30" y="97" fill="currentColor">vtable ptr</text>
+<rect x="260" y="20" width="150" height="50" rx="6" fill="#b7410e22" stroke="#b7410e"/>
+<text x="270" y="40" fill="currentColor">Circle { r }</text>
+<text x="270" y="58" fill="currentColor" font-size="11">the value (stack/heap)</text>
+<rect x="260" y="100" width="210" height="110" rx="6" fill="none" stroke="currentColor"/>
+<text x="270" y="95" fill="currentColor">vtable for Circle as Shape</text>
+<text x="270" y="122" fill="currentColor">drop_in_place::&lt;Circle&gt;</text>
+<text x="270" y="142" fill="currentColor">size = 8, align = 8</text>
+<text x="270" y="162" fill="currentColor">&lt;Circle as Shape&gt;::area</text>
+<text x="270" y="182" fill="currentColor">&lt;Circle as Shape&gt;::name</text>
+<path d="M170 57 C 210 57, 220 45, 258 45" fill="none" stroke="currentColor" marker-end="url(#a)"/>
+<path d="M170 93 C 210 93, 220 120, 258 120" fill="none" stroke="currentColor" marker-end="url(#a)"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<text x="490" y="130" fill="currentColor" font-size="11">one vtable per</text>
+<text x="490" y="146" fill="currentColor" font-size="11">(type, trait) pair,</text>
+<text x="490" y="162" fill="currentColor" font-size="11">in static memory</text>
+</svg>
+A trait object is two pointers: one to the value, one to the vtable of its concrete type.
+:::
+
+**Dyn compatibility** (formerly "object safety"): a trait can be used as `dyn Trait` only if its methods can be called through a vtable. Methods must take `self` by reference (or `Box<Self>` etc.), and must not be generic over types or return `Self`. Methods that break the rules can be excluded with `where Self: Sized`, which keeps the rest of the trait usable as an object.
+
+**`Any` and downcasting.** `std::any::Any` is implemented for every `'static` type and carries a `TypeId`, so a `&dyn Any` can be tested and converted back to a concrete type at run time — useful for plugin systems, heterogeneous component stores and error inspection:
+
+```rust
+use std::any::Any;
+
+trait Component: Any {
+    fn name(&self) -> String;
+    fn as_any(&self) -> &dyn Any;
+}
+
+struct Position(f64, f64);
+struct Health(u32);
+
+impl Component for Position {
+    fn name(&self) -> String { "Position".into() }
+    fn as_any(&self) -> &dyn Any { self }
+}
+impl Component for Health {
+    fn name(&self) -> String { "Health".into() }
+    fn as_any(&self) -> &dyn Any { self }
+}
+
+fn main() {
+    let parts: Vec<Box<dyn Component>> = vec![Box::new(Position(1.0, 2.5)), Box::new(Health(80))];
+    for p in &parts {
+        if let Some(Position(x, y)) = p.as_any().downcast_ref::<Position>() {
+            println!("{} at ({x}, {y})", p.name());
+        } else if let Some(h) = p.as_any().downcast_ref::<Health>() {
+            println!("{} = {}", p.name(), h.0);
+        }
+    }
+    println!("sizes: &Position {}, &dyn Component {}",
+        std::mem::size_of::<&Position>(), std::mem::size_of::<&dyn Component>());
+}
+```
+
+:::quiz single
+Why can't `trait Cloneish { fn dup(&self) -> Self; }` be used as `dyn Cloneish`?
+- [ ] It has no methods
+- [x] Returning `Self` requires knowing the concrete type's size at the call site, which a trait object hides
+- [ ] It's missing a lifetime
+- [ ] `dup` is a reserved name
+> Adding `where Self: Sized` to `dup` would exclude it from the vtable and make the rest of the trait dyn-compatible.
+:::
+
+:::quiz multi
+Which statements about trait objects are true?
+- [x] `&dyn Trait` is twice the size of a thin reference
+- [x] The vtable records the size, alignment and drop function of the concrete type
+- [x] Calls through `dyn` are usually not inlined
+- [ ] Generic methods can be called through a trait object
+> Generics need monomorphisation; a vtable can't hold infinitely many instantiations.
+:::
+
+## 25.5 Supertraits, blanket impls and coherence
+
+- A **supertrait** bound `trait Pretty: Display` means every `Pretty` type must also implement `Display`, and `Pretty` methods may use `Display`'s.
+- A **blanket impl** implements a trait for every type meeting a bound: `impl<T: Display> Pretty for T { … }`. The standard library does this widely (`impl<T: Display> ToString for T`).
+- **Coherence and the orphan rule**: you may implement a trait for a type only if the trait or the type is local to your crate. This guarantees there is at most one impl of a trait for a type in the whole program. Wrap foreign types in a newtype to get around it.
+- **Sealed traits**: a public trait with a private supertrait (`pub trait Sealed: private::Sealed`) can't be implemented outside its crate, letting the crate add methods later without breaking anyone.
+- The **never type** `!` is the type of expressions that never finish (`panic!`, `loop {}`, `return`, `continue`); it coerces to any type, which is why `let x: u32 = match s { Some(v) => v, None => return };` type-checks.
+- **Variance** decides when a `Foo<&'long T>` may be used as a `Foo<&'short T>`. `&'a T` and `Vec<T>` are covariant (a longer lifetime can stand in for a shorter one), `&'a mut T` is invariant in `T`, and `fn(T)` is contravariant in `T`. Variance is inferred from the fields, and `PhantomData` lets you choose it for raw-pointer types: `PhantomData<T>` behaves like owning a `T`, `PhantomData<fn(T)>` like consuming one, `PhantomData<*mut T>` makes the type invariant.
+
+```rust
+use std::fmt::Display;
+
+trait Labelled: Display {
+    fn label(&self) -> String { format!("<{self}>") }      // a default method using the supertrait
+}
+impl<T: Display> Labelled for T {}                           // blanket impl: every Display type is Labelled
+
+struct Celsius(f64);
+impl Display for Celsius {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { write!(f, "{:.1} °C", self.0) }
+}
+
+fn parse_or_exit(s: &str) -> u32 {
+    match s.parse() {
+        Ok(v) => v,
+        Err(_) => { eprintln!("not a number: {s}"); return 0; }   // `return` has type `!`, coercing to u32
+    }
+}
+
+fn main() {
+    println!("{} {} {}", 42.label(), "hi".label(), Celsius(21.456).label());
+    println!("{}", parse_or_exit("17"));
+}
+```
+
+:::quiz single
+Which impl does the orphan rule forbid in your crate?
+- [ ] `impl Display for MyType`
+- [ ] `impl MyTrait for Vec<i32>`
+- [x] `impl Display for Vec<i32>`
+- [ ] `impl MyTrait for MyType`
+> Both the trait and the type are foreign. A newtype `struct MyVec(Vec<i32>)` solves it.
+:::
+
+:::quiz multi
+Which statements are true?
+- [x] `impl<T: Display> ToString for T` is a blanket impl
+- [x] `&mut T` is invariant in `T`
+- [x] The never type `!` coerces to any type
+- [ ] Supertraits make the subtrait's methods available on the supertrait
+> It's the other way round: a subtrait can use its supertraits' methods.
+:::
+
+:::exercise A summary trait with a blanket impl
+Define `trait Stats { fn values(&self) -> Vec<f64>; fn mean(&self) -> Option<f64> { … } fn spread(&self) -> Option<f64> { … } }` where `mean` and `spread` (max − min) are **default methods** written in terms of `values` (`None` when empty). Then make every `Vec<T>` where `T: Into<f64> + Copy` implement `Stats` with a blanket impl, and implement it for `struct Samples(Vec<(String, f64)>)` by returning the numbers.
+```rust starter
+trait Stats {
+    fn values(&self) -> Vec<f64>;
+    fn mean(&self) -> Option<f64> { None }
+    fn spread(&self) -> Option<f64> { None }
+}
+impl<T: Into<f64> + Copy> Stats for Vec<T> {
+    fn values(&self) -> Vec<f64> { self.iter().map(|&x| x.into()).collect() }
+}
+struct Samples(Vec<(String, f64)>);
+impl Stats for Samples {
+    fn values(&self) -> Vec<f64> { Vec::new() }
+}
+```
+```rust solution
+trait Stats {
+    fn values(&self) -> Vec<f64>;
+
+    fn mean(&self) -> Option<f64> {
+        let v = self.values();
+        if v.is_empty() { return None; }
+        Some(v.iter().sum::<f64>() / v.len() as f64)
+    }
+
+    fn spread(&self) -> Option<f64> {
+        let v = self.values();
+        let max = v.iter().copied().reduce(f64::max)?;
+        let min = v.iter().copied().reduce(f64::min)?;
+        Some(max - min)
+    }
+}
+
+impl<T: Into<f64> + Copy> Stats for Vec<T> {
+    fn values(&self) -> Vec<f64> { self.iter().map(|&x| x.into()).collect() }
+}
+
+struct Samples(Vec<(String, f64)>);
+
+impl Stats for Samples {
+    fn values(&self) -> Vec<f64> { self.0.iter().map(|(_, v)| *v).collect() }
+}
+```
+```rust tests
+fn main() {
+    check_eq!(vec![1u8, 2, 3, 6].mean(), Some(3.0));
+    check_eq!(vec![2.5f32, -1.5].spread(), Some(4.0));
+    check_eq!(Vec::<i32>::new().mean(), None);
+    let s = Samples(vec![("a".into(), 10.0), ("b".into(), 4.0), ("c".into(), 7.0)]);
+    check_eq!(s.mean(), Some(7.0));
+    check_eq!(s.spread(), Some(6.0));
+    check_eq!(Samples(vec![]).spread(), None);
+    cm::done();
+}
+```
+- **L2** The one required method; everything else builds on it.
+- **L4–L8** A default method: implementors get it for free and may override it.
+- **L10–L15** `reduce` returns `None` for an empty iterator, and `?` propagates it, so empty data gives `None` without special-casing. (`f64::max` ignores NaN; with NaN-sensitive data use `total_cmp`.)
+- **L18–L20** One blanket impl covers `Vec<u8>`, `Vec<i32>`, `Vec<f32>`, `Vec<f64>`… — every element type convertible to `f64` losslessly.
+- **L22–L26** A local type implements only `values`; the starter returned no values and the defaults returned `None` regardless.
+:::
+
+## Module project: dimensional analysis at compile time
+
+**Goal.** Build a units-of-measure library in which physical dimensions are part of the type. A `Quantity<L, M, T>` stores one `f64` (in SI units) and carries the exponents of length, mass and time as **const generic parameters**. Adding requires identical dimensions (so `metres + seconds` fails to compile); multiplying and dividing add or subtract exponents. The exponent arithmetic happens in the type system with a small trait trick, because stable Rust doesn't yet allow `Quantity<{L1 + L2}, …>` directly. Use it to compute kinetic energy, the work done by a force, and the period of a pendulum, and display results with their derived units.
+
+:::answer Full solution with line-by-line explanation
+```rust
+use std::fmt;
+use std::marker::PhantomData;
+use std::ops::{Add, Div, Mul, Sub};
+
+trait Int { const V: i32; }
+struct Z<const N: i32>;
+impl<const N: i32> Int for Z<N> { const V: i32 = N; }
+
+trait Sum<R> { type Out; }
+trait Diff<R> { type Out; }
+macro_rules! exponent_table {
+    ($($a:literal)*) => { exponent_table!(@rows [$($a)*] [$($a)*]); };
+    (@rows [$($a:literal)*] $all:tt) => { $( exponent_table!(@cols $a $all); )* };
+    (@cols $a:literal [$($b:literal)*]) => {
+        $(
+            impl Sum<Z<$b>> for Z<$a> { type Out = Z<{ $a + $b }>; }
+            impl Diff<Z<$b>> for Z<$a> { type Out = Z<{ $a - $b }>; }
+        )*
+    };
+}
+exponent_table!(-3 -2 -1 0 1 2 3);
+
+struct Quantity<L, M, T> { si: f64, _d: PhantomData<(L, M, T)> }
+
+impl<L, M, T> Quantity<L, M, T> {
+    fn new(si: f64) -> Self { Quantity { si, _d: PhantomData } }
+    fn value(&self) -> f64 { self.si }
+}
+impl<L, M, T> Clone for Quantity<L, M, T> { fn clone(&self) -> Self { *self } }
+impl<L, M, T> Copy for Quantity<L, M, T> {}
+
+type Dimensionless = Quantity<Z<0>, Z<0>, Z<0>>;
+type Length = Quantity<Z<1>, Z<0>, Z<0>>;
+type Mass = Quantity<Z<0>, Z<1>, Z<0>>;
+type Time = Quantity<Z<0>, Z<0>, Z<1>>;
+type Velocity = Quantity<Z<1>, Z<0>, Z<-1>>;
+type Acceleration = Quantity<Z<1>, Z<0>, Z<-2>>;
+type Force = Quantity<Z<1>, Z<1>, Z<-2>>;
+type Energy = Quantity<Z<2>, Z<1>, Z<-2>>;
+
+fn metres(x: f64) -> Length { Quantity::new(x) }
+fn kilometres(x: f64) -> Length { Quantity::new(x * 1000.0) }
+fn kilograms(x: f64) -> Mass { Quantity::new(x) }
+fn seconds(x: f64) -> Time { Quantity::new(x) }
+fn hours(x: f64) -> Time { Quantity::new(x * 3600.0) }
+
+impl<L, M, T> Add for Quantity<L, M, T> {
+    type Output = Self;
+    fn add(self, o: Self) -> Self { Quantity::new(self.si + o.si) }
+}
+impl<L, M, T> Sub for Quantity<L, M, T> {
+    type Output = Self;
+    fn sub(self, o: Self) -> Self { Quantity::new(self.si - o.si) }
+}
+impl<L1, M1, T1, L2, M2, T2> Mul<Quantity<L2, M2, T2>> for Quantity<L1, M1, T1>
+where L1: Sum<L2>, M1: Sum<M2>, T1: Sum<T2> {
+    type Output = Quantity<L1::Out, M1::Out, T1::Out>;
+    fn mul(self, o: Quantity<L2, M2, T2>) -> Self::Output { Quantity::new(self.si * o.si) }
+}
+impl<L1, M1, T1, L2, M2, T2> Div<Quantity<L2, M2, T2>> for Quantity<L1, M1, T1>
+where L1: Diff<L2>, M1: Diff<M2>, T1: Diff<T2> {
+    type Output = Quantity<L1::Out, M1::Out, T1::Out>;
+    fn div(self, o: Quantity<L2, M2, T2>) -> Self::Output { Quantity::new(self.si / o.si) }
+}
+impl<L, M, T> Mul<f64> for Quantity<L, M, T> {
+    type Output = Self;
+    fn mul(self, k: f64) -> Self { Quantity::new(self.si * k) }
+}
+
+impl Length { fn sqrt_over(self, g: Acceleration) -> Time { Quantity::new((self.si / g.si).sqrt()) } }
+
+impl<L: Int, M: Int, T: Int> fmt::Display for Quantity<L, M, T> {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let named = match (L::V, M::V, T::V) {
+            (1, 1, -2) => Some("N"),
+            (2, 1, -2) => Some("J"),
+            (2, 1, -3) => Some("W"),
+            _ => None,
+        };
+        write!(f, "{:.4}", self.si)?;
+        if let Some(n) = named { return write!(f, " {n}"); }
+        for (sym, e) in [("m", L::V), ("kg", M::V), ("s", T::V)] {
+            match e {
+                0 => {}
+                1 => write!(f, " {sym}")?,
+                e => write!(f, " {sym}^{e}")?,
+            }
+        }
+        Ok(())
+    }
+}
+
+fn kinetic_energy(m: Mass, v: Velocity) -> Energy { m * v * v * 0.5 }
+
+fn main() {
+    let distance = kilometres(42.195);
+    let time = hours(2.0) + seconds(35.0 * 60.0 + 9.0);
+    let speed: Velocity = distance / time;
+    println!("marathon pace: {speed}  ({:.2} km/h)", speed.value() * 3.6);
+
+    let runner = kilograms(60.0);
+    let ke = kinetic_energy(runner, speed);
+    println!("runner's kinetic energy: {ke}");
+
+    let g: Acceleration = metres(9.81) / (seconds(1.0) * seconds(1.0));
+    let weight: Force = runner * g;
+    let climb = metres(250.0);
+    println!("weight {weight}, work to climb {climb}: {}", weight * climb);
+    let power = (weight * climb) / hours(0.5);
+    println!("average climbing power over 30 min: {power}");
+
+    let pendulum = metres(0.994);
+    let period = pendulum.sqrt_over(g) * (2.0 * std::f64::consts::PI);
+    println!("pendulum period: {period}");
+
+    let ratio: Dimensionless = distance / metres(400.0);
+    println!("laps of a 400 m track: {ratio}");
+    let accel = speed / time;
+    let water = kilograms(1.0) / (metres(0.1) * metres(0.1) * metres(0.1));
+    println!("units carried through: {accel}; density of water {water}");
+    // let nonsense = distance + time;   // error[E0308]: mismatched types: expected Quantity<Z<1>, Z<0>, Z<0>>, found Quantity<Z<0>, Z<0>, Z<1>>
+}
+```
+- **L5–L7** Type-level integers: `Z<N>` is a zero-sized type for each exponent, and the `Int` trait reads its value back as a constant.
+- **L9–L21** Exponent arithmetic in the type system: `Z<a>: Sum<Z<b>>` with `Out = Z<a + b>`. A macro generates the table for every pair of exponents from −3 to 3 (49 rows each for `Sum` and `Diff`), which covers all the quantities a mechanics code meets. Inside each impl the exponents are concrete literals, so `{ $a + $b }` is an ordinary constant expression.
+- **L23** A quantity is one `f64` plus phantom dimension markers: zero run-time overhead.
+- **L25–L30** A constructor and accessor, plus manual `Clone`/`Copy` impls: deriving would wrongly require `L: Copy` etc.
+- **L32–L39** Type aliases name the common dimensions; `Energy` is m²·kg·s⁻².
+- **L41–L45** Constructors convert to SI units at the boundary, so everything inside is consistent.
+- **L47–L54** Addition and subtraction exist only between **identical** dimension types — this is the compile-time check.
+- **L55–L64** Multiplication and division work between any dimensions; the output type computes the exponents via `Sum`/`Diff`. The `where` clauses fail to resolve (a compile error) if an exponent would leave the table.
+- **L65–L68** Scaling by a plain number keeps the dimension.
+- **L70** A square root changes dimensions in a way the generic impls can't express, so it gets a dedicated, correctly typed method: √(L / (L·T⁻²)) = T.
+- **L72–L91** Display reads the exponents back from the types: named SI units where they apply (N, J, W), otherwise the base units with powers.
+- **L93** A typed formula: the compiler verifies that ½mv² is an energy.
+- **L95–L122** The marathon pace, the runner's kinetic energy, the work and power of a climb, the period of a seconds pendulum (≈ 2 s), a dimensionless ratio, and the commented-out line that the compiler rejects.
+
+Output:
+
+```text
+marathon pace: 4.5327 m s^-1  (16.32 km/h)
+runner's kinetic energy: 616.3639 J
+weight 588.6000 N, work to climb 250.0000 m: 147150.0000 J
+average climbing power over 30 min: 81.7500 W
+pendulum period: 2.0000 s
+laps of a 400 m track: 105.4875
+units carried through: 0.0005 m s^-2; density of water 1000.0000 m^-3 kg
+```
+:::
