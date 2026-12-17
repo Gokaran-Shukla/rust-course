@@ -208,6 +208,51 @@ fn main() {
 - **L5–L12** Two slices: `mid` elements from the start, and `len − mid` from `p + mid`. The starter shortened the second half by one, dropping the last element (which is why `b[2] = 50` landed in the wrong place). The returned slices borrow from `s` because of the signature, so the caller can't use `s` while they live — the borrow checker still protects the *callers*.
 :::
 
+Ownership can be handed to a raw pointer and taken back, which is how Rust values cross into C code and back (Module 23). Step through who owns the block at each moment:
+
+:::mem Box::into_raw hands ownership to a raw pointer; Box::from_raw takes it back
+```rust
+fn main() {
+    let b = Box::new(42_u64);
+    let p: *mut u64 = Box::into_raw(b);
+    unsafe { *p += 1; }
+    let back = unsafe { Box::from_raw(p) };
+    drop(back);
+}
+```
+@ 2 | the Box owns an 8-byte heap block; when b goes out of scope, the block will be freed
+stack main
+  b : Box<u64> -> #h *
+heap
+  #h : u64 = 42 *
+@ 3 | into_raw consumes the Box without freeing anything: now nothing owns the block, and forgetting p would leak it
+stack main
+  b : Box<u64> = moved *
+  p : *mut u64 -> #h *
+heap
+  #h : u64 = 42
+@ 4 | writing through a raw pointer is unsafe: the compiler can no longer prove the block is alive or unaliased
+stack main
+  b : Box<u64> = moved
+  p : *mut u64 -> #h
+heap
+  #h : u64 = 43 *
+@ 5 | from_raw rebuilds an owning Box from the pointer. It must be called exactly once per into_raw: twice would free twice
+stack main
+  b : Box<u64> = moved
+  p : *mut u64 -> #h
+  back : Box<u64> -> #h *
+heap
+  #h : u64 = 43
+@ 6 | dropping the Box frees the block. p still holds the old address: it is dangling, and using it now is undefined behaviour (Miri would report it)
+stack main
+  b : Box<u64> = moved
+  p : *mut u64 -> !#h *
+  back : Box<u64> = moved *
+heap
+  #h (freed) : u64 = ?
+:::
+
 ## 22.3 Safe abstractions and contracts
 
 Unsafe code is acceptable when it's **encapsulated**: the module containing it maintains invariants that make every possible use of its public API safe. Two tools express the contract:

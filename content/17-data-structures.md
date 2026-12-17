@@ -394,6 +394,50 @@ fn main() {
 }
 ```
 
+Step through how an arena stores a small linked list:
+
+:::mem An arena: nodes live in one Vec and refer to each other by index, not by pointer
+```rust
+struct Node { val: i32, next: Option<usize> }
+
+fn main() {
+    let mut arena: Vec<Node> = Vec::new();
+    arena.push(Node { val: 10, next: None });
+    arena.push(Node { val: 20, next: Some(0) });
+    arena.push(Node { val: 30, next: Some(1) });
+    let head = 2;
+}
+```
+@ 4 | an empty Vec: no heap allocation yet
+stack main
+  arena : Vec<Node> = ptr=dangling | len=0 | cap=0 *
+@ 5 | the first push allocates room for 4 nodes; node 0 points nowhere
+stack main
+  arena : Vec<Node> = ptr->#a | len=1 | cap=4 *
+heap
+  #a : [Node; 4] = 10, end | ? | ? | ? *
+@ 6 | node 1 refers to node 0 by its index — a plain number, so the borrow checker has nothing to object to
+stack main
+  arena : Vec<Node> = ptr->#a | len=2 | cap=4 *
+heap
+  #a : [Node; 4] = 10, end | 20, next 0 | ? | ? *
+@ 7 | node 2 → node 1 → node 0: a linked list stored contiguously, which is cache-friendly and needs only one allocation
+stack main
+  arena : Vec<Node> = ptr->#a | len=3 | cap=4 *
+heap
+  #a : [Node; 4] = 10, end | 20, next 0 | 30, next 1 | ? *
+@ 8 | the "head pointer" is just index 2. If the Vec reallocates, every index stays valid; a raw pointer would not
+stack main
+  arena : Vec<Node> = ptr->#a | len=3 | cap=4
+  head : usize = 2 *
+heap
+  #a : [Node; 4] = 10, end | 20, next 0 | 30, next 1 | ?
+@ 9 | end of main: one free releases every node at once
+stack main
+heap
+  #a (freed) : [Node; 4] = ? | ? | ? | ?
+:::
+
 :::figure The same cyclic graph as owned pointers (impossible: who owns whom?) and as an arena: nodes in a Vec, edges as indices
 <svg class="dg" viewBox="0 0 680 170" width="680" role="img">
 <g class="mono sm">

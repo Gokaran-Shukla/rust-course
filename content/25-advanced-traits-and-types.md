@@ -2,8 +2,8 @@
 title: Advanced Traits and Types
 part: Part IV · Systems and Expert
 focus: ★★★ Expert
-time: 12 h
-summary: The type system as a design tool. Associated types versus generic parameters, associated constants, generic associated types (GATs) and lending iterators; operator overloading with std::ops (Add, Mul, Index, Neg, AddAssign); newtypes, PhantomData and units of measure checked at compile time; the typestate pattern that turns protocol violations into compile errors; trait objects in depth - vtables, fat pointers, dyn compatibility, Any and downcasting; supertraits, blanket impls, the orphan rule, sealed traits; variance and the never type. Project: a dimensional-analysis library where adding metres to seconds fails to compile.
+time: 14 h
+summary: The type system as a design tool. Associated types versus generic parameters, associated constants, generic associated types (GATs) and lending iterators; operator overloading with std::ops (Add, Mul, Index, Neg, AddAssign); newtypes, PhantomData and units of measure checked at compile time; the typestate pattern that turns protocol violations into compile errors; trait objects in depth - vtables, fat pointers, dyn compatibility, Any and downcasting; supertraits, blanket impls, the orphan rule, sealed traits; variance and the never type; impl Trait in argument and return position, ?Sized and dynamically sized types, and higher-ranked trait bounds (for<'a>). Project: a dimensional-analysis library where adding metres to seconds fails to compile.
 ---
 
 By now you know traits as "interfaces" and generics as "templates". This module shows how far the type system can be pushed: types that carry information the compiler checks but that costs nothing at run time. Scientific codes benefit directly — units of measure, matrix shapes, and protocol states can all be checked before the program runs.
@@ -455,6 +455,58 @@ A `&dyn Trait` (or `Box<dyn Trait>`) is a **fat pointer**: a data pointer plus a
 A trait object is two pointers: one to the value, one to the vtable of its concrete type.
 :::
 
+
+The same picture, step by step, for a reference and a box:
+
+:::mem &dyn Trait and Box<dyn Trait> are fat pointers: a data pointer plus a vtable pointer
+```rust
+trait Shape { fn area(&self) -> f64; }
+struct Circle { r: f64 }
+impl Shape for Circle { fn area(&self) -> f64 { 3.14159 * self.r * self.r } }
+
+fn main() {
+    let c = Circle { r: 2.0 };
+    let s: &dyn Shape = &c;
+    let b: Box<dyn Shape> = Box::new(Circle { r: 1.0 });
+    let total = s.area() + b.area();
+}
+```
+@ 6 | a plain Circle on the stack: 8 bytes, no hidden header (Rust values carry no type information at run time)
+stack main
+  c : Circle = r=2.0 *
+@ 7 | coercing &Circle to &dyn Shape builds a 16-byte fat pointer: the address of c plus the vtable for (Circle, Shape) in static memory
+stack main
+  c : Circle = r=2.0
+  s : &dyn Shape = data->main.c | vtable=Circle as Shape *
+static
+  vt : Circle as Shape = drop fn | size 8 | align 8 | area fn *
+@ 8 | Box<dyn Shape> is the same shape of pointer, but its data lives on the heap and the Box owns it
+stack main
+  c : Circle = r=2.0
+  s : &dyn Shape = data->main.c | vtable=Circle as Shape
+  b : Box<dyn Shape> = data->#bx | vtable=Circle as Shape *
+heap
+  #bx : Circle = r=1.0 *
+static
+  vt : Circle as Shape = drop fn | size 8 | align 8 | area fn
+@ 9 | s.area() loads the function pointer from the vtable and calls it with the data pointer as self: dynamic dispatch
+stack main
+  c : Circle = r=2.0
+  s : &dyn Shape = data->main.c | vtable=Circle as Shape
+  b : Box<dyn Shape> = data->#bx | vtable=Circle as Shape
+  total : f64 = 15.70795 *
+heap
+  #bx : Circle = r=1.0
+static
+  vt : Circle as Shape = drop fn | size 8 | align 8 | area fn
+@ 10 | when b is dropped, the vtable's drop and size entries tell Box how to destroy and free a value whose type it no longer knows
+stack main
+heap
+  #bx (freed) : Circle = ?
+static
+  vt : Circle as Shape = drop fn | size 8 | align 8 | area fn
+:::
+
 **Dyn compatibility** (formerly "object safety"): a trait can be used as `dyn Trait` only if its methods can be called through a vtable. Methods must take `self` by reference (or `Box<Self>` etc.), and must not be generic over types or return `Self`. Methods that break the rules can be excluded with `where Self: Sized`, which keeps the rest of the trait usable as an object.
 
 **`Any` and downcasting.** `std::any::Any` is implemented for every `'static` type and carries a `TypeId`, so a `&dyn Any` can be tested and converted back to a concrete type at run time — useful for plugin systems, heterogeneous component stores and error inspection:
@@ -677,6 +729,209 @@ fn main() {
 - **L10–L15** `reduce` returns `None` for an empty iterator, and `?` propagates it, so empty data gives `None` without special-casing. (`f64::max` ignores NaN; with NaN-sensitive data use `total_cmp`.)
 - **L18–L20** One blanket impl covers `Vec<u8>`, `Vec<i32>`, `Vec<f32>`, `Vec<f64>`… — every element type convertible to `f64` losslessly.
 - **L22–L26** A local type implements only `values`; the starter returned no values and the defaults returned `None` regardless.
+:::
+
+## 25.6 impl Trait, ?Sized and higher-ranked bounds
+
+Three features of the trait system appear constantly in real code and library signatures, and each has a sharp edge.
+
+**`impl Trait` in argument position** is shorthand for an anonymous generic parameter: `fn total(xs: impl IntoIterator<Item = u32>)` means `fn total<I: IntoIterator<Item = u32>>(xs: I)`. It's still monomorphised, just shorter — but the caller can't name the type with turbofish.
+
+**`impl Trait` in return position** means "some single concrete type that implements the trait, which I won't name". It's how functions return closures and iterator chains, whose real types are unnameable or enormous (`Map<Filter<std::slice::Iter<'_, i64>, {closure}>, {closure}>`). The caller sees only the trait; the compiler still knows the exact type, so there's no boxing and no dynamic dispatch. The catch: every return path must produce the **same** type.
+
+```rust
+fn evens(limit: u32) -> impl Iterator<Item = u32> {          // the real type is a Filter<Range<u32>, closure>
+    (0..limit).filter(|n| n % 2 == 0)
+}
+
+fn adder(k: i32) -> impl Fn(i32) -> i32 {                    // closures have unnameable types
+    move |x| x + k
+}
+
+fn words_longer_than<'a>(text: &'a str, n: usize) -> impl Iterator<Item = &'a str> + 'a {
+    text.split_whitespace().filter(move |w| w.len() > n)       // borrows `text`, so the iterator carries 'a
+}
+
+fn total(xs: impl IntoIterator<Item = u32>) -> u32 {          // argument position: accepts Vec, arrays, ranges…
+    xs.into_iter().sum()
+}
+
+fn main() {
+    println!("{:?}", evens(10).collect::<Vec<_>>());
+    let add5 = adder(5);
+    println!("{}", add5(10));
+    println!("{:?}", words_longer_than("the quick brown fox jumps", 4).collect::<Vec<_>>());
+    println!("{} {} {}", total(vec![1, 2, 3]), total([4, 5]), total(1..=10));
+}
+```
+
+```rust error E0308
+fn numbers(descending: bool) -> impl Iterator<Item = u32> {
+    if descending {
+        (1..=5).rev()            // type: Rev<RangeInclusive<u32>>
+    } else {
+        1..=5                    // type: RangeInclusive<u32> — a different type
+    }
+}
+
+fn main() {
+    println!("{:?}", numbers(true).collect::<Vec<_>>());
+}
+```
+
+To return one of several types, either box it (`Box<dyn Iterator<Item = u32>>`, paying for an allocation and dynamic dispatch) or return an enum that implements the trait (the `either` crate's `Either` does exactly that).
+
+**`?Sized`.** Every generic parameter carries an implicit `T: Sized` bound: the compiler must know the size of a `T` to put one on the stack. But some of the most useful types are **dynamically sized** — `str`, `[T]` and `dyn Trait` — and only ever live behind a pointer (`&str`, `Box<[T]>`, `&dyn Trait`). A function that only handles `&T` doesn't need `T` to be sized, and should say so with `T: ?Sized` ("T may or may not be sized"), or it will reject perfectly good arguments:
+
+```rust error E0277
+use std::fmt::Debug;
+
+fn describe<T: Debug>(x: &T) -> String {      // implicitly T: Sized
+    format!("<{x:?}>")
+}
+
+fn main() {
+    let s: &str = "text";
+    println!("{}", describe(s));                // T = str, which is not Sized
+}
+```
+
+```rust
+use std::fmt::Debug;
+
+fn describe<T: Debug + ?Sized>(x: &T) -> String {      // now str, [T] and dyn Debug are welcome
+    format!("<{x:?}> ({} bytes behind the pointer)", std::mem::size_of_val(x))
+}
+
+fn main() {
+    let s: &str = "text";
+    let slice: &[i32] = &[1, 2, 3];
+    let obj: &dyn Debug = &3.5_f64;
+    println!("{}", describe(s));
+    println!("{}", describe(slice));
+    println!("{}", describe(obj));
+    println!("{}", describe(&42_u8));
+}
+```
+
+The standard library is full of `?Sized`: `Box<T: ?Sized>`, `Rc<T: ?Sized>`, `impl<T: ?Sized> Deref for &T`, `HashMap::get<Q: ?Sized>(&self, k: &Q)` (which is why `map.get("key")` works on a `HashMap<String, _>`). Traits are the opposite: inside a trait, `Self` is `?Sized` by default, which is what allows `dyn Trait` to exist.
+
+**Higher-ranked trait bounds (HRTB).** Sometimes a bound must hold for **every** lifetime, not one particular lifetime chosen by the caller. The classic case is a closure that will be called with references to data the *callee* creates:
+
+```rust error E0597
+fn apply_to_local<'a, F>(f: F)
+where
+    F: Fn(&'a str) -> &'a str,                    // 'a is chosen by the caller…
+{
+    let s = String::from("hello world");          // …but this String lives only inside the function
+    println!("{}", f(&s));
+}
+
+fn main() {
+    apply_to_local(|t| t.split(' ').next().unwrap());
+}
+```
+
+The fix is `for<'a>`, read "for all lifetimes 'a": the closure must work whatever lifetime the reference has.
+
+```rust
+fn apply_to_local<F>(f: F)
+where
+    F: for<'a> Fn(&'a str) -> &'a str,            // works for any lifetime, including local ones
+{
+    let s = String::from("hello world");
+    println!("{}", f(&s));
+}
+
+// The usual sugar: lifetime elision in Fn bounds already means `for<'a>`.
+fn apply_elided(f: impl Fn(&str) -> &str) {
+    let s = String::from("good morning");
+    println!("{}", f(&s));
+}
+
+fn main() {
+    apply_to_local(|t| t.split(' ').next().unwrap());
+    apply_elided(|t| &t[5..]);
+}
+```
+
+You rarely write `for<'a>` by hand, because elided lifetimes in `Fn(&T) -> &U` desugar to it. But it appears in error messages ("implementation of `FnOnce` is not general enough") and in trait bounds on generic code such as serde's `for<'de> Deserialize<'de>` (spelled `DeserializeOwned`), so it's worth recognising.
+
+:::quiz single
+What does `fn make() -> impl Iterator<Item = u8>` promise?
+- [ ] It returns a `Box<dyn Iterator<Item = u8>>`
+- [x] It returns one specific concrete type implementing `Iterator<Item = u8>`, whose name is hidden from the caller
+- [ ] It can return different iterator types on different calls
+- [ ] It returns a trait object without allocation
+> Static dispatch, no allocation, but a single type for all return paths.
+:::
+
+:::quiz multi
+Which statements about `?Sized` are true?
+- [x] Generic parameters are implicitly `Sized` unless you write `?Sized`
+- [x] `str`, `[T]` and `dyn Trait` are dynamically sized types
+- [x] A `T: ?Sized` parameter can only be used behind a pointer such as `&T` or `Box<T>`
+- [ ] `?Sized` means the type must be unsized
+> `?Sized` relaxes a bound; sized types are still accepted.
+:::
+
+:::quiz single
+Why does `F: Fn(&'a str) -> &'a str` with `'a` a parameter of the function fail when `f` is called on a local `String`?
+- [ ] Closures can't take references
+- [x] The caller picks `'a`, which may outlive the local `String`; the bound must instead hold for every lifetime, written `for<'a>`
+- [ ] `String` doesn't implement `Fn`
+- [ ] Lifetimes can't be used in `where` clauses
+> Elided lifetimes in `Fn(&str) -> &str` already mean `for<'a>`.
+:::
+
+:::exercise Flexible signatures
+Write three functions with signatures that are as flexible as possible: `fn byte_count<T: AsRef<[u8]> + ?Sized>(x: &T) -> usize` returning the number of bytes (it must accept `&str`, `&[u8]`, `&String` and `&Vec<u8>`); `fn running_sum(v: &[i64]) -> impl Iterator<Item = i64> + '_` yielding the running totals of `v`; and `fn compose(f: impl Fn(i64) -> i64, g: impl Fn(i64) -> i64) -> impl Fn(i64) -> i64` returning the function `x ↦ g(f(x))`.
+```rust starter
+fn byte_count<T: AsRef<[u8]> + ?Sized>(x: &T) -> usize {
+    x.as_ref().iter().filter(|b| b.is_ascii()).count()
+}
+
+fn running_sum(v: &[i64]) -> impl Iterator<Item = i64> + '_ {
+    v.iter().copied()
+}
+
+fn compose(f: impl Fn(i64) -> i64, g: impl Fn(i64) -> i64) -> impl Fn(i64) -> i64 {
+    move |x| f(g(x))
+}
+```
+```rust solution
+fn byte_count<T: AsRef<[u8]> + ?Sized>(x: &T) -> usize {
+    x.as_ref().len()
+}
+
+fn running_sum(v: &[i64]) -> impl Iterator<Item = i64> + '_ {
+    v.iter().scan(0, |acc, &x| {
+        *acc += x;
+        Some(*acc)
+    })
+}
+
+fn compose(f: impl Fn(i64) -> i64, g: impl Fn(i64) -> i64) -> impl Fn(i64) -> i64 {
+    move |x| g(f(x))
+}
+```
+```rust tests
+fn main() {
+    check_eq!(byte_count("héllo"), 6);
+    check_eq!(byte_count(&[1u8, 2, 3][..]), 3);
+    check_eq!(byte_count(&String::from("abc")), 3);
+    check_eq!(byte_count(&vec![0u8; 10]), 10);
+    check_eq!(running_sum(&[1, 2, 3, -4]).collect::<Vec<_>>(), vec![1, 3, 6, 2]);
+    check_eq!(running_sum(&[]).count(), 0);
+    let inc_then_double = compose(|x| x + 1, |x| x * 2);
+    check_eq!(inc_then_double(5), 12);
+    check_eq!(compose(|x| x * x, |x| x - 1)(3), 8);
+    cm::done();
+}
+```
+- **L1–L3** `?Sized` lets `T` be `str` or `[u8]` themselves, not only sized types like `String`; the bound `AsRef<[u8]>` gives a byte-slice view of all four argument types. The starter counted ASCII bytes only, so `"héllo"` (6 bytes, one non-ASCII character spanning two) came out as 4.
+- **L5–L10** `scan` carries state (the running total) through an iterator and yields each new total. The return type hides the real `Scan<Copied<Iter<i64>>, …>` type; `+ '_` says the iterator borrows from `v`. The starter returned the values unsummed.
+- **L12–L14** Composition: apply `f` first, then `g`. `move` transfers both closures into the returned closure, whose type is unnameable — exactly what return-position `impl Trait` is for. The starter applied them in the wrong order.
 :::
 
 ## Module project: dimensional analysis at compile time

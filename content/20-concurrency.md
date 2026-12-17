@@ -385,6 +385,65 @@ fn main() {
 - **L14–L16** Both guards are dropped at the end of the function, unlocking in reverse order.
 :::
 
+Here is what happens in memory when two threads share a counter. Step through it: there is one heap allocation, two counted pointers to it, and a lock flag inside.
+
+:::mem Arc<Mutex<T>>: one heap allocation shared by two threads, each holding a counted pointer to it
+```rust
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0));
+    let c2 = Arc::clone(&counter);
+    let h = thread::spawn(move || {
+        *c2.lock().unwrap() += 1;
+    });
+    h.join().unwrap();
+    println!("{}", *counter.lock().unwrap());
+}
+```
+@ 5 | Arc::new allocates the reference counts and the Mutex (lock flag + value) together
+stack main
+  counter : Arc<Mutex<i32>> -> #arc *
+heap
+  #arc : ArcInner = strong 1 | weak 1 | unlocked | value 0 *
+@ 6 | Arc::clone copies the pointer and atomically increments the strong count
+stack main
+  counter : Arc<Mutex<i32>> -> #arc
+  c2 : Arc<Mutex<i32>> -> #arc *
+heap
+  #arc : ArcInner = strong 2 | weak 1 | unlocked | value 0 *
+@ 7 | the move closure takes c2 to the new thread's stack; main can no longer use c2
+stack main
+  counter : Arc<Mutex<i32>> -> #arc
+  c2 : Arc<Mutex<i32>> = moved *
+  h : JoinHandle<()> = thread #2 *
+stack worker
+  c2 : Arc<Mutex<i32>> -> #arc *
+heap
+  #arc : ArcInner = strong 2 | weak 1 | unlocked | value 0
+@ 8 | lock() sets the flag; while it is set, any other thread calling lock() waits. The guard adds 1, then unlocks when dropped at the end of the statement
+stack main
+  counter : Arc<Mutex<i32>> -> #arc
+  c2 : Arc<Mutex<i32>> = moved
+  h : JoinHandle<()> = thread #2
+stack worker
+  c2 : Arc<Mutex<i32>> -> #arc
+heap
+  #arc : ArcInner = strong 2 | weak 1 | unlocked | value 1 *
+@ 10 | the worker has finished: its stack and its c2 are gone, so the strong count is back to 1
+stack main
+  counter : Arc<Mutex<i32>> -> #arc
+  c2 : Arc<Mutex<i32>> = moved
+  h : JoinHandle<()> = moved *
+heap
+  #arc : ArcInner = strong 1 | weak 1 | unlocked | value 1 *
+@ 12 | main returns: the last Arc is dropped, the count reaches 0, and the allocation is freed
+stack main
+heap
+  #arc (freed) : ArcInner = ? | ? | ? | ?
+:::
+
 ## 20.4 Message passing
 
 "Do not communicate by sharing memory; instead, share memory by communicating." A **channel** sends values from producers to a consumer; ownership of each message moves through the channel, so no locking is needed around the data. `std::sync::mpsc` (multi-producer, single-consumer):
