@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>★ Unsafe Rust · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="../modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="../modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class=""><a href="../modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li><li class=""><a href="../modules/12-collections.html" data-mod="12-collections"><span class="mnum">12</span><span class="mtitle">★ Collections</span><span class="mprog" data-mod="12-collections"></span></a></li><li class="side-part">Part III · Abstraction and Real Programs</li><li class=""><a href="../modules/13-generics-and-traits.html" data-mod="13-generics-and-traits"><span class="mnum">13</span><span class="mtitle">★ Generics and Traits</span><span class="mprog" data-mod="13-generics-and-traits"></span></a></li><li class=""><a href="../modules/14-closures-and-iterators.html" data-mod="14-closures-and-iterators"><span class="mnum">14</span><span class="mtitle">★ Closures and Iterators</span><span class="mprog" data-mod="14-closures-and-iterators"></span></a></li><li class=""><a href="../modules/15-smart-pointers.html" data-mod="15-smart-pointers"><span class="mnum">15</span><span class="mtitle">★ Smart Pointers and Interior Mutability</span><span class="mprog" data-mod="15-smart-pointers"></span></a></li><li class=""><a href="../modules/16-modules-cargo-testing.html" data-mod="16-modules-cargo-testing"><span class="mnum">16</span><span class="mtitle">Modules, Crates, Cargo, Testing and Documentation</span><span class="mprog" data-mod="16-modules-cargo-testing"></span></a></li><li class=""><a href="../modules/17-data-structures.html" data-mod="17-data-structures"><span class="mnum">17</span><span class="mtitle">★ Data Structures in Rust</span><span class="mprog" data-mod="17-data-structures"></span></a></li><li class=""><a href="../modules/18-algorithms.html" data-mod="18-algorithms"><span class="mnum">18</span><span class="mtitle">★ Algorithms and Complexity</span><span class="mprog" data-mod="18-algorithms"></span></a></li><li class=""><a href="../modules/19-performance.html" data-mod="19-performance"><span class="mnum">19</span><span class="mtitle">Performance Engineering</span><span class="mprog" data-mod="19-performance"></span></a></li><li class="side-part">Part IV · Systems and Expert</li><li class=""><a href="../modules/20-concurrency.html" data-mod="20-concurrency"><span class="mnum">20</span><span class="mtitle">★ Fearless Concurrency</span><span class="mprog" data-mod="20-concurrency"></span></a></li><li class=""><a href="../modules/21-async.html" data-mod="21-async"><span class="mnum">21</span><span class="mtitle">Async Rust: Futures, Executors and await</span><span class="mprog" data-mod="21-async"></span></a></li><li class="active"><a href="../modules/22-unsafe-rust.html" data-mod="22-unsafe-rust"><span class="mnum">22</span><span class="mtitle">★ Unsafe Rust</span><span class="mprog" data-mod="22-unsafe-rust"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="22-unsafe-rust">
+  <div class="module-hero">
+    <div class="kicker">Module 22 <span class="pill focus">★★★ Expert</span><span class="pill">⏱ 14 h</span><span class="pill">10 quizzes</span><span class="pill">5 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>★ Unsafe Rust</h1>
+    <p class="lede">What the compiler can&#x27;t check, and how to take responsibility for it. The five unsafe superpowers and what undefined behaviour is; raw pointers, pointer arithmetic, alignment and provenance; building safe abstractions over unsafe code, SAFETY comments and unsafe fn contracts; working with raw memory - std::alloc, Layout, MaybeUninit, ptr::read/write and ManuallyDrop; and the catalogue of undefined behaviour with Miri, the interpreter that detects it. Project: Vec&lt;T&gt; reimplemented from raw allocations, verified with drop counting.</p>
+    <div class="mod-score" data-mod="22-unsafe-rust"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#22-1-what-unsafe-allows-and-what-undefined-behaviour-is">22.1 What unsafe allows, and what undefined behaviour is</a></li><li><a href="#22-2-raw-pointers">22.2 Raw pointers</a></li><li><a href="#22-3-safe-abstractions-and-contracts">22.3 Safe abstractions and contracts</a></li><li><a href="#22-4-raw-memory-alloc-layout-maybeuninit">22.4 Raw memory: alloc, Layout, MaybeUninit</a></li><li><a href="#22-5-the-aliasing-rules-invalid-values-and-unsafe-sendsync">22.5 The aliasing rules, invalid values and unsafe Send/Sync</a></li><li><a href="#module-project-vec-from-raw-allocations">Module project: Vec from raw allocations</a></li></ol></details>
+  <p>Safe Rust's guarantees come from rules the compiler can check. Some correct programs break those rules in ways the compiler can't verify: the implementation of <code>Vec</code> writes to uninitialised memory; <code>split_at_mut</code> creates two mutable references into one slice; calling C code involves pointers the compiler knows nothing about. <strong><code>unsafe</code></strong> marks those places. It doesn't turn off the borrow checker or type checking; it unlocks five specific operations, and transfers the responsibility for their correctness from the compiler to you.</p>
+<p>The goal is always the same: <strong>small, well-understood unsafe code wrapped in a safe interface</strong>, so that no use of the safe interface can cause undefined behaviour.</p>
+<h2 id="22-1-what-unsafe-allows-and-what-undefined-behaviour-is"><a class="anchor" href="#22-1-what-unsafe-allows-and-what-undefined-behaviour-is">#</a>22.1 What unsafe allows, and what undefined behaviour is</h2>
+<p>Inside an <code>unsafe { }</code> block (or an <code>unsafe fn</code>), you may:</p>
+<ol>
+<li>dereference a <strong>raw pointer</strong> (<code>*const T</code>, <code>*mut T</code>);</li>
+<li>call an <strong><code>unsafe fn</code></strong> (including foreign functions, Module 23);</li>
+<li>access or modify a <strong>mutable static</strong>;</li>
+<li>implement an <strong><code>unsafe trait</code></strong> (such as <code>Send</code> and <code>Sync</code>);</li>
+<li>access the fields of a <strong><code>union</code></strong>.</li>
+</ol>
+<p>That's all. Everything else — types, borrows of references, bounds-checked indexing — is still checked.</p>
+<p><strong>Undefined behaviour (UB)</strong> is what happens when code breaks a rule the compiler relies on. The compiler assumes UB never happens and optimises accordingly, so a program with UB can do <em>anything</em>: work in debug and fail in release, corrupt unrelated data, or misbehave only on Tuesdays. The main sources of UB:</p>
+<table>
+<thead>
+<tr>
+<th>Undefined behaviour</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dereferencing a dangling, null or misaligned pointer</td>
+<td>reading through a pointer to freed memory</td>
+</tr>
+<tr>
+<td>reading uninitialised memory as a value</td>
+<td><code>MaybeUninit::&lt;i32&gt;::uninit().assume_init()</code></td>
+</tr>
+<tr>
+<td>producing an invalid value</td>
+<td>a <code>bool</code> that is 2, a <code>char</code> that's a surrogate, a null reference</td>
+</tr>
+<tr>
+<td>breaking the aliasing rules</td>
+<td>two <code>&amp;mut</code> to the same data live at once, or writing through <code>&amp;T</code></td>
+</tr>
+<tr>
+<td>data races</td>
+<td>unsynchronised concurrent writes</td>
+</tr>
+<tr>
+<td>calling a function with the wrong ABI or arguments</td>
+<td>mismatched FFI signatures</td>
+</tr>
+</tbody>
+</table>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">i32</span><span class="p">;</span><span class="w">        </span><span class="c1">// creating a raw pointer is safe</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x1234</span><span class="k">usize</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">i32</span><span class="p">;</span><span class="w">   </span><span class="c1">// so is making one from an arbitrary address</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="w"> </span><span class="p">};</span><span class="w">           </span><span class="c1">// dereferencing needs `unsafe`</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{v} {:?} {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">is_null</span><span class="p">(),</span><span class="w"> </span><span class="n">q</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// unsafe { *q }                 // would be UB: 0x1234 is not a valid i32 address</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let x = 42;
+    let p = &amp;x as *const i32;        // creating a raw pointer is safe
+    let q = 0x1234usize as *const i32;   // so is making one from an arbitrary address
+    let v = unsafe { *p };           // dereferencing needs `unsafe`
+    println!(&quot;{v} {:?} {:?}&quot;, p.is_null(), q);
+    // unsafe { *q }                 // would be UB: 0x1234 is not a valid i32 address
+}</textarea></div>
+<div class="quiz" data-qid="22-unsafe-rust-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Which of these requires an <code>unsafe</code> block?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q1"><span class="opt-text">Creating a raw pointer with <code>&amp;x as *const i32</code></span></label><label class="opt" data-correct="1"><input type="radio" name="22-unsafe-rust-q1"><span class="opt-text">Reading through a raw pointer with <code>*p</code></span></label><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q1"><span class="opt-text">Comparing two raw pointers</span></label><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q1"><span class="opt-text">Printing a raw pointer with <code>{:p}</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Raw pointers are just numbers until you dereference them.</p></div></div>
+<div class="quiz" data-qid="22-unsafe-rust-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about <code>unsafe</code> are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q2"><span class="opt-text">The borrow checker still checks references inside <code>unsafe</code> blocks</span></label><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q2"><span class="opt-text">It allows calling <code>unsafe fn</code>s and dereferencing raw pointers</span></label><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q2"><span class="opt-text">UB in unsafe code can cause failures far away from the unsafe block</span></label><label class="opt" data-correct="0"><input type="checkbox" name="22-unsafe-rust-q2"><span class="opt-text">Code inside <code>unsafe</code> is not type-checked</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>unsafe</code> is a narrow unlock, not an "anything goes" switch.</p></div></div>
+<div class="exercise" data-eid="22-unsafe-rust-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Sum through a raw pointer</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn sum_raw(p: *const i32, len: usize) -&gt; i64</code> that sums <code>len</code> consecutive <code>i32</code>s starting at <code>p</code>, reading each with <code>unsafe { *p.add(i) }</code>. The caller guarantees that <code>p</code> points to <code>len</code> valid, initialised values. Document that requirement in a <code>// SAFETY:</code> comment at the unsafe block.</p></div><textarea class="ex-starter" hidden>fn sum_raw(p: *const i32, len: usize) -&gt; i64 {
+    let mut total = 0i64;
+    for i in 1..len {
+        total += unsafe { *p.add(i) } as i64;
+    }
+    total
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let v = vec![1, 2, 3, 4];
+    check_eq!(sum_raw(v.as_ptr(), v.len()), 10);
+    check_eq!(sum_raw(v.as_ptr(), 2), 3);
+    let a = [i32::MAX, i32::MAX];
+    check_eq!(sum_raw(a.as_ptr(), 2), 2 * i32::MAX as i64);
+    check_eq!(sum_raw(std::ptr::null(), 0), 0);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(sum_raw(v.as_ptr(), v.len()), 10);</code></li><li><code>check_eq!(sum_raw(v.as_ptr(), 2), 3);</code></li><li><code>check_eq!(sum_raw(a.as_ptr(), 2), 2 * i32::MAX as i64);</code></li><li><code>check_eq!(sum_raw(std::ptr::null(), 0), 0);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum_raw</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">len</span><span class="p">()),</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum_raw</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="kt">i32</span><span class="p">::</span><span class="n">MAX</span><span class="p">,</span><span class="w"> </span><span class="kt">i32</span><span class="p">::</span><span class="n">MAX</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum_raw</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="kt">i32</span><span class="p">::</span><span class="n">MAX</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">i64</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum_raw</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">null</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let v = vec![1, 2, 3, 4];
+    check_eq!(sum_raw(v.as_ptr(), v.len()), 10);
+    check_eq!(sum_raw(v.as_ptr(), 2), 3);
+    let a = [i32::MAX, i32::MAX];
+    check_eq!(sum_raw(a.as_ptr(), 2), 2 * i32::MAX as i64);
+    check_eq!(sum_raw(std::ptr::null(), 0), 0);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">sum_raw</span><span class="p">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="k">i64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="n">len</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: the caller guarantees that p points to `len` initialised i32s,</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// so p.add(i) for i &lt; len stays inside that allocation.</span>
+</span><span class="ln"><span class="w">        </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">i64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">total</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn sum_raw(p: *const i32, len: usize) -&gt; i64 {
+    let mut total = 0i64;
+    for i in 0..len {
+        // SAFETY: the caller guarantees that p points to `len` initialised i32s,
+        // so p.add(i) for i &lt; len stays inside that allocation.
+        total += unsafe { *p.add(i) } as i64;
+    }
+    total
+}</textarea></div><ul>
+<li><strong>L3</strong> Indices from 0 to <code>len − 1</code>. The starter skipped element 0. (Starting at 0 but going to <code>..=len</code> would read one past the end: UB, perhaps silently returning garbage.)</li>
+<li><strong>L4–L6</strong> <code>p.add(i)</code> moves the pointer by <code>i</code> <em>elements</em> (4 bytes each), like <code>&amp;v[i]</code> without the bounds check. The SAFETY comment states which caller promise makes the dereference valid — a convention the standard library and Clippy (<code>undocumented_unsafe_blocks</code>) enforce.</li>
+<li>Tests: with <code>len = 0</code>, the loop never dereferences, so even a null pointer is fine.</li>
+</ul></div></details></div>
+<h2 id="22-2-raw-pointers"><a class="anchor" href="#22-2-raw-pointers">#</a>22.2 Raw pointers</h2>
+<p>Raw pointers are like C pointers: they can be null, dangling or misaligned, they don't own anything, and they ignore borrowing rules. Methods do the arithmetic, in units of the pointee type:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p.add(n)</code>, <code>p.sub(n)</code>, <code>p.offset(n)</code></td>
+<td>move by <code>n</code> elements (must stay within the same allocation, or one past its end)</td>
+</tr>
+<tr>
+<td><code>p.wrapping_add(n)</code></td>
+<td>move without the in-bounds requirement (but dereferencing still needs a valid address)</td>
+</tr>
+<tr>
+<td><code>p.byte_add(n)</code></td>
+<td>move by bytes</td>
+</tr>
+<tr>
+<td><code>p.read()</code>, <code>p.write(v)</code></td>
+<td>read / write a value (<code>*p</code> sugar) without dropping the old one</td>
+</tr>
+<tr>
+<td><code>p.read_unaligned()</code></td>
+<td>read from a possibly misaligned address</td>
+</tr>
+<tr>
+<td><code>p.is_null()</code>, <code>p.is_aligned()</code>, <code>p.cast::&lt;U&gt;()</code></td>
+<td>inspection, type change</td>
+</tr>
+<tr>
+<td><code>std::ptr::null()</code>, <code>NonNull&lt;T&gt;</code></td>
+<td>a null pointer / a pointer that is never null (niche-optimised)</td>
+</tr>
+</tbody>
+</table>
+<div class="widget" data-widget="ptrarith" data-args="type=i32"><div class="widget-loading muted">Loading interactive widget…</div></div>
+<p>A pointer is more than an address: it carries <strong>provenance</strong>, which allocation it was derived from. Only pointers derived from an allocation may access it, which is why turning integers back into pointers (<code>addr as *const T</code>) is discouraged and why pointer arithmetic must stay in bounds.</p>
+<p><strong>Miri</strong> is an interpreter for Rust's intermediate representation that checks every operation for undefined behaviour: out-of-bounds pointers, use-after-free, invalid values, aliasing violations, data races, memory leaks. Run it with <code>cargo +nightly miri run</code> or <code>cargo miri test</code>. Each example below compiles and may even appear to work when run normally; tick <strong>🔬 Miri</strong> to see the UB reported:</p>
+<div class="code runnable" data-lang="rust" data-mode="miri"><div class="code-head"><span class="code-label">Rust · undefined behaviour: run it under 🔬 Miri</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">past_end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">};</span><span class="w">      </span><span class="c1">// reads one element past the end: UB</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{past_end}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let v = vec![10, 20, 30];
+    let p = v.as_ptr();
+    let past_end = unsafe { *p.add(3) };      // reads one element past the end: UB
+    println!(&quot;{past_end}&quot;);
+}</textarea></div>
+<div class="code runnable" data-lang="rust" data-mode="miri"><div class="code-head"><span class="code-label">Rust · undefined behaviour: run it under 🔬 Miri</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="nb">String</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"temporary"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">s</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w">                                          </span><span class="c1">// s is dropped here</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="o">&amp;*</span><span class="n">p</span><span class="p">).</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">};</span><span class="w">          </span><span class="c1">// use after free: UB</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{len}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let p: *const String;
+    {
+        let s = String::from(&quot;temporary&quot;);
+        p = &amp;s;
+    }                                          // s is dropped here
+    let len = unsafe { (&amp;*p).len() };          // use after free: UB
+    println!(&quot;{len}&quot;);
+}</textarea></div>
+<div class="quiz" data-qid="22-unsafe-rust-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What does <code>p.add(3)</code> do for <code>p: *const u64</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q3"><span class="opt-text">Adds 3 bytes</span></label><label class="opt" data-correct="1"><input type="radio" name="22-unsafe-rust-q3"><span class="opt-text">Moves the pointer 3 elements forward, i.e. 24 bytes</span></label><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q3"><span class="opt-text">Reads the third element</span></label><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q3"><span class="opt-text">Panics if out of bounds</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Like C pointer arithmetic, it's measured in elements. It's <code>unsafe</code> because going outside the allocation is UB even without dereferencing.</p></div></div>
+<div class="quiz" data-qid="22-unsafe-rust-q4" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about Miri are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q4"><span class="opt-text">It detects use-after-free and out-of-bounds accesses in executed code</span></label><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q4"><span class="opt-text">It detects violations of Rust's aliasing rules</span></label><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q4"><span class="opt-text">It runs the program much more slowly than native execution</span></label><label class="opt" data-correct="0"><input type="checkbox" name="22-unsafe-rust-q4"><span class="opt-text">It proves the absence of UB for all possible inputs</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Like sanitizers, Miri checks the paths actually executed, so good test coverage matters.</p></div></div>
+<div class="exercise" data-eid="22-unsafe-rust-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Implement split_at_mut</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Implement <code>fn my_split_at_mut(s: &amp;mut [i32], mid: usize) -&gt; (&amp;mut [i32], &amp;mut [i32])</code>, the standard library's classic unsafe function. It must panic if <code>mid &gt; s.len()</code>; otherwise it builds the two halves with <code>std::slice::from_raw_parts_mut(ptr, len)</code> from the slice's base pointer (<code>s.as_mut_ptr()</code>). The halves don't overlap, which is what makes returning two <code>&amp;mut</code> sound.</p></div><textarea class="ex-starter" hidden>fn my_split_at_mut(s: &amp;mut [i32], mid: usize) -&gt; (&amp;mut [i32], &amp;mut [i32]) {
+    let len = s.len();
+    assert!(mid &lt;= len, &quot;mid out of range&quot;);
+    let p = s.as_mut_ptr();
+    unsafe {
+        (std::slice::from_raw_parts_mut(p, mid), std::slice::from_raw_parts_mut(p.add(mid), len - mid - (mid &lt; len) as usize))
+    }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let mut v = [1, 2, 3, 4, 5];
+    let (a, b) = my_split_at_mut(&amp;mut v, 2);
+    a[0] = 10;
+    b[2] = 50;
+    check_eq!((a.len(), b.len()), (2, 3));
+    check_eq!(v, [10, 2, 3, 4, 50]);
+    let mut w = [7, 8];
+    let (x, y) = my_split_at_mut(&amp;mut w, 2);
+    check_eq!((x.len(), y.len()), (2, 0));
+    let mut z = [1];
+    check_panics!(my_split_at_mut(&amp;mut z, 2));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!((a.len(), b.len()), (2, 3));</code></li><li><code>check_eq!(v, [10, 2, 3, 4, 50]);</code></li><li><code>check_eq!((x.len(), y.len()), (2, 0));</code></li><li><code>check_panics!(my_split_at_mut(&amp;mut z, 2));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">my_split_at_mut</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">b</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">50</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">a</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">len</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">my_split_at_mut</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">x</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">y</span><span class="p">.</span><span class="n">len</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_panics</span><span class="o">!</span><span class="p">(</span><span class="n">my_split_at_mut</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">z</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut v = [1, 2, 3, 4, 5];
+    let (a, b) = my_split_at_mut(&amp;mut v, 2);
+    a[0] = 10;
+    b[2] = 50;
+    check_eq!((a.len(), b.len()), (2, 3));
+    check_eq!(v, [10, 2, 3, 4, 50]);
+    let mut w = [7, 8];
+    let (x, y) = my_split_at_mut(&amp;mut w, 2);
+    check_eq!((x.len(), y.len()), (2, 0));
+    let mut z = [1];
+    check_panics!(my_split_at_mut(&amp;mut z, 2));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">my_split_at_mut</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">i32</span><span class="p">],</span><span class="w"> </span><span class="n">mid</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">i32</span><span class="p">],</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">i32</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">assert!</span><span class="p">(</span><span class="n">mid</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="s">"mid out of range"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_mut_ptr</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: mid &lt;= len, so [p, p+mid) and [p+mid, p+len) are in bounds and</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// don't overlap; both borrow from `s`, which outlives them (the elided lifetime).</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span>
+</span><span class="ln"><span class="w">            </span><span class="n">std</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts_mut</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">mid</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">std</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts_mut</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">mid</span><span class="p">),</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">mid</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn my_split_at_mut(s: &amp;mut [i32], mid: usize) -&gt; (&amp;mut [i32], &amp;mut [i32]) {
+    let len = s.len();
+    assert!(mid &lt;= len, &quot;mid out of range&quot;);
+    let p = s.as_mut_ptr();
+    // SAFETY: mid &lt;= len, so [p, p+mid) and [p+mid, p+len) are in bounds and
+    // don&#x27;t overlap; both borrow from `s`, which outlives them (the elided lifetime).
+    unsafe {
+        (
+            std::slice::from_raw_parts_mut(p, mid),
+            std::slice::from_raw_parts_mut(p.add(mid), len - mid),
+        )
+    }
+}</textarea></div><ul>
+<li><strong>L3</strong> The bounds check is what makes the function safe to call with any <code>mid</code>: without it, <code>len − mid</code> would underflow and the slices would point outside the array.</li>
+<li><strong>L4</strong> One raw pointer to the start. Two <code>&amp;mut</code> derived from the same <code>&amp;mut [i32]</code> would be rejected by the borrow checker; raw pointers aren't tracked.</li>
+<li><strong>L5–L12</strong> Two slices: <code>mid</code> elements from the start, and <code>len − mid</code> from <code>p + mid</code>. The starter shortened the second half by one, dropping the last element (which is why <code>b[2] = 50</code> landed in the wrong place). The returned slices borrow from <code>s</code> because of the signature, so the caller can't use <code>s</code> while they live — the borrow checker still protects the <em>callers</em>.</li>
+</ul></div></details></div>
+<h2 id="22-3-safe-abstractions-and-contracts"><a class="anchor" href="#22-3-safe-abstractions-and-contracts">#</a>22.3 Safe abstractions and contracts</h2>
+<p>Unsafe code is acceptable when it's <strong>encapsulated</strong>: the module containing it maintains invariants that make every possible use of its public API safe. Two tools express the contract:</p>
+<ul>
+<li><strong><code>unsafe fn</code></strong>: a function with preconditions the compiler can't check. Its documentation has a <code># Safety</code> section listing them; callers must write <code>unsafe { … }</code> and justify it.</li>
+<li><strong><code>// SAFETY:</code> comments</strong> on every <code>unsafe</code> block, explaining why its requirements hold at that point.</li>
+</ul>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="sd">/// Returns the element at `i` without bounds checking.</span>
+</span><span class="ln"><span class="sd">///</span>
+</span><span class="ln"><span class="sd">/// # Safety</span>
+</span><span class="ln"><span class="sd">/// `i` must be less than `v.len()`.</span>
+</span><span class="ln"><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">get_fast</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u64</span><span class="p">],</span><span class="w"> </span><span class="n">i</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: guaranteed by the caller (see `# Safety`).</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="n">v</span><span class="p">.</span><span class="n">get_unchecked</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="sd">/// Sums the elements at `indices`, returning None if any index is out of range.</span>
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">sum_at</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u64</span><span class="p">],</span><span class="w"> </span><span class="n">indices</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">usize</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">indices</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">any</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">i</span><span class="o">|</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">len</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span><span class="w">                                  </span><span class="c1">// validate once…</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: every index was checked to be &lt; v.len() just above.</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Some</span><span class="p">(</span><span class="n">indices</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">i</span><span class="o">|</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">get_fast</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">}).</span><span class="n">sum</span><span class="p">())</span><span class="w">   </span><span class="c1">// …then skip the checks</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?} {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">sum_at</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]),</span><span class="w"> </span><span class="n">sum_at</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">]));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>/// Returns the element at `i` without bounds checking.
+///
+/// # Safety
+/// `i` must be less than `v.len()`.
+unsafe fn get_fast(v: &amp;[u64], i: usize) -&gt; u64 {
+    // SAFETY: guaranteed by the caller (see `# Safety`).
+    unsafe { *v.get_unchecked(i) }
+}
+
+/// Sums the elements at `indices`, returning None if any index is out of range.
+fn sum_at(v: &amp;[u64], indices: &amp;[usize]) -&gt; Option&lt;u64&gt; {
+    if indices.iter().any(|&amp;i| i &gt;= v.len()) {
+        return None;                                  // validate once…
+    }
+    // SAFETY: every index was checked to be &lt; v.len() just above.
+    Some(indices.iter().map(|&amp;i| unsafe { get_fast(v, i) }).sum())   // …then skip the checks
+}
+
+fn main() {
+    let v = [10, 20, 30, 40];
+    println!(&quot;{:?} {:?}&quot;, sum_at(&amp;v, &amp;[0, 3, 3]), sum_at(&amp;v, &amp;[1, 9]));
+}</textarea></div>
+<p><strong>Soundness</strong> is the property that matters: an API is <em>sound</em> if no safe code can use it to cause UB. A single unsound safe function poisons everything built on top of it. The usual mistakes: forgetting a case in validation (empty input, overflow in <code>len * size</code>), trusting a trait implementation the user controls (a malicious <code>Ord</code> that isn't a total order must not cause UB in your sort), and panics in the middle of an operation that leave data half-initialised.</p>
+<p>Unsafe <strong>traits</strong> encode promises the compiler can't check: implementing <code>Send</code> or <code>Sync</code> by hand (<code>unsafe impl Send for MyType {}</code>) asserts that sharing or sending the type is actually safe — needed for types containing raw pointers.</p>
+<div class="quiz" data-qid="22-unsafe-rust-q5" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What makes a safe function wrapping unsafe code <em>sound</em>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q5"><span class="opt-text">It has a SAFETY comment</span></label><label class="opt" data-correct="1"><input type="radio" name="22-unsafe-rust-q5"><span class="opt-text">No call to it from safe code, with any arguments, can cause undefined behaviour</span></label><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q5"><span class="opt-text">It's marked <code>#[inline]</code></span></label><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q5"><span class="opt-text">It's tested once</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Comments document the reasoning; soundness is a property of all possible uses.</p></div></div>
+<div class="quiz" data-qid="22-unsafe-rust-q6" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q6"><span class="opt-text">Calling an <code>unsafe fn</code> requires an <code>unsafe</code> block at the call site</span></label><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q6"><span class="opt-text">A <code># Safety</code> doc section lists what callers must guarantee</span></label><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q6"><span class="opt-text"><code>unsafe impl Send for T {}</code> is a promise the compiler can't verify</span></label><label class="opt" data-correct="0"><input type="checkbox" name="22-unsafe-rust-q6"><span class="opt-text">Wrapping unsafe code in a safe function automatically makes it safe</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The wrapper must actually enforce every precondition.</p></div></div>
+<div class="exercise" data-eid="22-unsafe-rust-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Swap through raw pointers</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn swap_raw&lt;T&gt;(a: &amp;mut T, b: &amp;mut T)</code> using <code>std::ptr::read</code> and <code>std::ptr::write</code> (not <code>std::mem::swap</code>): read both values out, then write each into the other's place. Because <code>read</code> makes a bitwise copy without "moving out", the old values must be written back exactly once each, or a type like <code>String</code> would be dropped twice.</p></div><textarea class="ex-starter" hidden>fn swap_raw&lt;T&gt;(a: &amp;mut T, b: &amp;mut T) {
+    unsafe {
+        let pa: *mut T = a;
+        let pb: *mut T = b;
+        std::ptr::write(pa, std::ptr::read(pb));
+        std::ptr::write(pb, std::ptr::read(pa));
+    }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let (mut x, mut y) = (1, 2);
+    swap_raw(&amp;mut x, &amp;mut y);
+    check_eq!((x, y), (2, 1));
+    let (mut p, mut q) = ([1u8; 3], [9u8; 3]);
+    swap_raw(&amp;mut p, &amp;mut q);
+    check_eq!((p, q), ([9; 3], [1; 3]));
+    let (mut s, mut t) = (String::from(&quot;left&quot;), String::from(&quot;right&quot;));
+    swap_raw(&amp;mut s, &amp;mut t);
+    check_eq!((s.as_str(), t.as_str()), (&quot;right&quot;, &quot;left&quot;));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 3 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!((x, y), (2, 1));</code></li><li><code>check_eq!((p, q), ([9; 3], [1; 3]));</code></li><li><code>check_eq!((s.as_str(), t.as_str()), (&quot;right&quot;, &quot;left&quot;));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">swap_raw</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">y</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">([</span><span class="mi">1</span><span class="k">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">9</span><span class="k">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">swap_raw</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">q</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">),</span><span class="w"> </span><span class="p">([</span><span class="mi">9</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">]));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"left"</span><span class="p">),</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"right"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">swap_raw</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">t</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">s</span><span class="p">.</span><span class="n">as_str</span><span class="p">(),</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">as_str</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="s">"right"</span><span class="p">,</span><span class="w"> </span><span class="s">"left"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let (mut x, mut y) = (1, 2);
+    swap_raw(&amp;mut x, &amp;mut y);
+    check_eq!((x, y), (2, 1));
+    let (mut p, mut q) = ([1u8; 3], [9u8; 3]);
+    swap_raw(&amp;mut p, &amp;mut q);
+    check_eq!((p, q), ([9; 3], [1; 3]));
+    let (mut s, mut t) = (String::from(&quot;left&quot;), String::from(&quot;right&quot;));
+    swap_raw(&amp;mut s, &amp;mut t);
+    check_eq!((s.as_str(), t.as_str()), (&quot;right&quot;, &quot;left&quot;));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">swap_raw</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pa</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pb</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: pa and pb come from two distinct &amp;mut, so they're valid, aligned and</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// don't overlap. Each value is read once and written back once, so no value is</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// duplicated or lost (and none is dropped twice).</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">va</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">read</span><span class="p">(</span><span class="n">pa</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">vb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">read</span><span class="p">(</span><span class="n">pb</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">write</span><span class="p">(</span><span class="n">pa</span><span class="p">,</span><span class="w"> </span><span class="n">vb</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">write</span><span class="p">(</span><span class="n">pb</span><span class="p">,</span><span class="w"> </span><span class="n">va</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn swap_raw&lt;T&gt;(a: &amp;mut T, b: &amp;mut T) {
+    let pa: *mut T = a;
+    let pb: *mut T = b;
+    // SAFETY: pa and pb come from two distinct &amp;mut, so they&#x27;re valid, aligned and
+    // don&#x27;t overlap. Each value is read once and written back once, so no value is
+    // duplicated or lost (and none is dropped twice).
+    unsafe {
+        let va = std::ptr::read(pa);
+        let vb = std::ptr::read(pb);
+        std::ptr::write(pa, vb);
+        std::ptr::write(pb, va);
+    }
+}</textarea></div><ul>
+<li><strong>L2–L3</strong> Two <code>&amp;mut</code> parameters can never alias, which is exactly the non-overlap that the reads and writes need.</li>
+<li><strong>L8–L9</strong> Take bitwise copies of both values first. At this moment each value exists twice (in its slot and in the local), so nothing may drop either copy until they're rebalanced.</li>
+<li><strong>L10–L11</strong> Write each value into the other slot. <code>ptr::write</code> doesn't drop the old contents, which is right: those contents now live in <code>va</code>/<code>vb</code> and are moved into the other slot. The starter wrote <code>b</code> into <code>a</code> and then read <code>a</code> <strong>again</strong> — getting <code>b</code>'s value — so both ended up equal. For integers that's merely wrong; for <code>String</code>s it would mean two owners of one buffer and a double free when both are dropped. (The tests only run the starter's bug on integers.)</li>
+</ul></div></details></div>
+<h2 id="22-4-raw-memory-alloc-layout-maybeuninit"><a class="anchor" href="#22-4-raw-memory-alloc-layout-maybeuninit">#</a>22.4 Raw memory: alloc, Layout, MaybeUninit</h2>
+<p>Collections are built on a few primitives:</p>
+<ul>
+<li><strong><code>std::alloc::{alloc, dealloc, realloc}</code></strong> with a <strong><code>Layout</code></strong> (size and alignment): raw heap allocation. <code>Layout::array::&lt;T&gt;(n)</code> computes the layout of <code>n</code> <code>T</code>s, failing on overflow.</li>
+<li><strong><code>MaybeUninit&lt;T&gt;</code></strong>: memory that may not hold a valid <code>T</code> yet. Write it, then <code>assume_init</code> once it's initialised. Reading uninitialised memory as a <code>T</code> is UB.</li>
+<li><strong><code>ptr::read</code> / <code>ptr::write</code> / <code>ptr::copy</code> / <code>ptr::drop_in_place</code></strong>: move values in and out of raw memory without implicit drops.</li>
+<li><strong><code>ManuallyDrop&lt;T&gt;</code></strong>: suppresses a value's destructor so you control exactly when (or whether) it runs.</li>
+</ul>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">MaybeUninit</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">squares</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">N</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="kt">u64</span><span class="p">;</span><span class="w"> </span><span class="n">N</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">arr</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="n">MaybeUninit</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="p">;</span><span class="w"> </span><span class="n">N</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">MaybeUninit</span><span class="p">::</span><span class="n">uninit</span><span class="p">()</span><span class="w"> </span><span class="p">};</span><span class="w"> </span><span class="n">N</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">slot</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">arr</span><span class="p">.</span><span class="n">iter_mut</span><span class="p">().</span><span class="n">enumerate</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">slot</span><span class="p">.</span><span class="n">write</span><span class="p">((</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="p">);</span><span class="w">                       </span><span class="c1">// initialise every element</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: all N elements were initialised by the loop above.</span>
+</span><span class="ln"><span class="w">    </span><span class="n">arr</span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">slot</span><span class="o">|</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">slot</span><span class="p">.</span><span class="n">assume_init</span><span class="p">()</span><span class="w"> </span><span class="p">})</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">as_bytes</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u32</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: u32 has no padding and any bytes are valid u8s; the length in bytes</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// is v.len() * 4, and the new slice borrows from v, so it can't outlive it.</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of_val</span><span class="p">(</span><span class="n">v</span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">squares</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">6</span><span class="o">&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">as_bytes</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01020304</span><span class="p">]));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">array</span><span class="p">::</span><span class="n">from_fn</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="o">&gt;</span><span class="p">(</span><span class="o">|</span><span class="n">i</span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="p">));</span><span class="w">   </span><span class="c1">// the safe way to do squares()</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::mem::MaybeUninit;
+
+fn squares&lt;const N: usize&gt;() -&gt; [u64; N] {
+    let mut arr: [MaybeUninit&lt;u64&gt;; N] = [const { MaybeUninit::uninit() }; N];
+    for (i, slot) in arr.iter_mut().enumerate() {
+        slot.write((i * i) as u64);                       // initialise every element
+    }
+    // SAFETY: all N elements were initialised by the loop above.
+    arr.map(|slot| unsafe { slot.assume_init() })
+}
+
+fn as_bytes(v: &amp;[u32]) -&gt; &amp;[u8] {
+    // SAFETY: u32 has no padding and any bytes are valid u8s; the length in bytes
+    // is v.len() * 4, and the new slice borrows from v, so it can&#x27;t outlive it.
+    unsafe { std::slice::from_raw_parts(v.as_ptr().cast::&lt;u8&gt;(), std::mem::size_of_val(v)) }
+}
+
+fn main() {
+    println!(&quot;{:?}&quot;, squares::&lt;6&gt;());
+    println!(&quot;{:?}&quot;, as_bytes(&amp;[1, 0x01020304]));
+    println!(&quot;{:?}&quot;, std::array::from_fn::&lt;u64, 6, _&gt;(|i| (i * i) as u64));   // the safe way to do squares()
+}</textarea></div>
+<p>In practice, prefer safe alternatives when they exist — <code>std::array::from_fn</code>, <code>Vec::with_capacity</code> plus <code>push</code>, <code>bytemuck::cast_slice</code> for byte views — and reserve raw memory for implementing data structures.</p>
+<div class="quiz" data-qid="22-unsafe-rust-q7" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why is <code>MaybeUninit</code> needed instead of just declaring an uninitialised <code>u64</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q7"><span class="opt-text">Rust zero-initialises all memory anyway</span></label><label class="opt" data-correct="1"><input type="radio" name="22-unsafe-rust-q7"><span class="opt-text">Rust doesn't allow using uninitialised variables, and treating uninitialised memory as a <code>u64</code> is UB; <code>MaybeUninit</code> explicitly represents "not yet valid"</span></label><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q7"><span class="opt-text">It's faster</span></label><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q7"><span class="opt-text">It's required for arrays only</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Even for integers, reading uninitialised memory is UB in Rust: the optimiser may assume the value can be anything, including different things on each read.</p></div></div>
+<div class="quiz" data-qid="22-unsafe-rust-q8" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about raw memory are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q8"><span class="opt-text"><code>ptr::write</code> doesn't drop the previous contents of the destination</span></label><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q8"><span class="opt-text"><code>Layout::array::&lt;T&gt;(n)</code> returns an error if the size overflows</span></label><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q8"><span class="opt-text"><code>ManuallyDrop</code> prevents a value's destructor from running automatically</span></label><label class="opt" data-correct="0"><input type="checkbox" name="22-unsafe-rust-q8"><span class="opt-text"><code>dealloc</code> runs the destructors of the elements in the block</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Freeing memory and dropping values are separate steps; collections call <code>drop_in_place</code> on their elements before <code>dealloc</code>.</p></div></div>
+<div class="exercise" data-eid="22-unsafe-rust-ex4"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A byte view of integers</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn as_bytes(v: &amp;[u32]) -&gt; &amp;[u8]</code> returning the raw little-endian bytes of the slice <strong>without copying</strong>, using <code>std::slice::from_raw_parts</code> on <code>v.as_ptr().cast::&lt;u8&gt;()</code>. Get the byte length right: it's the number of elements times the size of a <code>u32</code>.</p></div><textarea class="ex-starter" hidden>fn as_bytes(v: &amp;[u32]) -&gt; &amp;[u8] {
+    unsafe { std::slice::from_raw_parts(v.as_ptr().cast::&lt;u8&gt;(), v.len()) }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let v = [1u32, 0x0A0B0C0D];
+    check_eq!(as_bytes(&amp;v), &amp;[1, 0, 0, 0, 0x0D, 0x0C, 0x0B, 0x0A]);
+    check_eq!(as_bytes(&amp;[]).len(), 0);
+    check!(std::ptr::eq(as_bytes(&amp;v).as_ptr(), v.as_ptr().cast::&lt;u8&gt;()));
+    check_eq!(as_bytes(&amp;[u32::MAX; 3]).len(), 12);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(as_bytes(&amp;v), &amp;[1, 0, 0, 0, 0x0D, 0x0C, 0x0B, 0x0A]);</code></li><li><code>check_eq!(as_bytes(&amp;[]).len(), 0);</code></li><li><code>check!(std::ptr::eq(as_bytes(&amp;v).as_ptr(), v.as_ptr().cast::&lt;u8&gt;()));</code></li><li><code>check_eq!(as_bytes(&amp;[u32::MAX; 3]).len(), 12);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="k">u32</span><span class="p">,</span><span class="w"> </span><span class="mh">0x0A0B0C0D</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">as_bytes</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mh">0x0D</span><span class="p">,</span><span class="w"> </span><span class="mh">0x0C</span><span class="p">,</span><span class="w"> </span><span class="mh">0x0B</span><span class="p">,</span><span class="w"> </span><span class="mh">0x0A</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">as_bytes</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[]).</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">eq</span><span class="p">(</span><span class="n">as_bytes</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">).</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">as_bytes</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="kt">u32</span><span class="p">::</span><span class="n">MAX</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">]).</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="mi">12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let v = [1u32, 0x0A0B0C0D];
+    check_eq!(as_bytes(&amp;v), &amp;[1, 0, 0, 0, 0x0D, 0x0C, 0x0B, 0x0A]);
+    check_eq!(as_bytes(&amp;[]).len(), 0);
+    check!(std::ptr::eq(as_bytes(&amp;v).as_ptr(), v.as_ptr().cast::&lt;u8&gt;()));
+    check_eq!(as_bytes(&amp;[u32::MAX; 3]).len(), 12);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">as_bytes</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u32</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: the pointer and length describe exactly the memory of `v`, which is</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// initialised; u8 has alignment 1 and every byte is a valid u8; the result</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// borrows from `v` (elided lifetime), so it can't outlive the data.</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn as_bytes(v: &amp;[u32]) -&gt; &amp;[u8] {
+    let len = v.len() * std::mem::size_of::&lt;u32&gt;();
+    // SAFETY: the pointer and length describe exactly the memory of `v`, which is
+    // initialised; u8 has alignment 1 and every byte is a valid u8; the result
+    // borrows from `v` (elided lifetime), so it can&#x27;t outlive the data.
+    unsafe { std::slice::from_raw_parts(v.as_ptr().cast::&lt;u8&gt;(), len) }
+}</textarea></div><ul>
+<li><strong>L2</strong> Four bytes per element. The starter used the element count as a byte count, exposing only a quarter of the data. (Getting it wrong in the other direction — too <em>many</em> bytes — would be UB.)</li>
+<li><strong>L6</strong> A cast pointer, the byte length and a lifetime borrowed from <code>v</code>. The bytes come out in the machine's byte order; on little-endian machines (almost all), <code>0x0A0B0C0D</code> is stored as <code>0D 0C 0B 0A</code>. Portable code converts with <code>to_le_bytes</code> instead.</li>
+</ul></div></details></div>
+<h2 id="22-5-the-aliasing-rules-invalid-values-and-unsafe-sendsync"><a class="anchor" href="#22-5-the-aliasing-rules-invalid-values-and-unsafe-sendsync">#</a>22.5 The aliasing rules, invalid values and unsafe Send/Sync</h2>
+<p>The most subtle UB comes from Rust's <strong>aliasing model</strong>: a <code>&amp;mut T</code> must be the <em>only</em> way to access that <code>T</code> while it's in use, and data behind a <code>&amp;T</code> must not change (except inside <code>UnsafeCell</code>, which is what <code>Cell</code>, <code>RefCell</code> and <code>Mutex</code> are built on). The compiler optimises using these facts, so breaking them through raw pointers is UB even if no "crash" occurs. Miri checks them with its <strong>Stacked Borrows</strong> / <strong>Tree Borrows</strong> models.</p>
+<div class="code runnable" data-lang="rust" data-mode="miri"><div class="code-head"><span class="code-label">Rust · undefined behaviour: run it under 🔬 Miri</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">i32</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w">              </span><span class="c1">// a new &amp;mut: the raw pointer p is invalidated</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">};</span><span class="w">          </span><span class="c1">// using p again while r is live: UB under the aliasing model</span>
+</span><span class="ln"><span class="w">    </span><span class="o">*</span><span class="n">r</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{x}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut x = 10;
+    let p = &amp;mut x as *mut i32;
+    let r = &amp;mut x;              // a new &amp;mut: the raw pointer p is invalidated
+    unsafe { *p += 1 };          // using p again while r is live: UB under the aliasing model
+    *r += 1;
+    println!(&quot;{x}&quot;);
+}</textarea></div>
+<p><strong>Invalid values</strong> are UB the moment they exist, even if never used: a <code>bool</code> other than 0 or 1, a <code>char</code> outside the Unicode scalar values, an enum with an unknown discriminant, a null reference or <code>Box</code>, a <code>&amp;str</code> with invalid UTF-8. Convert raw data with checked functions (<code>char::from_u32</code>, <code>str::from_utf8</code>, <code>TryFrom</code>) instead of <code>transmute</code>:</p>
+<div class="code runnable" data-lang="rust" data-mode="miri"><div class="code-head"><span class="code-label">Rust · undefined behaviour: run it under 🔬 Miri</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">byte</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">transmute</span><span class="p">(</span><span class="n">byte</span><span class="p">)</span><span class="w"> </span><span class="p">};</span><span class="w">   </span><span class="c1">// a bool must be 0 or 1: UB</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"true"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"false"</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let byte: u8 = 2;
+    let b: bool = unsafe { std::mem::transmute(byte) };   // a bool must be 0 or 1: UB
+    println!(&quot;{}&quot;, if b { &quot;true&quot; } else { &quot;false&quot; });
+}</textarea></div>
+<div class="quiz" data-qid="22-unsafe-rust-q9" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why is <code>let b: bool = unsafe { transmute(2u8) };</code> UB even if <code>b</code> is never used?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q9"><span class="opt-text">It isn't</span></label><label class="opt" data-correct="1"><input type="radio" name="22-unsafe-rust-q9"><span class="opt-text">Producing a value outside a type's valid range is UB in itself; the compiler may rely on <code>bool</code> being 0 or 1 everywhere</span></label><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q9"><span class="opt-text"><code>transmute</code> is always UB</span></label><label class="opt" data-correct="0"><input type="radio" name="22-unsafe-rust-q9"><span class="opt-text">Because <code>bool</code> is 4 bytes</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The optimiser uses those "niche" values for other purposes, e.g. <code>Option&lt;bool&gt;</code> stores <code>None</code> as 2.</p></div></div>
+<div class="quiz" data-qid="22-unsafe-rust-q10" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which are undefined behaviour?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q10"><span class="opt-text">Mutating data through a raw pointer derived from a <code>&amp;T</code> (not via <code>UnsafeCell</code>)</span></label><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q10"><span class="opt-text">Creating a <code>char</code> from the value <code>0xD800</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="22-unsafe-rust-q10"><span class="opt-text">Having two <code>&amp;mut</code> to the same value in use at the same time</span></label><label class="opt" data-correct="0"><input type="checkbox" name="22-unsafe-rust-q10"><span class="opt-text">Leaking memory with <code>Box::leak</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Leaks are safe — wasteful, but defined.</p></div></div>
+<div class="exercise" data-eid="22-unsafe-rust-ex5"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Checked conversions instead of transmute</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn decode_flags(bytes: &amp;[u8]) -&gt; Option&lt;Vec&lt;bool&gt;&gt;</code>, which turns each byte into a <code>bool</code> — 0 → <code>false</code>, 1 → <code>true</code> — and returns <code>None</code> if any byte is something else, and <code>fn decode_chars(codes: &amp;[u32]) -&gt; Option&lt;String&gt;</code>, which turns each code into a <code>char</code> with <code>char::from_u32</code> (returning <code>None</code> for invalid code points). Never <code>transmute</code>: invalid values would be UB.</p></div><textarea class="ex-starter" hidden>fn decode_flags(bytes: &amp;[u8]) -&gt; Option&lt;Vec&lt;bool&gt;&gt; {
+    Some(bytes.iter().map(|&amp;b| b != 0).collect())
+}
+
+fn decode_chars(codes: &amp;[u32]) -&gt; Option&lt;String&gt; {
+    Some(codes.iter().filter_map(|&amp;c| char::from_u32(c)).collect())
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(decode_flags(&amp;[1, 0, 1]), Some(vec![true, false, true]));
+    check_eq!(decode_flags(&amp;[1, 2]), None);
+    check_eq!(decode_flags(&amp;[]), Some(vec![]));
+    check_eq!(decode_chars(&amp;[0x52, 0x75, 0x73, 0x74, 0x1F980]), Some(&quot;Rust🦀&quot;.to_string()));
+    check_eq!(decode_chars(&amp;[0x41, 0xD800]), None);
+    check_eq!(decode_chars(&amp;[0x110000]), None);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(decode_flags(&amp;[1, 0, 1]), Some(vec![true, false, true]));</code></li><li><code>check_eq!(decode_flags(&amp;[1, 2]), None);</code></li><li><code>check_eq!(decode_flags(&amp;[]), Some(vec![]));</code></li><li><code>check_eq!(decode_chars(&amp;[0x52, 0x75, 0x73, 0x74, 0x1F980]), Some(&quot;Rust🦀&quot;.to_string()));</code></li><li><code>check_eq!(decode_chars(&amp;[0x41, 0xD800]), None);</code></li><li><code>check_eq!(decode_chars(&amp;[0x110000]), None);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode_flags</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="fm">vec!</span><span class="p">[</span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">]));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode_flags</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">]),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode_flags</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[]),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="fm">vec!</span><span class="p">[]));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode_chars</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mh">0x52</span><span class="p">,</span><span class="w"> </span><span class="mh">0x75</span><span class="p">,</span><span class="w"> </span><span class="mh">0x73</span><span class="p">,</span><span class="w"> </span><span class="mh">0x74</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1F980</span><span class="p">]),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"Rust🦀"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode_chars</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mh">0x41</span><span class="p">,</span><span class="w"> </span><span class="mh">0xD800</span><span class="p">]),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode_chars</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mh">0x110000</span><span class="p">]),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(decode_flags(&amp;[1, 0, 1]), Some(vec![true, false, true]));
+    check_eq!(decode_flags(&amp;[1, 2]), None);
+    check_eq!(decode_flags(&amp;[]), Some(vec![]));
+    check_eq!(decode_chars(&amp;[0x52, 0x75, 0x73, 0x74, 0x1F980]), Some(&quot;Rust🦀&quot;.to_string()));
+    check_eq!(decode_chars(&amp;[0x41, 0xD800]), None);
+    check_eq!(decode_chars(&amp;[0x110000]), None);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">decode_flags</span><span class="p">(</span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">bytes</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">b</span><span class="o">|</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="mi">0</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="kc">false</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="mi">1</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="kc">true</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">None</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="p">})</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">collect</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">decode_chars</span><span class="p">(</span><span class="n">codes</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u32</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">codes</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">c</span><span class="o">|</span><span class="w"> </span><span class="kt">char</span><span class="p">::</span><span class="n">from_u32</span><span class="p">(</span><span class="n">c</span><span class="p">)).</span><span class="n">collect</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn decode_flags(bytes: &amp;[u8]) -&gt; Option&lt;Vec&lt;bool&gt;&gt; {
+    bytes
+        .iter()
+        .map(|&amp;b| match b {
+            0 =&gt; Some(false),
+            1 =&gt; Some(true),
+            _ =&gt; None,
+        })
+        .collect()
+}
+
+fn decode_chars(codes: &amp;[u32]) -&gt; Option&lt;String&gt; {
+    codes.iter().map(|&amp;c| char::from_u32(c)).collect()
+}</textarea></div><ul>
+<li><strong>L2–L10</strong> Each byte maps to <code>Option&lt;bool&gt;</code>; collecting an iterator of <code>Option</code>s into <code>Option&lt;Vec&lt;_&gt;&gt;</code> stops at the first <code>None</code>. The starter treated every non-zero byte as <code>true</code>, silently accepting corrupt data — the safe analogue of the UB a <code>transmute</code> would cause.</li>
+<li><strong>L13</strong> <code>char::from_u32</code> rejects surrogates and values above U+10FFFF. The starter's <code>filter_map</code> <strong>dropped</strong> invalid characters instead of reporting the error.</li>
+</ul></div></details></div>
+<h2 id="module-project-vec-from-raw-allocations"><a class="anchor" href="#module-project-vec-from-raw-allocations">#</a>Module project: Vec<T> from raw allocations</h2>
+<p><strong>Goal.</strong> Reimplement the core of <code>Vec&lt;T&gt;</code> using only raw allocation: <code>MyVec&lt;T&gt;</code> with <code>new</code>, <code>with_capacity</code>, <code>push</code> (doubling growth with <code>realloc</code>), <code>pop</code>, <code>insert</code>, <code>remove</code>, <code>get</code>, <code>Deref&lt;Target = [T]&gt;</code> so all slice methods work, an owning <code>IntoIterator</code> that yields elements and frees the buffer, and <code>Drop</code>. Test it with a type that <strong>counts its drops</strong>, to prove that every element is dropped exactly once — no leaks, no double frees — including after a panic-free series of inserts and removes, and when an iterator is dropped half-way.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">alloc</span><span class="p">::{</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">Layout</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">cell</span><span class="p">::</span><span class="n">Cell</span><span class="p">;</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ops</span><span class="p">::{</span><span class="n">Deref</span><span class="p">,</span><span class="w"> </span><span class="n">DerefMut</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::{</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">NonNull</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">MyVec</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ptr</span><span class="p">:</span><span class="w"> </span><span class="nc">NonNull</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cap</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">MyVec</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">assert!</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">"zero-sized types are not supported"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">MyVec</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ptr</span><span class="p">:</span><span class="w"> </span><span class="nc">NonNull</span><span class="p">::</span><span class="n">dangling</span><span class="p">(),</span><span class="w"> </span><span class="n">cap</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">with_capacity</span><span class="p">(</span><span class="n">cap</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">Self</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">cap</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">v</span><span class="p">.</span><span class="n">grow_to</span><span class="p">(</span><span class="n">cap</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">v</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">grow_to</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">new_cap</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">new_layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Layout</span><span class="p">::</span><span class="n">array</span><span class="p">::</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="n">new_cap</span><span class="p">).</span><span class="n">expect</span><span class="p">(</span><span class="s">"capacity overflow"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">new_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="c1">// SAFETY: new_layout has a non-zero size (T is not zero-sized, new_cap &gt; 0).</span>
+</span><span class="ln"><span class="w">            </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">alloc</span><span class="p">::</span><span class="n">alloc</span><span class="p">(</span><span class="n">new_layout</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">old_layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Layout</span><span class="p">::</span><span class="n">array</span><span class="p">::</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="c1">// SAFETY: ptr was allocated with old_layout by this allocator.</span>
+</span><span class="ln"><span class="w">            </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">alloc</span><span class="p">::</span><span class="n">realloc</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">ptr</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">cast</span><span class="p">(),</span><span class="w"> </span><span class="n">old_layout</span><span class="p">,</span><span class="w"> </span><span class="n">new_layout</span><span class="p">.</span><span class="n">size</span><span class="p">())</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">NonNull</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">new_ptr</span><span class="p">.</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">()).</span><span class="n">unwrap_or_else</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="n">alloc</span><span class="p">::</span><span class="n">handle_alloc_error</span><span class="p">(</span><span class="n">new_layout</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">new_cap</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">push</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">grow_to</span><span class="p">(</span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: len &lt; cap, so the slot is inside the allocation and currently uninitialised.</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">ptr</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">add</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="p">).</span><span class="n">write</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">pop</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: the slot at the old last index is initialised; after len -= 1</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// it's no longer considered part of the vector, so it won't be dropped again.</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">ptr</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">add</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="p">).</span><span class="n">read</span><span class="p">()</span><span class="w"> </span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">insert</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">assert!</span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="s">"insert index out of bounds"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">grow_to</span><span class="p">(</span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: there's room for one more element; elements [index, len) shift right</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// by one (ptr::copy handles the overlap), then the gap is filled.</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">ptr</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">add</span><span class="p">(</span><span class="n">index</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">ptr</span><span class="p">::</span><span class="n">copy</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">index</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">p</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">value</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">remove</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">T</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">assert!</span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="s">"remove index out of bounds"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: index &lt; len; the value is read out, then the tail shifts left over it.</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">ptr</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">add</span><span class="p">(</span><span class="n">index</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="n">ptr</span><span class="p">::</span><span class="n">copy</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">index</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">value</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Deref</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">MyVec</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">T</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">deref</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="n">T</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: the first len elements are initialised; ptr is non-null and aligned</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// (dangling-but-aligned when cap == 0, which is valid for an empty slice).</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">ptr</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">DerefMut</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">MyVec</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">deref_mut</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="n">T</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: as above, and &amp;mut self guarantees exclusive access.</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts_mut</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">ptr</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nb">Drop</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">MyVec</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">drop</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: drop the initialised elements, then free the buffer with its layout.</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">ptr</span><span class="p">::</span><span class="n">drop_in_place</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">slice_from_raw_parts_mut</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">ptr</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="p">));</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="n">alloc</span><span class="p">::</span><span class="n">dealloc</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">ptr</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">cast</span><span class="p">(),</span><span class="w"> </span><span class="n">Layout</span><span class="p">::</span><span class="n">array</span><span class="p">::</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="p">).</span><span class="n">unwrap</span><span class="p">());</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">IntoIter</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="nc">NonNull</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cap</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">start</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">end</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nb">IntoIterator</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">MyVec</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">T</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">IntoIter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IntoIter</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">into_iter</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">IntoIter</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">me</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">ManuallyDrop</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="bp">self</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">IntoIter</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="nc">me</span><span class="p">.</span><span class="n">ptr</span><span class="p">,</span><span class="w"> </span><span class="n">cap</span><span class="p">:</span><span class="w"> </span><span class="nc">me</span><span class="p">.</span><span class="n">cap</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">end</span><span class="p">:</span><span class="w"> </span><span class="nc">me</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nb">Iterator</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">IntoIter</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">T</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">next</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">start</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">end</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: elements in [start, end) are initialised and not yet yielded.</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">buf</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">add</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">start</span><span class="p">).</span><span class="n">read</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">start</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nb">Drop</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">IntoIter</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">drop</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="o">*</span><span class="bp">self</span><span class="w"> </span><span class="p">{}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="c1">// SAFETY: the buffer was allocated by MyVec with this layout.</span>
+</span><span class="ln"><span class="w">            </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">alloc</span><span class="p">::</span><span class="n">dealloc</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">buf</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">cast</span><span class="p">(),</span><span class="w"> </span><span class="n">Layout</span><span class="p">::</span><span class="n">array</span><span class="p">::</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">cap</span><span class="p">).</span><span class="n">unwrap</span><span class="p">())</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="fm">thread_local!</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">DROPS</span><span class="p">:</span><span class="w"> </span><span class="nc">Cell</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Cell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">};</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Debug, PartialEq)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Tracked</span><span class="p">(</span><span class="nb">String</span><span class="p">);</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">Drop</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Tracked</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">drop</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">DROPS</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">d</span><span class="o">|</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">get</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">drops</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">DROPS</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">d</span><span class="o">|</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">get</span><span class="p">())</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nc">MyVec</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MyVec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">10</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">999</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">removed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"len {} cap {} removed {removed}: {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">cap</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">v</span><span class="p">[</span><span class="o">..</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">sort_unstable</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"sorted via Deref: {:?}, max {:?}, contains 81? {}"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">v</span><span class="p">[</span><span class="o">..</span><span class="p">],</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">max</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">81</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MyVec</span><span class="p">::</span><span class="n">with_capacity</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="s">"a"</span><span class="p">,</span><span class="w"> </span><span class="s">"b"</span><span class="p">,</span><span class="w"> </span><span class="s">"c"</span><span class="p">,</span><span class="w"> </span><span class="s">"d"</span><span class="p">,</span><span class="w"> </span><span class="s">"e"</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">Tracked</span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">t</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">Tracked</span><span class="p">(</span><span class="s">"X"</span><span class="p">.</span><span class="n">into</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">pop</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"removed {:?}, popped {:?}, left {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">as_ref</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="o">&amp;</span><span class="n">x</span><span class="p">.</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="mf">0.</span><span class="n">as_str</span><span class="p">()).</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">drop</span><span class="p">(</span><span class="n">r</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">drop</span><span class="p">(</span><span class="n">p</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"drops so far: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">drops</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"after the vector is dropped: {} drops for 6 values"</span><span class="p">,</span><span class="w"> </span><span class="n">drops</span><span class="p">());</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MyVec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="s">"p"</span><span class="p">,</span><span class="w"> </span><span class="s">"q"</span><span class="p">,</span><span class="w"> </span><span class="s">"r"</span><span class="p">,</span><span class="w"> </span><span class="s">"s"</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">Tracked</span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">t</span><span class="p">.</span><span class="n">into_iter</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">it</span><span class="p">.</span><span class="n">next</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"iterator yielded {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">.</span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">first</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">it</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"after dropping a half-used iterator: {} drops in total for 10 values"</span><span class="p">,</span><span class="w"> </span><span class="n">drops</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::alloc::{self, Layout};
+use std::cell::Cell;
+use std::ops::{Deref, DerefMut};
+use std::ptr::{self, NonNull};
+
+pub struct MyVec&lt;T&gt; {
+    ptr: NonNull&lt;T&gt;,
+    cap: usize,
+    len: usize,
+}
+
+impl&lt;T&gt; MyVec&lt;T&gt; {
+    pub fn new() -&gt; Self {
+        assert!(std::mem::size_of::&lt;T&gt;() != 0, &quot;zero-sized types are not supported&quot;);
+        MyVec { ptr: NonNull::dangling(), cap: 0, len: 0 }
+    }
+
+    pub fn with_capacity(cap: usize) -&gt; Self {
+        let mut v = Self::new();
+        if cap &gt; 0 {
+            v.grow_to(cap);
+        }
+        v
+    }
+
+    fn grow_to(&amp;mut self, new_cap: usize) {
+        let new_layout = Layout::array::&lt;T&gt;(new_cap).expect(&quot;capacity overflow&quot;);
+        let new_ptr = if self.cap == 0 {
+            // SAFETY: new_layout has a non-zero size (T is not zero-sized, new_cap &gt; 0).
+            unsafe { alloc::alloc(new_layout) }
+        } else {
+            let old_layout = Layout::array::&lt;T&gt;(self.cap).unwrap();
+            // SAFETY: ptr was allocated with old_layout by this allocator.
+            unsafe { alloc::realloc(self.ptr.as_ptr().cast(), old_layout, new_layout.size()) }
+        };
+        self.ptr = NonNull::new(new_ptr.cast::&lt;T&gt;()).unwrap_or_else(|| alloc::handle_alloc_error(new_layout));
+        self.cap = new_cap;
+    }
+
+    pub fn push(&amp;mut self, value: T) {
+        if self.len == self.cap {
+            self.grow_to(if self.cap == 0 { 4 } else { self.cap * 2 });
+        }
+        // SAFETY: len &lt; cap, so the slot is inside the allocation and currently uninitialised.
+        unsafe { self.ptr.as_ptr().add(self.len).write(value) };
+        self.len += 1;
+    }
+
+    pub fn pop(&amp;mut self) -&gt; Option&lt;T&gt; {
+        if self.len == 0 {
+            return None;
+        }
+        self.len -= 1;
+        // SAFETY: the slot at the old last index is initialised; after len -= 1
+        // it&#x27;s no longer considered part of the vector, so it won&#x27;t be dropped again.
+        Some(unsafe { self.ptr.as_ptr().add(self.len).read() })
+    }
+
+    pub fn insert(&amp;mut self, index: usize, value: T) {
+        assert!(index &lt;= self.len, &quot;insert index out of bounds&quot;);
+        if self.len == self.cap {
+            self.grow_to(if self.cap == 0 { 4 } else { self.cap * 2 });
+        }
+        // SAFETY: there&#x27;s room for one more element; elements [index, len) shift right
+        // by one (ptr::copy handles the overlap), then the gap is filled.
+        unsafe {
+            let p = self.ptr.as_ptr().add(index);
+            ptr::copy(p, p.add(1), self.len - index);
+            p.write(value);
+        }
+        self.len += 1;
+    }
+
+    pub fn remove(&amp;mut self, index: usize) -&gt; T {
+        assert!(index &lt; self.len, &quot;remove index out of bounds&quot;);
+        // SAFETY: index &lt; len; the value is read out, then the tail shifts left over it.
+        unsafe {
+            self.len -= 1;
+            let p = self.ptr.as_ptr().add(index);
+            let value = p.read();
+            ptr::copy(p.add(1), p, self.len - index);
+            value
+        }
+    }
+}
+
+impl&lt;T&gt; Deref for MyVec&lt;T&gt; {
+    type Target = [T];
+    fn deref(&amp;self) -&gt; &amp;[T] {
+        // SAFETY: the first len elements are initialised; ptr is non-null and aligned
+        // (dangling-but-aligned when cap == 0, which is valid for an empty slice).
+        unsafe { std::slice::from_raw_parts(self.ptr.as_ptr(), self.len) }
+    }
+}
+
+impl&lt;T&gt; DerefMut for MyVec&lt;T&gt; {
+    fn deref_mut(&amp;mut self) -&gt; &amp;mut [T] {
+        // SAFETY: as above, and &amp;mut self guarantees exclusive access.
+        unsafe { std::slice::from_raw_parts_mut(self.ptr.as_ptr(), self.len) }
+    }
+}
+
+impl&lt;T&gt; Drop for MyVec&lt;T&gt; {
+    fn drop(&amp;mut self) {
+        // SAFETY: drop the initialised elements, then free the buffer with its layout.
+        unsafe {
+            ptr::drop_in_place(std::ptr::slice_from_raw_parts_mut(self.ptr.as_ptr(), self.len));
+            if self.cap &gt; 0 {
+                alloc::dealloc(self.ptr.as_ptr().cast(), Layout::array::&lt;T&gt;(self.cap).unwrap());
+            }
+        }
+    }
+}
+
+pub struct IntoIter&lt;T&gt; {
+    buf: NonNull&lt;T&gt;,
+    cap: usize,
+    start: usize,
+    end: usize,
+}
+
+impl&lt;T&gt; IntoIterator for MyVec&lt;T&gt; {
+    type Item = T;
+    type IntoIter = IntoIter&lt;T&gt;;
+    fn into_iter(self) -&gt; IntoIter&lt;T&gt; {
+        let me = std::mem::ManuallyDrop::new(self);
+        IntoIter { buf: me.ptr, cap: me.cap, start: 0, end: me.len }
+    }
+}
+
+impl&lt;T&gt; Iterator for IntoIter&lt;T&gt; {
+    type Item = T;
+    fn next(&amp;mut self) -&gt; Option&lt;T&gt; {
+        if self.start == self.end {
+            return None;
+        }
+        // SAFETY: elements in [start, end) are initialised and not yet yielded.
+        let v = unsafe { self.buf.as_ptr().add(self.start).read() };
+        self.start += 1;
+        Some(v)
+    }
+}
+
+impl&lt;T&gt; Drop for IntoIter&lt;T&gt; {
+    fn drop(&amp;mut self) {
+        for _ in &amp;mut *self {}
+        if self.cap &gt; 0 {
+            // SAFETY: the buffer was allocated by MyVec with this layout.
+            unsafe { alloc::dealloc(self.buf.as_ptr().cast(), Layout::array::&lt;T&gt;(self.cap).unwrap()) };
+        }
+    }
+}
+
+thread_local! { static DROPS: Cell&lt;usize&gt; = const { Cell::new(0) }; }
+
+#[derive(Debug, PartialEq)]
+struct Tracked(String);
+impl Drop for Tracked {
+    fn drop(&amp;mut self) {
+        DROPS.with(|d| d.set(d.get() + 1));
+    }
+}
+fn drops() -&gt; usize { DROPS.with(|d| d.get()) }
+
+fn main() {
+    let mut v: MyVec&lt;u32&gt; = MyVec::new();
+    for i in 0..10 { v.push(i * i); }
+    v.insert(0, 999);
+    let removed = v.remove(5);
+    println!(&quot;len {} cap {} removed {removed}: {:?}&quot;, v.len(), v.cap, &amp;v[..]);
+    v.sort_unstable();
+    println!(&quot;sorted via Deref: {:?}, max {:?}, contains 81? {}&quot;, &amp;v[..], v.iter().max(), v.contains(&amp;81));
+
+    {
+        let mut t = MyVec::with_capacity(2);
+        for w in [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;, &quot;e&quot;] { t.push(Tracked(w.to_string())); }
+        t.insert(2, Tracked(&quot;X&quot;.into()));
+        let r = t.remove(0);
+        let p = t.pop();
+        println!(&quot;removed {:?}, popped {:?}, left {:?}&quot;, r.0, p.as_ref().map(|x| &amp;x.0), t.iter().map(|x| x.0.as_str()).collect::&lt;Vec&lt;_&gt;&gt;());
+        drop(r);
+        drop(p);
+        println!(&quot;drops so far: {}&quot;, drops());
+    }
+    println!(&quot;after the vector is dropped: {} drops for 6 values&quot;, drops());
+
+    let mut it = {
+        let mut t = MyVec::new();
+        for w in [&quot;p&quot;, &quot;q&quot;, &quot;r&quot;, &quot;s&quot;] { t.push(Tracked(w.to_string())); }
+        t.into_iter()
+    };
+    let first = it.next().unwrap();
+    println!(&quot;iterator yielded {:?}&quot;, first.0);
+    drop(first);
+    drop(it);
+    println!(&quot;after dropping a half-used iterator: {} drops in total for 10 values&quot;, drops());
+}</textarea></div>
+<ul>
+<li><strong>L6–L10</strong> A pointer that's never null (<code>NonNull</code>, so <code>Option&lt;MyVec&lt;T&gt;&gt;</code> costs nothing extra), a capacity and a length. Elements <code>[0, len)</code> are initialised; <code>[len, cap)</code> aren't.</li>
+<li><strong>L13–L16</strong> An empty vector doesn't allocate: a dangling, well-aligned pointer is fine as long as it's never dereferenced. Zero-sized types would need special handling (they never allocate), so they're rejected here.</li>
+<li><strong>L26–L38</strong> Growing: allocate the first block, or <code>realloc</code> the existing one, which may move it. <code>Layout::array</code> refuses capacities whose byte size overflows, and allocation failure calls the standard handler instead of continuing with null.</li>
+<li><strong>L40–L47</strong> <code>push</code> writes into the first uninitialised slot with <code>write</code>, which doesn't try to drop the garbage that's there.</li>
+<li><strong>L49–L57</strong> <code>pop</code> shortens the length <strong>first</strong>, then reads the value out: from then on, the slot counts as uninitialised, so the value has exactly one owner — the caller.</li>
+<li><strong>L59–L72</strong> <code>insert</code> shifts the tail right with <code>ptr::copy</code> (a <code>memmove</code>, correct for overlapping ranges) and writes into the gap. The values are moved, not cloned or dropped.</li>
+<li><strong>L74–L84</strong> <code>remove</code> reads the value out and shifts the tail left over its slot.</li>
+<li><strong>L87–L101</strong> <code>Deref</code>/<code>DerefMut</code> expose the initialised part as a slice: every slice method — sorting, searching, iteration, indexing with bounds checks — now works on <code>MyVec</code>.</li>
+<li><strong>L103–L113</strong> <code>Drop</code> first drops the elements (<code>drop_in_place</code> on the initialised slice), then frees the memory with the same layout it was allocated with. Freeing memory doesn't drop values; both steps are needed.</li>
+<li><strong>L115–L129</strong> Converting into an iterator must stop <code>MyVec</code>'s own <code>Drop</code> from running (the iterator now owns the buffer): <code>ManuallyDrop</code> does exactly that.</li>
+<li><strong>L131–L142</strong> The iterator reads elements out one by one.</li>
+<li><strong>L144–L152</strong> Dropping a partly consumed iterator drops the remaining elements (by exhausting itself) and frees the buffer.</li>
+<li><strong>L154–L163</strong> A test type that counts how many times any <code>Tracked</code> is dropped.</li>
+<li><strong>L166–L172</strong> Integer operations, and slice methods through <code>Deref</code>.</li>
+<li><strong>L174–L185</strong> Six <code>Tracked</code> values pushed, inserted, removed and popped: the counts confirm each is dropped exactly once.</li>
+<li><strong>L187–L196</strong> Four more values moved into an iterator, one consumed and dropped, the iterator dropped with three still inside: the total reaches exactly 10.</li>
+</ul>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">len 10 cap 16 removed 16: [999, 0, 1, 4, 9, 25, 36, 49, 64, 81]
+</span><span class="ln">sorted via Deref: [0, 1, 4, 9, 25, 36, 49, 64, 81, 999], max Some(999), contains 81? true
+</span><span class="ln">removed "a", popped Some("e"), left ["b", "X", "c", "d"]
+</span><span class="ln">drops so far: 2
+</span><span class="ln">after the vector is dropped: 6 drops for 6 values
+</span><span class="ln">iterator yielded "p"
+</span><span class="ln">after dropping a half-used iterator: 10 drops in total for 10 values
+</span></code></pre><textarea class="raw" hidden>len 10 cap 16 removed 16: [999, 0, 1, 4, 9, 25, 36, 49, 64, 81]
+sorted via Deref: [0, 1, 4, 9, 25, 36, 49, 64, 81, 999], max Some(999), contains 81? true
+removed &quot;a&quot;, popped Some(&quot;e&quot;), left [&quot;b&quot;, &quot;X&quot;, &quot;c&quot;, &quot;d&quot;]
+drops so far: 2
+after the vector is dropped: 6 drops for 6 values
+iterator yielded &quot;p&quot;
+after dropping a half-used iterator: 10 drops in total for 10 values</textarea></div>
+<p>The drop counts check ownership, but not every rule of unsafe code. Run the program under Miri (tick 🔬 Miri, or <code>cargo +nightly miri run</code> locally) to have every pointer operation checked for undefined behaviour and the program checked for leaks.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="22-unsafe-rust">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="21-async.html">← 21. Async Rust: Futures, Executors and await</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
