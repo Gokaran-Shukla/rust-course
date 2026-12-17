@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFI and Interoperability · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="../modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="../modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class=""><a href="../modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li><li class=""><a href="../modules/12-collections.html" data-mod="12-collections"><span class="mnum">12</span><span class="mtitle">★ Collections</span><span class="mprog" data-mod="12-collections"></span></a></li><li class="side-part">Part III · Abstraction and Real Programs</li><li class=""><a href="../modules/13-generics-and-traits.html" data-mod="13-generics-and-traits"><span class="mnum">13</span><span class="mtitle">★ Generics and Traits</span><span class="mprog" data-mod="13-generics-and-traits"></span></a></li><li class=""><a href="../modules/14-closures-and-iterators.html" data-mod="14-closures-and-iterators"><span class="mnum">14</span><span class="mtitle">★ Closures and Iterators</span><span class="mprog" data-mod="14-closures-and-iterators"></span></a></li><li class=""><a href="../modules/15-smart-pointers.html" data-mod="15-smart-pointers"><span class="mnum">15</span><span class="mtitle">★ Smart Pointers and Interior Mutability</span><span class="mprog" data-mod="15-smart-pointers"></span></a></li><li class=""><a href="../modules/16-modules-cargo-testing.html" data-mod="16-modules-cargo-testing"><span class="mnum">16</span><span class="mtitle">Modules, Crates, Cargo, Testing and Documentation</span><span class="mprog" data-mod="16-modules-cargo-testing"></span></a></li><li class=""><a href="../modules/17-data-structures.html" data-mod="17-data-structures"><span class="mnum">17</span><span class="mtitle">★ Data Structures in Rust</span><span class="mprog" data-mod="17-data-structures"></span></a></li><li class=""><a href="../modules/18-algorithms.html" data-mod="18-algorithms"><span class="mnum">18</span><span class="mtitle">★ Algorithms and Complexity</span><span class="mprog" data-mod="18-algorithms"></span></a></li><li class=""><a href="../modules/19-performance.html" data-mod="19-performance"><span class="mnum">19</span><span class="mtitle">Performance Engineering</span><span class="mprog" data-mod="19-performance"></span></a></li><li class="side-part">Part IV · Systems and Expert</li><li class=""><a href="../modules/20-concurrency.html" data-mod="20-concurrency"><span class="mnum">20</span><span class="mtitle">★ Fearless Concurrency</span><span class="mprog" data-mod="20-concurrency"></span></a></li><li class=""><a href="../modules/21-async.html" data-mod="21-async"><span class="mnum">21</span><span class="mtitle">Async Rust: Futures, Executors and await</span><span class="mprog" data-mod="21-async"></span></a></li><li class=""><a href="../modules/22-unsafe-rust.html" data-mod="22-unsafe-rust"><span class="mnum">22</span><span class="mtitle">★ Unsafe Rust</span><span class="mprog" data-mod="22-unsafe-rust"></span></a></li><li class="active"><a href="../modules/23-ffi-and-interop.html" data-mod="23-ffi-and-interop"><span class="mnum">23</span><span class="mtitle">FFI and Interoperability</span><span class="mprog" data-mod="23-ffi-and-interop"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="23-ffi-and-interop">
+  <div class="module-hero">
+    <div class="kicker">Module 23 <span class="pill focus">★★★ Expert</span><span class="pill">⏱ 10 h</span><span class="pill">8 quizzes</span><span class="pill">4 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>FFI and Interoperability</h1>
+    <p class="lede">Talking to code written in other languages. The C ABI, extern blocks (unsafe extern and safe items in edition 2024) and calling C functions including callbacks; data across the boundary - repr(C) types, C strings with CString and CStr, and who frees what; exposing Rust to C with #[unsafe(no_mangle)] extern &quot;C&quot; functions, opaque handles via Box::into_raw, error codes and out-parameters, and panics at the boundary; and the wider ecosystem - bindgen, cbindgen, cxx, PyO3 for Python and wasm-bindgen for WebAssembly. Project: a C-compatible statistics library, called through its C API and combined with the C library&#x27;s qsort.</p>
+    <div class="mod-score" data-mod="23-ffi-and-interop"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#23-1-calling-c">23.1 Calling C</a></li><li><a href="#23-2-data-across-the-boundary">23.2 Data across the boundary</a></li><li><a href="#23-3-exposing-rust-to-c">23.3 Exposing Rust to C</a></li><li><a href="#23-4-rust-in-other-ecosystems">23.4 Rust in other ecosystems</a></li><li><a href="#module-project-a-c-compatible-statistics-library">Module project: a C-compatible statistics library</a></li></ol></details>
+  <p>Rust rarely lives alone. Operating systems, databases, graphics drivers, numerical libraries and decades of existing code expose <strong>C interfaces</strong>, and almost every language — Python, Ruby, Java, Go, Swift — can call C. The <strong>foreign function interface (FFI)</strong> lets Rust call C and be called as if it were C. Everything crossing the boundary is unchecked by the compiler, so FFI code is <code>unsafe</code> by nature; the craft is to keep it thin and wrap it in safe Rust.</p>
+<h2 id="23-1-calling-c"><a class="anchor" href="#23-1-calling-c">#</a>23.1 Calling C</h2>
+<p>The <strong>C ABI</strong> (application binary interface) fixes how arguments are passed, how values are returned and how structs are laid out. Rust functions use their own, unspecified ABI by default; <code>extern "C"</code> selects the C one. Declare foreign functions in an <code>unsafe extern "C"</code> block (required in edition 2024): the compiler can't check that the declarations match the real C signatures, and a mismatch is undefined behaviour.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ffi</span><span class="p">::{</span><span class="n">c_char</span><span class="p">,</span><span class="w"> </span><span class="n">c_int</span><span class="p">,</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="n">CString</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">unsafe</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">safe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">abs</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="nc">c_int</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="p">;</span><span class="w">                     </span><span class="c1">// `safe`: callable without an unsafe block</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">strlen</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_char</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span><span class="w">               </span><span class="c1">// unsafe to call: needs a valid C string</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">qsort</span><span class="p">(</span><span class="n">base</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+</span><span class="ln"><span class="w">             </span><span class="n">compar</span><span class="p">:</span><span class="w"> </span><span class="nc">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="p">(</span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">by_value</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// a Rust callback for C</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: qsort passes pointers to two elements of the i32 array we gave it.</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">.</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">.</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="p">())</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">a</span><span class="p">.</span><span class="n">cmp</span><span class="p">(</span><span class="o">&amp;</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">c_int</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"abs(-7) = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="o">-</span><span class="mi">7</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CString</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"hello, C"</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: s is a valid NUL-terminated string that outlives the call.</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"strlen = {}"</span><span class="p">,</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">strlen</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">())</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: base/len/size describe `v` exactly, and the comparator matches the element type.</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">qsort</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">as_mut_ptr</span><span class="p">().</span><span class="n">cast</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">by_value</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"sorted by C's qsort: {v:?}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::ffi::{c_char, c_int, c_void, CString};
+
+unsafe extern &quot;C&quot; {
+    safe fn abs(x: c_int) -&gt; c_int;                     // `safe`: callable without an unsafe block
+    fn strlen(s: *const c_char) -&gt; usize;               // unsafe to call: needs a valid C string
+    fn qsort(base: *mut c_void, n: usize, size: usize,
+             compar: extern &quot;C&quot; fn(*const c_void, *const c_void) -&gt; c_int);
+}
+
+extern &quot;C&quot; fn by_value(a: *const c_void, b: *const c_void) -&gt; c_int {   // a Rust callback for C
+    // SAFETY: qsort passes pointers to two elements of the i32 array we gave it.
+    let (a, b) = unsafe { (*a.cast::&lt;i32&gt;(), *b.cast::&lt;i32&gt;()) };
+    a.cmp(&amp;b) as c_int
+}
+
+fn main() {
+    println!(&quot;abs(-7) = {}&quot;, abs(-7));
+    let s = CString::new(&quot;hello, C&quot;).unwrap();
+    // SAFETY: s is a valid NUL-terminated string that outlives the call.
+    println!(&quot;strlen = {}&quot;, unsafe { strlen(s.as_ptr()) });
+    let mut v = [42, -3, 17, 0, 8];
+    // SAFETY: base/len/size describe `v` exactly, and the comparator matches the element type.
+    unsafe { qsort(v.as_mut_ptr().cast(), v.len(), std::mem::size_of::&lt;i32&gt;(), by_value) };
+    println!(&quot;sorted by C&#x27;s qsort: {v:?}&quot;);
+}</textarea></div>
+<p>Use the C-compatible type aliases in <code>std::ffi</code> (<code>c_int</code>, <code>c_long</code>, <code>c_char</code>, <code>c_double</code>, <code>c_void</code>): C's <code>int</code> and <code>long</code> have platform-dependent sizes. The <code>libc</code> crate declares the whole C standard library and POSIX for you; <strong>bindgen</strong> generates declarations automatically from C header files.</p>
+<div class="quiz" data-qid="23-ffi-and-interop-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why are <code>extern</code> blocks <code>unsafe</code> in edition 2024?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q1"><span class="opt-text">C code always contains bugs</span></label><label class="opt" data-correct="1"><input type="radio" name="23-ffi-and-interop-q1"><span class="opt-text">The compiler can't verify that the declared signatures match the real foreign functions, and a mismatch is undefined behaviour</span></label><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q1"><span class="opt-text">Extern functions run on another thread</span></label><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q1"><span class="opt-text">For performance</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Writing <code>unsafe extern</code> makes the programmer's responsibility for the declarations explicit; individual items can then be marked <code>safe</code> or left unsafe to call.</p></div></div>
+<div class="quiz" data-qid="23-ffi-and-interop-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about Rust FFI are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q2"><span class="opt-text"><code>extern "C" fn</code> gives a Rust function the C calling convention, so C can call it</span></label><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q2"><span class="opt-text"><code>c_int</code> may differ in size between platforms</span></label><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q2"><span class="opt-text">A Rust function can be passed to C as a callback</span></label><label class="opt" data-correct="0"><input type="checkbox" name="23-ffi-and-interop-q2"><span class="opt-text">Rust structs have the C layout by default</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>You need <code>#[repr(C)]</code> for a struct whose layout C relies on.</p></div></div>
+<div class="exercise" data-eid="23-ffi-and-interop-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Length of a C string</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn c_len(s: &amp;str) -&gt; Option&lt;usize&gt;</code> that converts <code>s</code> into a C string with <code>CString::new</code> (which fails if <code>s</code> contains an interior NUL byte, because C would stop reading there) and returns the length C's <code>strlen</code> reports for it. Return <code>None</code> for strings with interior NULs. The tests declare <code>strlen</code> in an <code>unsafe extern "C"</code> block.</p></div><textarea class="ex-starter" hidden>use std::ffi::CString;
+
+fn c_len(s: &amp;str) -&gt; Option&lt;usize&gt; {
+    let c = CString::new(s.replace(&#x27;\0&#x27;, &quot;&quot;)).ok()?;
+    Some(unsafe { strlen(c.as_ptr()) })
+}</textarea><textarea class="ex-tests" hidden>unsafe extern &quot;C&quot; { fn strlen(s: *const std::ffi::c_char) -&gt; usize; }
+
+fn main() {
+    check_eq!(c_len(&quot;hello&quot;), Some(5));
+    check_eq!(c_len(&quot;&quot;), Some(0));
+    check_eq!(c_len(&quot;héllo&quot;), Some(6));
+    check_eq!(c_len(&quot;bad\0string&quot;), None);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(c_len(&quot;hello&quot;), Some(5));</code></li><li><code>check_eq!(c_len(&quot;&quot;), Some(0));</code></li><li><code>check_eq!(c_len(&quot;héllo&quot;), Some(6));</code></li><li><code>check_eq!(c_len(&quot;bad\0string&quot;), None);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">unsafe</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">strlen</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ffi</span><span class="p">::</span><span class="n">c_char</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">c_len</span><span class="p">(</span><span class="s">"hello"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="mi">5</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">c_len</span><span class="p">(</span><span class="s">""</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">c_len</span><span class="p">(</span><span class="s">"héllo"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="mi">6</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">c_len</span><span class="p">(</span><span class="s">"bad</span><span class="se">\0</span><span class="s">string"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>unsafe extern &quot;C&quot; { fn strlen(s: *const std::ffi::c_char) -&gt; usize; }
+
+fn main() {
+    check_eq!(c_len(&quot;hello&quot;), Some(5));
+    check_eq!(c_len(&quot;&quot;), Some(0));
+    check_eq!(c_len(&quot;héllo&quot;), Some(6));
+    check_eq!(c_len(&quot;bad\0string&quot;), None);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ffi</span><span class="p">::</span><span class="n">CString</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">c_len</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CString</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">s</span><span class="p">).</span><span class="n">ok</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: c is a valid NUL-terminated string, alive for the whole call.</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Some</span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">strlen</span><span class="p">(</span><span class="n">c</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">())</span><span class="w"> </span><span class="p">})</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::ffi::CString;
+
+fn c_len(s: &amp;str) -&gt; Option&lt;usize&gt; {
+    let c = CString::new(s).ok()?;
+    // SAFETY: c is a valid NUL-terminated string, alive for the whole call.
+    Some(unsafe { strlen(c.as_ptr()) })
+}</textarea></div><ul>
+<li><strong>L4</strong> <code>CString::new</code> copies the bytes and appends a terminating NUL; it returns an error if the input contains a NUL, which would make C see a shorter string than Rust. The starter silently deleted the NUL, turning malformed input into a different string instead of reporting it.</li>
+<li><strong>L6</strong> <code>strlen</code> counts <strong>bytes</strong> up to the NUL: <code>"héllo"</code> is 6 bytes. <code>c</code> lives until the end of the statement, so the pointer stays valid during the call. (<code>strlen(CString::new(s)?.as_ptr())</code> in one expression is fine too, because temporaries live until the end of the statement.)</li>
+</ul></div></details></div>
+<h2 id="23-2-data-across-the-boundary"><a class="anchor" href="#23-2-data-across-the-boundary">#</a>23.2 Data across the boundary</h2>
+<p><strong>Structs</strong> shared with C must be <code>#[repr(C)]</code>, and contain only C-compatible types: integers, floats, raw pointers, other <code>#[repr(C)]</code> structs, and <code>Option&lt;&amp;T&gt;</code> / <code>Option&lt;extern "C" fn&gt;</code> (the null-pointer optimisation is guaranteed for these). Never pass <code>String</code>, <code>Vec</code>, <code>&amp;str</code> or trait objects to C directly: their layouts aren't part of any C ABI.</p>
+<p><strong>Strings</strong> need conversion in both directions:</p>
+<table>
+<thead>
+<tr>
+<th>Rust type</th>
+<th>Meaning</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CString</code></td>
+<td>owned, NUL-terminated, no interior NUL</td>
+<td>building a string to pass <strong>to</strong> C</td>
+</tr>
+<tr>
+<td><code>&amp;CStr</code></td>
+<td>borrowed C string</td>
+<td>reading a string <strong>from</strong> C (<code>CStr::from_ptr</code>) or a literal <code>c"text"</code></td>
+</tr>
+<tr>
+<td><code>*const c_char</code></td>
+<td>the raw pointer C functions take</td>
+<td><code>cstring.as_ptr()</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ownership must be agreed explicitly.</strong> Memory must be freed by the same allocator that allocated it: something <code>malloc</code>ed in C is freed with C's <code>free</code>; something Rust allocated (a <code>Box</code>, a <code>CString</code>) is handed back to Rust to free (<code>Box::from_raw</code>, <code>CString::from_raw</code>). Libraries therefore provide paired functions: <code>thing_new</code> / <code>thing_free</code>.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ffi</span><span class="p">::{</span><span class="n">c_char</span><span class="p">,</span><span class="w"> </span><span class="n">CStr</span><span class="p">,</span><span class="w"> </span><span class="n">CString</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[repr(C)]</span>
+</span><span class="ln"><span class="cp">#[derive(Debug, Clone, Copy)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Point</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">centroid</span><span class="p">(</span><span class="n">points</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">Point</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Point</span><span class="w"> </span><span class="p">{</span><span class="w">       </span><span class="c1">// a C-callable function</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">points</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">Point</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="p">};</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: the caller promises `points` points to `n` valid Points.</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts</span><span class="p">(</span><span class="n">points</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">sx</span><span class="p">,</span><span class="w"> </span><span class="n">sy</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pts</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">fold</span><span class="p">((</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">),</span><span class="w"> </span><span class="o">|</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">),</span><span class="w"> </span><span class="n">p</span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">y</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Point</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="nc">sx</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="nc">sy</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">greeting</span><span class="p">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_char</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">c_char</span><span class="w"> </span><span class="p">{</span><span class="w">            </span><span class="c1">// returns a string C must give back</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"stranger"</span><span class="p">.</span><span class="n">into</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">CStr</span><span class="p">::</span><span class="n">from_ptr</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">}.</span><span class="n">to_string_lossy</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CString</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="fm">format!</span><span class="p">(</span><span class="s">"hello, {name}"</span><span class="p">)).</span><span class="n">unwrap</span><span class="p">().</span><span class="n">into_raw</span><span class="p">()</span><span class="w">          </span><span class="c1">// ownership passes to the caller…</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">greeting_free</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">c_char</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: s came from greeting() (CString::into_raw) and is freed only once.</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">drop</span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">CString</span><span class="p">::</span><span class="n">from_raw</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">});</span><span class="w">                          </span><span class="c1">// …and comes back here to be freed</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">Point</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">Point</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="mf">4.0</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">Point</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="mf">3.0</span><span class="w"> </span><span class="p">}];</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">centroid</span><span class="p">(</span><span class="n">pts</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="n">pts</span><span class="p">.</span><span class="n">len</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">greeting</span><span class="p">(</span><span class="n">c</span><span class="s">"Ferris"</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">CStr</span><span class="p">::</span><span class="n">from_ptr</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="w"> </span><span class="p">}.</span><span class="n">to_str</span><span class="p">().</span><span class="n">unwrap</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">greeting_free</span><span class="p">(</span><span class="n">raw</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::ffi::{c_char, CStr, CString};
+
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+struct Point { x: f64, y: f64 }
+
+extern &quot;C&quot; fn centroid(points: *const Point, n: usize) -&gt; Point {       // a C-callable function
+    if points.is_null() || n == 0 { return Point { x: 0.0, y: 0.0 }; }
+    // SAFETY: the caller promises `points` points to `n` valid Points.
+    let pts = unsafe { std::slice::from_raw_parts(points, n) };
+    let (sx, sy) = pts.iter().fold((0.0, 0.0), |(a, b), p| (a + p.x, b + p.y));
+    Point { x: sx / n as f64, y: sy / n as f64 }
+}
+
+extern &quot;C&quot; fn greeting(name: *const c_char) -&gt; *mut c_char {            // returns a string C must give back
+    let name = if name.is_null() { &quot;stranger&quot;.into() } else { unsafe { CStr::from_ptr(name) }.to_string_lossy() };
+    CString::new(format!(&quot;hello, {name}&quot;)).unwrap().into_raw()          // ownership passes to the caller…
+}
+
+extern &quot;C&quot; fn greeting_free(s: *mut c_char) {
+    if !s.is_null() {
+        // SAFETY: s came from greeting() (CString::into_raw) and is freed only once.
+        drop(unsafe { CString::from_raw(s) });                          // …and comes back here to be freed
+    }
+}
+
+fn main() {
+    let pts = [Point { x: 0.0, y: 0.0 }, Point { x: 4.0, y: 0.0 }, Point { x: 2.0, y: 3.0 }];
+    println!(&quot;{:?}&quot;, centroid(pts.as_ptr(), pts.len()));
+    let raw = greeting(c&quot;Ferris&quot;.as_ptr());
+    println!(&quot;{}&quot;, unsafe { CStr::from_ptr(raw) }.to_str().unwrap());
+    greeting_free(raw);
+}</textarea></div>
+<div class="quiz" data-qid="23-ffi-and-interop-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A C library returns a <code>char*</code> allocated with <code>malloc</code>. How should Rust free it?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q3"><span class="opt-text">Let it drop automatically</span></label><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q3"><span class="opt-text"><code>CString::from_raw(p)</code></span></label><label class="opt" data-correct="1"><input type="radio" name="23-ffi-and-interop-q3"><span class="opt-text">Call the library's free function (or C's <code>free</code>), since it came from C's allocator</span></label><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q3"><span class="opt-text">It never needs freeing</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>CString::from_raw</code> may only be used on pointers that came from <code>CString::into_raw</code>.</p></div></div>
+<div class="quiz" data-qid="23-ffi-and-interop-q4" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which types are safe to put in a <code>#[repr(C)]</code> struct shared with C?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q4"><span class="opt-text"><code>i32</code>, <code>f64</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q4"><span class="opt-text"><code>*const c_char</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q4"><span class="opt-text"><code>Option&lt;extern "C" fn(i32) -&gt; i32&gt;</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="23-ffi-and-interop-q4"><span class="opt-text"><code>String</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>Option</code> of a function pointer is guaranteed to be a nullable function pointer.</p></div></div>
+<div class="exercise" data-eid="23-ffi-and-interop-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Sort descending through C&#x27;s qsort</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write the comparator <code>extern "C" fn desc(a: *const c_void, b: *const c_void) -&gt; c_int</code> that makes C's <code>qsort</code> sort <code>f64</code> values in <strong>descending</strong> order (returning a negative number if <code>a</code> should come first), and <code>fn sort_desc(v: &amp;mut [f64])</code> that calls <code>qsort</code> with it. Compare floats with <code>total_cmp</code> so NaN can't break the sort. The tests declare <code>qsort</code>.</p></div><textarea class="ex-starter" hidden>use std::ffi::{c_int, c_void};
+
+extern &quot;C&quot; fn desc(a: *const c_void, b: *const c_void) -&gt; c_int {
+    let (a, b) = unsafe { (*a.cast::&lt;f64&gt;(), *b.cast::&lt;f64&gt;()) };
+    a.total_cmp(&amp;b) as c_int
+}
+
+fn sort_desc(v: &amp;mut [f64]) {
+    unsafe { qsort(v.as_mut_ptr().cast(), v.len(), std::mem::size_of::&lt;f64&gt;(), desc) };
+}</textarea><textarea class="ex-tests" hidden>unsafe extern &quot;C&quot; {
+    fn qsort(base: *mut c_void, n: usize, size: usize, cmp: extern &quot;C&quot; fn(*const c_void, *const c_void) -&gt; c_int);
+}
+
+fn main() {
+    let mut v = [2.5, -1.0, 9.0, 3.25, 0.0];
+    sort_desc(&amp;mut v);
+    check_eq!(v, [9.0, 3.25, 2.5, 0.0, -1.0]);
+    let mut e: [f64; 0] = [];
+    sort_desc(&amp;mut e);
+    check_eq!(e.len(), 0);
+    let mut big: Vec&lt;f64&gt; = (0..200).map(|i| ((i * 37) % 101) as f64).collect();
+    sort_desc(&amp;mut big);
+    check!(big.windows(2).all(|w| w[0] &gt;= w[1]));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 3 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(v, [9.0, 3.25, 2.5, 0.0, -1.0]);</code></li><li><code>check_eq!(e.len(), 0);</code></li><li><code>check!(big.windows(2).all(|w| w[0] &gt;= w[1]));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">unsafe</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">qsort</span><span class="p">(</span><span class="n">base</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">cmp</span><span class="p">:</span><span class="w"> </span><span class="nc">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="p">(</span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">9.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.25</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">sort_desc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mf">9.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.25</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">f64</span><span class="p">;</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">sort_desc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">e</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">big</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="mi">200</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">i</span><span class="o">|</span><span class="w"> </span><span class="p">((</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">37</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">101</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">sort_desc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">big</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">big</span><span class="p">.</span><span class="n">windows</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">all</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>unsafe extern &quot;C&quot; {
+    fn qsort(base: *mut c_void, n: usize, size: usize, cmp: extern &quot;C&quot; fn(*const c_void, *const c_void) -&gt; c_int);
+}
+
+fn main() {
+    let mut v = [2.5, -1.0, 9.0, 3.25, 0.0];
+    sort_desc(&amp;mut v);
+    check_eq!(v, [9.0, 3.25, 2.5, 0.0, -1.0]);
+    let mut e: [f64; 0] = [];
+    sort_desc(&amp;mut e);
+    check_eq!(e.len(), 0);
+    let mut big: Vec&lt;f64&gt; = (0..200).map(|i| ((i * 37) % 101) as f64).collect();
+    sort_desc(&amp;mut big);
+    check!(big.windows(2).all(|w| w[0] &gt;= w[1]));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ffi</span><span class="p">::{</span><span class="n">c_int</span><span class="p">,</span><span class="w"> </span><span class="n">c_void</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">desc</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: qsort calls this with pointers to elements of the f64 slice passed to sort_desc.</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">.</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">.</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">())</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="n">total_cmp</span><span class="p">(</span><span class="o">&amp;</span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">c_int</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">sort_desc</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">f64</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: base, count and element size describe `v`, and `desc` expects f64 elements.</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">qsort</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">as_mut_ptr</span><span class="p">().</span><span class="n">cast</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">desc</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::ffi::{c_int, c_void};
+
+extern &quot;C&quot; fn desc(a: *const c_void, b: *const c_void) -&gt; c_int {
+    // SAFETY: qsort calls this with pointers to elements of the f64 slice passed to sort_desc.
+    let (a, b) = unsafe { (*a.cast::&lt;f64&gt;(), *b.cast::&lt;f64&gt;()) };
+    b.total_cmp(&amp;a) as c_int
+}
+
+fn sort_desc(v: &amp;mut [f64]) {
+    // SAFETY: base, count and element size describe `v`, and `desc` expects f64 elements.
+    unsafe { qsort(v.as_mut_ptr().cast(), v.len(), std::mem::size_of::&lt;f64&gt;(), desc) };
+}</textarea></div><ul>
+<li><strong>L3</strong> A Rust function with the C calling convention, so its address can be handed to C.</li>
+<li><strong>L4–L6</strong> Reinterpret the opaque pointers as <code>f64</code> and compare in <strong>reverse</strong> (<code>b</code> against <code>a</code>) for descending order. <code>Ordering</code> is <code>-1</code>, <code>0</code> or <code>1</code> as an integer, which is exactly what <code>qsort</code> expects. The starter compared <code>a</code> with <code>b</code>, sorting ascending.</li>
+<li><strong>L9–L12</strong> <code>qsort</code> sees only raw memory: the element size and the comparator must match the element type. A comparator that panics would try to unwind into C code; since Rust 1.81, a panic escaping an <code>extern "C"</code> function aborts the process instead.</li>
+</ul></div></details></div>
+<h2 id="23-3-exposing-rust-to-c"><a class="anchor" href="#23-3-exposing-rust-to-c">#</a>23.3 Exposing Rust to C</h2>
+<p>To let C (or anything that speaks C) call Rust:</p>
+<ol>
+<li>Write <code>pub extern "C" fn</code> functions with C-compatible signatures.</li>
+<li>Mark them <code>#[unsafe(no_mangle)]</code> (edition 2024 syntax) so their symbol names stay exactly as written.</li>
+<li>Build a C-compatible library: <code>crate-type = ["cdylib"]</code> (a <code>.so</code>/<code>.dll</code>/<code>.dylib</code>) or <code>["staticlib"]</code> (a <code>.a</code>/<code>.lib</code>) in <code>Cargo.toml</code>.</li>
+<li>Generate a header with <strong>cbindgen</strong>.</li>
+</ol>
+<div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c1">// lib.rs of a crate with crate-type = ["cdylib"]</span>
+</span><span class="ln"><span class="cp">#[unsafe(no_mangle)]</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">checksum</span><span class="p">(</span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">bytes</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">fold</span><span class="p">(</span><span class="mi">0</span><span class="k">u32</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="o">|</span><span class="w"> </span><span class="n">h</span><span class="p">.</span><span class="n">rotate_left</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>// lib.rs of a crate with crate-type = [&quot;cdylib&quot;]
+#[unsafe(no_mangle)]
+pub extern &quot;C&quot; fn checksum(data: *const u8, len: usize) -&gt; u32 {
+    if data.is_null() { return 0; }
+    let bytes = unsafe { std::slice::from_raw_parts(data, len) };
+    bytes.iter().fold(0u32, |h, &amp;b| h.rotate_left(5) ^ b as u32)
+}</textarea></div>
+<div class="code" data-lang="c" data-mode=""><div class="code-head"><span class="code-label">C</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cm">/* generated by cbindgen */</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stddef.h&gt;</span>
+</span><span class="ln"><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">checksum</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">);</span>
+</span></code></pre><textarea class="raw" hidden>/* generated by cbindgen */
+#include &lt;stdint.h&gt;
+#include &lt;stddef.h&gt;
+uint32_t checksum(const uint8_t *data, size_t len);</textarea></div>
+<p><strong>Opaque handles.</strong> For anything more complex than numbers, give C a pointer it can't look inside: <code>Box::into_raw(Box::new(state))</code> hands ownership to C as a <code>*mut State</code>; every API call converts it back to a reference; the <code>_free</code> function reclaims it with <code>Box::from_raw</code>. C sees only <code>typedef struct State State;</code>.</p>
+<p><strong>Errors</strong> become return codes, with results written through out-parameters; <strong>panics</strong> must not cross the boundary: wrap bodies in <code>std::panic::catch_unwind</code> and convert a panic into an error code (or accept that, since Rust 1.81, an escaping panic aborts the process).</p>
+<div class="quiz" data-qid="23-ffi-and-interop-q5" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What does <code>#[unsafe(no_mangle)]</code> do?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q5"><span class="opt-text">Disables the borrow checker for the function</span></label><label class="opt" data-correct="1"><input type="radio" name="23-ffi-and-interop-q5"><span class="opt-text">Keeps the function's symbol name exactly as written, so C code can link to it</span></label><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q5"><span class="opt-text">Makes the function safe to call from C</span></label><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q5"><span class="opt-text">Inlines the function</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Rust normally mangles names to encode crate and module paths; C needs a plain symbol.</p></div></div>
+<div class="quiz" data-qid="23-ffi-and-interop-q6" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which practices make a Rust library pleasant and safe to use from C?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q6"><span class="opt-text">Opaque handles created with <code>Box::into_raw</code> and released by a matching <code>_free</code> function</span></label><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q6"><span class="opt-text">Returning error codes and writing results through out-parameters</span></label><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q6"><span class="opt-text">Checking every incoming pointer for null</span></label><label class="opt" data-correct="0"><input type="checkbox" name="23-ffi-and-interop-q6"><span class="opt-text">Letting panics unwind into the C caller</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Unwinding through C frames is undefined behaviour with <code>extern "C"</code>; use <code>extern "C-unwind"</code> only when both sides support it.</p></div></div>
+<div class="exercise" data-eid="23-ffi-and-interop-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">An opaque counter handle</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Implement a C-style API around <code>struct Counter { total: u64, count: u64 }</code>: <code>extern "C" fn counter_new() -&gt; *mut Counter</code> (boxed, ownership to the caller), <code>extern "C" fn counter_add(c: *mut Counter, v: u64)</code> (ignore a null handle), <code>extern "C" fn counter_mean(c: *const Counter) -&gt; f64</code> (0.0 for null or no values), and <code>extern "C" fn counter_free(c: *mut Counter)</code> (null is allowed and does nothing).</p></div><textarea class="ex-starter" hidden>struct Counter { total: u64, count: u64 }
+
+extern &quot;C&quot; fn counter_new() -&gt; *mut Counter {
+    Box::into_raw(Box::new(Counter { total: 0, count: 0 }))
+}
+extern &quot;C&quot; fn counter_add(c: *mut Counter, v: u64) {
+    if let Some(c) = unsafe { c.as_mut() } { c.total += v; }
+}
+extern &quot;C&quot; fn counter_mean(c: *const Counter) -&gt; f64 {
+    match unsafe { c.as_ref() } {
+        Some(c) if c.count &gt; 0 =&gt; c.total as f64 / c.count as f64,
+        _ =&gt; 0.0,
+    }
+}
+extern &quot;C&quot; fn counter_free(c: *mut Counter) {
+    if !c.is_null() { drop(unsafe { Box::from_raw(c) }); }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let h = counter_new();
+    check_eq!(counter_mean(h), 0.0);
+    for v in [10, 20, 60] { counter_add(h, v); }
+    check_eq!(counter_mean(h), 30.0);
+    counter_add(std::ptr::null_mut(), 5);
+    check_eq!(counter_mean(std::ptr::null()), 0.0);
+    counter_free(h);
+    counter_free(std::ptr::null_mut());
+    check!(true);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(counter_mean(h), 0.0);</code></li><li><code>check_eq!(counter_mean(h), 30.0);</code></li><li><code>check_eq!(counter_mean(std::ptr::null()), 0.0);</code></li><li><code>check!(true);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">counter_new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">counter_mean</span><span class="p">(</span><span class="n">h</span><span class="p">),</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">counter_add</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">counter_mean</span><span class="p">(</span><span class="n">h</span><span class="p">),</span><span class="w"> </span><span class="mf">30.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">counter_add</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">null_mut</span><span class="p">(),</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">counter_mean</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">null</span><span class="p">()),</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">counter_free</span><span class="p">(</span><span class="n">h</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">counter_free</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">null_mut</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let h = counter_new();
+    check_eq!(counter_mean(h), 0.0);
+    for v in [10, 20, 60] { counter_add(h, v); }
+    check_eq!(counter_mean(h), 30.0);
+    counter_add(std::ptr::null_mut(), 5);
+    check_eq!(counter_mean(std::ptr::null()), 0.0);
+    counter_free(h);
+    counter_free(std::ptr::null_mut());
+    check!(true);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Counter</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">total</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">counter_new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Counter</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Box</span><span class="p">::</span><span class="n">into_raw</span><span class="p">(</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Counter</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">total</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}))</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">counter_add</span><span class="p">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Counter</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: a non-null handle came from counter_new and hasn't been freed (API contract).</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">as_mut</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">c</span><span class="p">.</span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">c</span><span class="p">.</span><span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">counter_mean</span><span class="p">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">Counter</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: as above.</span>
+</span><span class="ln"><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">as_ref</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">count</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">total</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">count</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">counter_free</span><span class="p">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Counter</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">c</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: the handle came from Box::into_raw in counter_new and is freed once.</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">drop</span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">Box</span><span class="p">::</span><span class="n">from_raw</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Counter { total: u64, count: u64 }
+
+extern &quot;C&quot; fn counter_new() -&gt; *mut Counter {
+    Box::into_raw(Box::new(Counter { total: 0, count: 0 }))
+}
+
+extern &quot;C&quot; fn counter_add(c: *mut Counter, v: u64) {
+    // SAFETY: a non-null handle came from counter_new and hasn&#x27;t been freed (API contract).
+    if let Some(c) = unsafe { c.as_mut() } {
+        c.total += v;
+        c.count += 1;
+    }
+}
+
+extern &quot;C&quot; fn counter_mean(c: *const Counter) -&gt; f64 {
+    // SAFETY: as above.
+    match unsafe { c.as_ref() } {
+        Some(c) if c.count &gt; 0 =&gt; c.total as f64 / c.count as f64,
+        _ =&gt; 0.0,
+    }
+}
+
+extern &quot;C&quot; fn counter_free(c: *mut Counter) {
+    if !c.is_null() {
+        // SAFETY: the handle came from Box::into_raw in counter_new and is freed once.
+        drop(unsafe { Box::from_raw(c) });
+    }
+}</textarea></div><ul>
+<li><strong>L3–L5</strong> <code>Box::into_raw</code> allocates the state and gives up ownership: Rust won't free it until it's converted back.</li>
+<li><strong>L7–L13</strong> <code>as_mut()</code> turns the raw pointer into <code>Option&lt;&amp;mut Counter&gt;</code>, <code>None</code> for null, so null handles are ignored instead of crashing. The starter forgot to count the value, so the mean divided by a count of 0 and returned 0.</li>
+<li><strong>L15–L21</strong> A read-only view of the state, with the same null handling.</li>
+<li><strong>L23–L28</strong> <code>Box::from_raw</code> reclaims ownership, and dropping the box frees it. Calling <code>counter_free</code> twice on the same handle would be a double free; that's the C caller's responsibility, documented in the header.</li>
+</ul></div></details></div>
+<h2 id="23-4-rust-in-other-ecosystems"><a class="anchor" href="#23-4-rust-in-other-ecosystems">#</a>23.4 Rust in other ecosystems</h2>
+<table>
+<thead>
+<tr>
+<th>Interop target</th>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C headers → Rust</td>
+<td><strong>bindgen</strong></td>
+<td>generates <code>extern</code> declarations and <code>#[repr(C)]</code> types from <code>.h</code> files</td>
+</tr>
+<tr>
+<td>Rust → C headers</td>
+<td><strong>cbindgen</strong></td>
+<td>generates a C header for your <code>extern "C"</code> API</td>
+</tr>
+<tr>
+<td>C++</td>
+<td><strong>cxx</strong></td>
+<td>a safe, checked bridge between Rust and C++ types (<code>String</code>, <code>Vec</code>, <code>unique_ptr</code>…)</td>
+</tr>
+<tr>
+<td>Python</td>
+<td><strong>PyO3</strong> + <strong>maturin</strong></td>
+<td>write Python modules in Rust; build and publish wheels</td>
+</tr>
+<tr>
+<td>JavaScript / browsers</td>
+<td><strong>wasm-bindgen</strong>, <strong>wasm-pack</strong></td>
+<td>compile to WebAssembly and generate JS bindings</td>
+</tr>
+<tr>
+<td>Node.js</td>
+<td><strong>napi-rs</strong></td>
+<td>native Node modules</td>
+</tr>
+<tr>
+<td>Java / Android</td>
+<td><strong>jni</strong> crate</td>
+<td>Java Native Interface bindings</td>
+</tr>
+<tr>
+<td>Swift / Kotlin</td>
+<td><strong>UniFFI</strong></td>
+<td>generate bindings for several languages from one interface definition</td>
+</tr>
+</tbody>
+</table>
+<p>A Python extension in Rust — often used to speed up the hot loop of a scientific code by 10–100×:</p>
+<div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">pyo3</span><span class="p">::</span><span class="n">prelude</span><span class="p">::</span><span class="o">*</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="sd">/// Sum of squares, callable from Python as fastmath.sum_squares([1.0, 2.0])</span>
+</span><span class="ln"><span class="cp">#[pyfunction]</span>
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">sum_squares</span><span class="p">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">values</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">).</span><span class="n">sum</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[pymodule]</span>
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">fastmath</span><span class="p">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Bound</span><span class="o">&lt;'</span><span class="nb">_</span><span class="p">,</span><span class="w"> </span><span class="n">PyModule</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">PyResult</span><span class="o">&lt;</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">m</span><span class="p">.</span><span class="n">add_function</span><span class="p">(</span><span class="n">wrap_pyfunction</span><span class="o">!</span><span class="p">(</span><span class="n">sum_squares</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="o">?</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Ok</span><span class="p">(())</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use pyo3::prelude::*;
+
+/// Sum of squares, callable from Python as fastmath.sum_squares([1.0, 2.0])
+#[pyfunction]
+fn sum_squares(values: Vec&lt;f64&gt;) -&gt; f64 {
+    values.iter().map(|x| x * x).sum()
+}
+
+#[pymodule]
+fn fastmath(m: &amp;Bound&lt;&#x27;_, PyModule&gt;) -&gt; PyResult&lt;()&gt; {
+    m.add_function(wrap_pyfunction!(sum_squares, m)?)?;
+    Ok(())
+}</textarea></div>
+<div class="code" data-lang="bash" data-mode=""><div class="code-head"><span class="code-label">Shell</span><span class="code-actions"></span></div><pre><code><span class="ln">$<span class="w"> </span>maturin<span class="w"> </span>develop<span class="w"> </span>--release<span class="w">     </span><span class="c1"># build and install into the current Python environment</span>
+</span><span class="ln">$<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import fastmath; print(fastmath.sum_squares([1.0, 2.0, 3.0]))"</span>
+</span><span class="ln"><span class="m">14</span>.0
+</span></code></pre><textarea class="raw" hidden>$ maturin develop --release     # build and install into the current Python environment
+$ python -c &quot;import fastmath; print(fastmath.sum_squares([1.0, 2.0, 3.0]))&quot;
+14.0</textarea></div>
+<div class="quiz" data-qid="23-ffi-and-interop-q7" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Which tool generates Rust declarations from an existing C header?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="radio" name="23-ffi-and-interop-q7"><span class="opt-text">bindgen</span></label><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q7"><span class="opt-text">cbindgen</span></label><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q7"><span class="opt-text">maturin</span></label><label class="opt" data-correct="0"><input type="radio" name="23-ffi-and-interop-q7"><span class="opt-text">wasm-pack</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>cbindgen goes the other way: from Rust to a C header.</p></div></div>
+<div class="quiz" data-qid="23-ffi-and-interop-q8" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q8"><span class="opt-text">PyO3 lets you write Python extension modules in Rust</span></label><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q8"><span class="opt-text">wasm-bindgen connects Rust compiled to WebAssembly with JavaScript</span></label><label class="opt" data-correct="1"><input type="checkbox" name="23-ffi-and-interop-q8"><span class="opt-text">cxx provides a checked bridge for C++ types like <code>std::string</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="23-ffi-and-interop-q8"><span class="opt-text">FFI calls are always slower than ordinary Rust calls</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A call through the C ABI costs about the same as any function call; the cost is in conversions such as building strings.</p></div></div>
+<div class="exercise" data-eid="23-ffi-and-interop-ex4"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Error codes and out-parameters</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>extern "C" fn parse_i64(s: *const c_char, out: *mut i64) -&gt; c_int</code> in the usual C style: it returns <code>0</code> and writes the value to <code>*out</code> on success; returns <code>-1</code> if <code>s</code> or <code>out</code> is null; <code>-2</code> if the text isn't valid UTF-8; and <code>-3</code> if it isn't a valid integer (after trimming whitespace). On failure, <code>*out</code> must not be touched.</p></div><textarea class="ex-starter" hidden>use std::ffi::{c_char, c_int, CStr};
+
+extern &quot;C&quot; fn parse_i64(s: *const c_char, out: *mut i64) -&gt; c_int {
+    if s.is_null() || out.is_null() { return -1; }
+    let text = unsafe { CStr::from_ptr(s) }.to_string_lossy();
+    let v = text.trim().parse::&lt;i64&gt;().unwrap_or(0);
+    unsafe { *out = v };
+    0
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let mut out: i64 = 99;
+    check_eq!(parse_i64(c&quot; -42 &quot;.as_ptr(), &amp;mut out), 0);
+    check_eq!(out, -42);
+    out = 99;
+    check_eq!(parse_i64(c&quot;12x&quot;.as_ptr(), &amp;mut out), -3);
+    check_eq!(out, 99);
+    check_eq!(parse_i64(std::ptr::null(), &amp;mut out), -1);
+    check_eq!(parse_i64(c&quot;1&quot;.as_ptr(), std::ptr::null_mut()), -1);
+    let bad = [0x31u8, 0xFF, 0];
+    check_eq!(parse_i64(bad.as_ptr().cast(), &amp;mut out), -2);
+    check_eq!(out, 99);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 8 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(parse_i64(c&quot; -42 &quot;.as_ptr(), &amp;mut out), 0);</code></li><li><code>check_eq!(out, -42);</code></li><li><code>check_eq!(parse_i64(c&quot;12x&quot;.as_ptr(), &amp;mut out), -3);</code></li><li><code>check_eq!(out, 99);</code></li><li><code>check_eq!(parse_i64(std::ptr::null(), &amp;mut out), -1);</code></li><li><code>check_eq!(parse_i64(c&quot;1&quot;.as_ptr(), std::ptr::null_mut()), -1);</code></li><li><code>check_eq!(parse_i64(bad.as_ptr().cast(), &amp;mut out), -2);</code></li><li><code>check_eq!(out, 99);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="kt">i64</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">99</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_i64</span><span class="p">(</span><span class="n">c</span><span class="s">" -42 "</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">42</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">99</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_i64</span><span class="p">(</span><span class="n">c</span><span class="s">"12x"</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">),</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="mi">99</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_i64</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">null</span><span class="p">(),</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">),</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_i64</span><span class="p">(</span><span class="n">c</span><span class="s">"1"</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">null_mut</span><span class="p">()),</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mh">0x31</span><span class="k">u8</span><span class="p">,</span><span class="w"> </span><span class="mh">0xFF</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_i64</span><span class="p">(</span><span class="n">bad</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">().</span><span class="n">cast</span><span class="p">(),</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">),</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="mi">99</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut out: i64 = 99;
+    check_eq!(parse_i64(c&quot; -42 &quot;.as_ptr(), &amp;mut out), 0);
+    check_eq!(out, -42);
+    out = 99;
+    check_eq!(parse_i64(c&quot;12x&quot;.as_ptr(), &amp;mut out), -3);
+    check_eq!(out, 99);
+    check_eq!(parse_i64(std::ptr::null(), &amp;mut out), -1);
+    check_eq!(parse_i64(c&quot;1&quot;.as_ptr(), std::ptr::null_mut()), -1);
+    let bad = [0x31u8, 0xFF, 0];
+    check_eq!(parse_i64(bad.as_ptr().cast(), &amp;mut out), -2);
+    check_eq!(out, 99);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ffi</span><span class="p">::{</span><span class="n">c_char</span><span class="p">,</span><span class="w"> </span><span class="n">c_int</span><span class="p">,</span><span class="w"> </span><span class="n">CStr</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">parse_i64</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_char</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">i64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: the caller passes a valid NUL-terminated string (API contract).</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">CStr</span><span class="p">::</span><span class="n">from_ptr</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">}.</span><span class="n">to_str</span><span class="p">()</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">trim</span><span class="p">().</span><span class="n">parse</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">i64</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// SAFETY: out is non-null and, by contract, points to writable memory for an i64.</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="mi">0</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::ffi::{c_char, c_int, CStr};
+
+extern &quot;C&quot; fn parse_i64(s: *const c_char, out: *mut i64) -&gt; c_int {
+    if s.is_null() || out.is_null() {
+        return -1;
+    }
+    // SAFETY: the caller passes a valid NUL-terminated string (API contract).
+    let Ok(text) = unsafe { CStr::from_ptr(s) }.to_str() else {
+        return -2;
+    };
+    let Ok(v) = text.trim().parse::&lt;i64&gt;() else {
+        return -3;
+    };
+    // SAFETY: out is non-null and, by contract, points to writable memory for an i64.
+    unsafe { out.write(v) };
+    0
+}</textarea></div><ul>
+<li><strong>L4–L6</strong> Null checks first: C callers can pass anything.</li>
+<li><strong>L8–L10</strong> <code>to_str</code> validates UTF-8 without copying; invalid text is an error, not silently repaired. The starter used <code>to_string_lossy</code>, so invalid bytes were accepted.</li>
+<li><strong>L11–L13</strong> A parse failure returns its own code <strong>without writing</strong> the output. The starter wrote 0 and reported success — the worst possible behaviour for an error path, since the caller can't tell 0 from a failure.</li>
+<li><strong>L15</strong> Write the result only on success.</li>
+</ul></div></details></div>
+<h2 id="module-project-a-c-compatible-statistics-library"><a class="anchor" href="#module-project-a-c-compatible-statistics-library">#</a>Module project: a C-compatible statistics library</h2>
+<p><strong>Goal.</strong> Write a small library with a C API — the kind you'd compile as a <code>cdylib</code> and call from C, Python or anything else — and then play the role of the C client from Rust, calling it only through its <code>extern "C"</code> functions and raw pointers. The library keeps an opaque <code>Stats</code> handle, accepts batches of values through pointer-and-length pairs, reports mean, variance and percentiles via out-parameters and error codes, sorts with the C library's <code>qsort</code>, and catches panics at the boundary. The C header it would export is shown at the end.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ffi</span><span class="p">::{</span><span class="n">c_char</span><span class="p">,</span><span class="w"> </span><span class="n">c_int</span><span class="p">,</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="n">CStr</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">panic</span><span class="p">::{</span><span class="n">catch_unwind</span><span class="p">,</span><span class="w"> </span><span class="n">AssertUnwindSafe</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">unsafe</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">qsort</span><span class="p">(</span><span class="n">base</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">cmp</span><span class="p">:</span><span class="w"> </span><span class="nc">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="p">(</span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">STATS_OK</span><span class="p">:</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">STATS_NULL</span><span class="p">:</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">STATS_EMPTY</span><span class="p">:</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">;</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">STATS_RANGE</span><span class="p">:</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="p">;</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">STATS_PANIC</span><span class="p">:</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">99</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Stats</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">cmp_f64</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_void</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">.</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">.</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">())</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">a</span><span class="p">.</span><span class="n">total_cmp</span><span class="p">(</span><span class="o">&amp;</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">c_int</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">guard</span><span class="p">(</span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">FnOnce</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">catch_unwind</span><span class="p">(</span><span class="n">AssertUnwindSafe</span><span class="p">(</span><span class="n">f</span><span class="p">)).</span><span class="n">unwrap_or</span><span class="p">(</span><span class="n">STATS_PANIC</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[unsafe(no_mangle)]</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">stats_new</span><span class="p">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">c_char</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Stats</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"unnamed"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">CStr</span><span class="p">::</span><span class="n">from_ptr</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">}.</span><span class="n">to_string_lossy</span><span class="p">().</span><span class="n">into_owned</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Box</span><span class="p">::</span><span class="n">into_raw</span><span class="p">(</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Stats</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">()</span><span class="w"> </span><span class="p">}))</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[unsafe(no_mangle)]</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">stats_push</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Stats</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">guard</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_mut</span><span class="p">()</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_NULL</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_OK</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_NULL</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">batch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">extend</span><span class="p">(</span><span class="n">batch</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">copied</span><span class="p">().</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">is_finite</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">        </span><span class="n">STATS_OK</span>
+</span><span class="ln"><span class="w">    </span><span class="p">})</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[unsafe(no_mangle)]</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">stats_summary</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">Stats</span><span class="p">,</span><span class="w"> </span><span class="n">mean</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="n">variance</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">guard</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_ref</span><span class="p">()</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_NULL</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">mean</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">variance</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_NULL</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_EMPTY</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">sum</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">var</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">m</span><span class="p">).</span><span class="n">powi</span><span class="p">(</span><span class="mi">2</span><span class="p">)).</span><span class="n">sum</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">mean</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">m</span><span class="p">);</span><span class="w"> </span><span class="n">variance</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">var</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">STATS_OK</span>
+</span><span class="ln"><span class="w">    </span><span class="p">})</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[unsafe(no_mangle)]</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">stats_percentile</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Stats</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">guard</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_mut</span><span class="p">()</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_NULL</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_NULL</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="p">(</span><span class="mf">0.</span><span class="mi">0</span><span class="o">..=</span><span class="mf">100.0</span><span class="p">).</span><span class="n">contains</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_RANGE</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_EMPTY</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">qsort</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">as_mut_ptr</span><span class="p">().</span><span class="n">cast</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">cmp_f64</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">rank</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">100.0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">rank</span><span class="p">.</span><span class="n">floor</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">rank</span><span class="p">.</span><span class="n">ceil</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">[</span><span class="n">lo</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">[</span><span class="n">hi</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">[</span><span class="n">lo</span><span class="p">])</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">rank</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lo</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="n">STATS_OK</span>
+</span><span class="ln"><span class="w">    </span><span class="p">})</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[unsafe(no_mangle)]</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">stats_name</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">Stats</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">c_char</span><span class="p">,</span><span class="w"> </span><span class="n">cap</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">c_int</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">guard</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">as_ref</span><span class="p">()</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_NULL</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">buf</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">cap</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">STATS_NULL</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">name</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bytes</span><span class="p">.</span><span class="n">len</span><span class="p">().</span><span class="n">min</span><span class="p">(</span><span class="n">cap</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">copy_nonoverlapping</span><span class="p">(</span><span class="n">bytes</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="n">buf</span><span class="p">.</span><span class="n">cast</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">buf</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">n</span><span class="p">).</span><span class="n">write</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">n</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">c_int</span>
+</span><span class="ln"><span class="w">    </span><span class="p">})</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[unsafe(no_mangle)]</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">stats_free</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Stats</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">drop</span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">Box</span><span class="p">::</span><span class="n">from_raw</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stats_new</span><span class="p">(</span><span class="n">c</span><span class="s">"sensor-7"</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">batch1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mf">21.5</span><span class="p">,</span><span class="w"> </span><span class="mf">22.0</span><span class="p">,</span><span class="w"> </span><span class="mf">19.75</span><span class="p">,</span><span class="w"> </span><span class="kt">f64</span><span class="p">::</span><span class="n">NAN</span><span class="p">,</span><span class="w"> </span><span class="mf">23.25</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">batch2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mf">20.0</span><span class="p">,</span><span class="w"> </span><span class="mf">24.5</span><span class="p">,</span><span class="w"> </span><span class="mf">18.0</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"push 1 -&gt; {}"</span><span class="p">,</span><span class="w"> </span><span class="n">stats_push</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">batch1</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="n">batch1</span><span class="p">.</span><span class="n">len</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"push 2 -&gt; {}"</span><span class="p">,</span><span class="w"> </span><span class="n">stats_push</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">batch2</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">(),</span><span class="w"> </span><span class="n">batch2</span><span class="p">.</span><span class="n">len</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"push null data -&gt; {}"</span><span class="p">,</span><span class="w"> </span><span class="n">stats_push</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">null</span><span class="p">(),</span><span class="w"> </span><span class="mi">3</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">name_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">c_char</span><span class="p">;</span><span class="w"> </span><span class="mi">32</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stats_name</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">name_buf</span><span class="p">.</span><span class="n">as_mut_ptr</span><span class="p">(),</span><span class="w"> </span><span class="n">name_buf</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">CStr</span><span class="p">::</span><span class="n">from_ptr</span><span class="p">(</span><span class="n">name_buf</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">())</span><span class="w"> </span><span class="p">}.</span><span class="n">to_str</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">mean</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">var</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stats_summary</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">mean</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">var</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{name} ({n} bytes): rc {rc}, mean {mean:.3}, std dev {:.3}"</span><span class="p">,</span><span class="w"> </span><span class="n">var</span><span class="p">.</span><span class="n">sqrt</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">50.0</span><span class="p">,</span><span class="w"> </span><span class="mf">90.0</span><span class="p">,</span><span class="w"> </span><span class="mf">100.0</span><span class="p">,</span><span class="w"> </span><span class="mf">150.0</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">f64</span><span class="p">::</span><span class="n">NAN</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stats_percentile</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  p{p:&lt;5} -&gt; rc {rc:&gt;2}, value {v:.3}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">c_char</span><span class="p">;</span><span class="w"> </span><span class="mi">5</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">stats_name</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">small</span><span class="p">.</span><span class="n">as_mut_ptr</span><span class="p">(),</span><span class="w"> </span><span class="n">small</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"name truncated to fit 5 bytes: {:?}"</span><span class="p">,</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">CStr</span><span class="p">::</span><span class="n">from_ptr</span><span class="p">(</span><span class="n">small</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">())</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"summary of a null handle -&gt; {}"</span><span class="p">,</span><span class="w"> </span><span class="n">stats_summary</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">null</span><span class="p">(),</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">mean</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">var</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">stats_free</span><span class="p">(</span><span class="n">h</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">stats_free</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">::</span><span class="n">null_mut</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::ffi::{c_char, c_int, c_void, CStr};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+
+unsafe extern &quot;C&quot; {
+    fn qsort(base: *mut c_void, n: usize, size: usize, cmp: extern &quot;C&quot; fn(*const c_void, *const c_void) -&gt; c_int);
+}
+
+pub const STATS_OK: c_int = 0;
+pub const STATS_NULL: c_int = -1;
+pub const STATS_EMPTY: c_int = -2;
+pub const STATS_RANGE: c_int = -3;
+pub const STATS_PANIC: c_int = -99;
+
+pub struct Stats {
+    name: String,
+    values: Vec&lt;f64&gt;,
+}
+
+extern &quot;C&quot; fn cmp_f64(a: *const c_void, b: *const c_void) -&gt; c_int {
+    let (a, b) = unsafe { (*a.cast::&lt;f64&gt;(), *b.cast::&lt;f64&gt;()) };
+    a.total_cmp(&amp;b) as c_int
+}
+
+fn guard(f: impl FnOnce() -&gt; c_int) -&gt; c_int {
+    catch_unwind(AssertUnwindSafe(f)).unwrap_or(STATS_PANIC)
+}
+
+#[unsafe(no_mangle)]
+pub extern &quot;C&quot; fn stats_new(name: *const c_char) -&gt; *mut Stats {
+    let name = if name.is_null() { &quot;unnamed&quot;.to_string() } else { unsafe { CStr::from_ptr(name) }.to_string_lossy().into_owned() };
+    Box::into_raw(Box::new(Stats { name, values: Vec::new() }))
+}
+
+#[unsafe(no_mangle)]
+pub extern &quot;C&quot; fn stats_push(s: *mut Stats, data: *const f64, len: usize) -&gt; c_int {
+    guard(|| {
+        let Some(s) = (unsafe { s.as_mut() }) else { return STATS_NULL };
+        if len == 0 { return STATS_OK; }
+        if data.is_null() { return STATS_NULL; }
+        let batch = unsafe { std::slice::from_raw_parts(data, len) };
+        s.values.extend(batch.iter().copied().filter(|x| x.is_finite()));
+        STATS_OK
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern &quot;C&quot; fn stats_summary(s: *const Stats, mean: *mut f64, variance: *mut f64) -&gt; c_int {
+    guard(|| {
+        let Some(s) = (unsafe { s.as_ref() }) else { return STATS_NULL };
+        if mean.is_null() || variance.is_null() { return STATS_NULL; }
+        let n = s.values.len();
+        if n &lt; 2 { return STATS_EMPTY; }
+        let m = s.values.iter().sum::&lt;f64&gt;() / n as f64;
+        let var = s.values.iter().map(|x| (x - m).powi(2)).sum::&lt;f64&gt;() / (n - 1) as f64;
+        unsafe { mean.write(m); variance.write(var); }
+        STATS_OK
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern &quot;C&quot; fn stats_percentile(s: *mut Stats, p: f64, out: *mut f64) -&gt; c_int {
+    guard(|| {
+        let Some(s) = (unsafe { s.as_mut() }) else { return STATS_NULL };
+        if out.is_null() { return STATS_NULL; }
+        if !(0.0..=100.0).contains(&amp;p) { return STATS_RANGE; }
+        if s.values.is_empty() { return STATS_EMPTY; }
+        unsafe { qsort(s.values.as_mut_ptr().cast(), s.values.len(), std::mem::size_of::&lt;f64&gt;(), cmp_f64) };
+        let rank = p / 100.0 * (s.values.len() - 1) as f64;
+        let (lo, hi) = (rank.floor() as usize, rank.ceil() as usize);
+        let v = s.values[lo] + (s.values[hi] - s.values[lo]) * (rank - lo as f64);
+        unsafe { out.write(v) };
+        STATS_OK
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern &quot;C&quot; fn stats_name(s: *const Stats, buf: *mut c_char, cap: usize) -&gt; c_int {
+    guard(|| {
+        let Some(s) = (unsafe { s.as_ref() }) else { return STATS_NULL };
+        if buf.is_null() || cap == 0 { return STATS_NULL; }
+        let bytes = s.name.as_bytes();
+        let n = bytes.len().min(cap - 1);
+        unsafe {
+            std::ptr::copy_nonoverlapping(bytes.as_ptr(), buf.cast::&lt;u8&gt;(), n);
+            buf.add(n).write(0);
+        }
+        n as c_int
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern &quot;C&quot; fn stats_free(s: *mut Stats) {
+    if !s.is_null() {
+        drop(unsafe { Box::from_raw(s) });
+    }
+}
+
+fn main() {
+    let h = stats_new(c&quot;sensor-7&quot;.as_ptr());
+    let batch1 = [21.5, 22.0, 19.75, f64::NAN, 23.25];
+    let batch2 = [20.0, 24.5, 18.0];
+    println!(&quot;push 1 -&gt; {}&quot;, stats_push(h, batch1.as_ptr(), batch1.len()));
+    println!(&quot;push 2 -&gt; {}&quot;, stats_push(h, batch2.as_ptr(), batch2.len()));
+    println!(&quot;push null data -&gt; {}&quot;, stats_push(h, std::ptr::null(), 3));
+
+    let mut name_buf = [0 as c_char; 32];
+    let n = stats_name(h, name_buf.as_mut_ptr(), name_buf.len());
+    let name = unsafe { CStr::from_ptr(name_buf.as_ptr()) }.to_str().unwrap();
+    let (mut mean, mut var) = (0.0, 0.0);
+    let rc = stats_summary(h, &amp;mut mean, &amp;mut var);
+    println!(&quot;{name} ({n} bytes): rc {rc}, mean {mean:.3}, std dev {:.3}&quot;, var.sqrt());
+    for p in [0.0, 50.0, 90.0, 100.0, 150.0] {
+        let mut v = f64::NAN;
+        let rc = stats_percentile(h, p, &amp;mut v);
+        println!(&quot;  p{p:&lt;5} -&gt; rc {rc:&gt;2}, value {v:.3}&quot;);
+    }
+    let mut small = [0 as c_char; 5];
+    stats_name(h, small.as_mut_ptr(), small.len());
+    println!(&quot;name truncated to fit 5 bytes: {:?}&quot;, unsafe { CStr::from_ptr(small.as_ptr()) });
+    println!(&quot;summary of a null handle -&gt; {}&quot;, stats_summary(std::ptr::null(), &amp;mut mean, &amp;mut var));
+    stats_free(h);
+    stats_free(std::ptr::null_mut());
+}</textarea></div>
+<ul>
+<li><strong>L4–L6</strong> The C library's <code>qsort</code>, declared in an <code>unsafe extern</code> block.</li>
+<li><strong>L8–L12</strong> Error codes as constants: C callers compare against them.</li>
+<li><strong>L14–L17</strong> The state behind the opaque handle. C only ever sees <code>Stats *</code>.</li>
+<li><strong>L19–L22</strong> A comparator for <code>qsort</code>; <code>total_cmp</code> keeps the ordering total.</li>
+<li><strong>L24–L26</strong> Every entry point runs its body inside <code>catch_unwind</code>, turning a panic into an error code instead of letting it reach C.</li>
+<li><strong>L28–L32</strong> The constructor copies the name into Rust-owned memory (C may free its string right after the call) and hands back a boxed handle.</li>
+<li><strong>L34–L44</strong> Pointer-and-length input, the C way: null checks, a slice view, and validation (NaN and infinite readings are dropped).</li>
+<li><strong>L46–L58</strong> Results through out-parameters, written only on success; fewer than two values can't have a sample variance.</li>
+<li><strong>L60–L74</strong> Percentiles with linear interpolation between the two nearest ranks, after sorting the data in place with C's <code>qsort</code>.</li>
+<li><strong>L76–L89</strong> Copying a string into a caller-provided buffer, the classic C idiom: truncate to <code>cap − 1</code> bytes and always NUL-terminate, returning the number of bytes written. (Truncating at an arbitrary byte could split a multi-byte character; the C side treats the name as bytes.)</li>
+<li><strong>L91–L96</strong> The destructor reclaims the box; null is accepted, like C's <code>free</code>.</li>
+<li><strong>L98–L123</strong> The "C client": every interaction goes through the <code>extern "C"</code> functions with raw pointers, buffers and out-parameters, including the error paths.</li>
+</ul>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">push 1 -&gt; 0
+</span><span class="ln">push 2 -&gt; 0
+</span><span class="ln">push null data -&gt; -1
+</span><span class="ln">sensor-7 (8 bytes): rc 0, mean 21.286, std dev 2.219
+</span><span class="ln">  p0     -&gt; rc  0, value 18.000
+</span><span class="ln">  p50    -&gt; rc  0, value 21.500
+</span><span class="ln">  p90    -&gt; rc  0, value 23.750
+</span><span class="ln">  p100   -&gt; rc  0, value 24.500
+</span><span class="ln">  p150   -&gt; rc -3, value NaN
+</span><span class="ln">name truncated to fit 5 bytes: "sens"
+</span><span class="ln">summary of a null handle -&gt; -1
+</span></code></pre><textarea class="raw" hidden>push 1 -&gt; 0
+push 2 -&gt; 0
+push null data -&gt; -1
+sensor-7 (8 bytes): rc 0, mean 21.286, std dev 2.219
+  p0     -&gt; rc  0, value 18.000
+  p50    -&gt; rc  0, value 21.500
+  p90    -&gt; rc  0, value 23.750
+  p100   -&gt; rc  0, value 24.500
+  p150   -&gt; rc -3, value NaN
+name truncated to fit 5 bytes: &quot;sens&quot;
+summary of a null handle -&gt; -1</textarea></div>
+<p>The header a C programmer would use (what cbindgen generates for this API):</p>
+<div class="code" data-lang="c" data-mode=""><div class="code-head"><span class="code-label">C</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Stats</span><span class="w"> </span><span class="n">Stats</span><span class="p">;</span><span class="w">               </span><span class="cm">/* opaque */</span>
+</span><span class="ln"><span class="cp">#define STATS_OK      0</span>
+</span><span class="ln"><span class="cp">#define STATS_NULL   -1</span>
+</span><span class="ln"><span class="cp">#define STATS_EMPTY  -2</span>
+</span><span class="ln"><span class="cp">#define STATS_RANGE  -3</span>
+</span><span class="ln"><span class="cp">#define STATS_PANIC -99</span>
+</span><span class="ln"><span class="n">Stats</span><span class="w"> </span><span class="o">*</span><span class="nf">stats_new</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="p">);</span>
+</span><span class="ln"><span class="kt">int</span><span class="w">    </span><span class="nf">stats_push</span><span class="p">(</span><span class="n">Stats</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">);</span>
+</span><span class="ln"><span class="kt">int</span><span class="w">    </span><span class="nf">stats_summary</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Stats</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">mean</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">variance</span><span class="p">);</span>
+</span><span class="ln"><span class="kt">int</span><span class="w">    </span><span class="nf">stats_percentile</span><span class="p">(</span><span class="n">Stats</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">);</span>
+</span><span class="ln"><span class="kt">int</span><span class="w">    </span><span class="nf">stats_name</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Stats</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">cap</span><span class="p">);</span>
+</span><span class="ln"><span class="kt">void</span><span class="w">   </span><span class="nf">stats_free</span><span class="p">(</span><span class="n">Stats</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">);</span>
+</span></code></pre><textarea class="raw" hidden>typedef struct Stats Stats;               /* opaque */
+#define STATS_OK      0
+#define STATS_NULL   -1
+#define STATS_EMPTY  -2
+#define STATS_RANGE  -3
+#define STATS_PANIC -99
+Stats *stats_new(const char *name);
+int    stats_push(Stats *s, const double *data, size_t len);
+int    stats_summary(const Stats *s, double *mean, double *variance);
+int    stats_percentile(Stats *s, double p, double *out);
+int    stats_name(const Stats *s, char *buf, size_t cap);
+void   stats_free(Stats *s);</textarea></div></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="23-ffi-and-interop">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="22-unsafe-rust.html">← 22. ★ Unsafe Rust</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
