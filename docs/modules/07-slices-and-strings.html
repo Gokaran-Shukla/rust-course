@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>★ Slices and Strings · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class="active"><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="07-slices-and-strings">
+  <div class="module-hero">
+    <div class="kicker">Module 07 <span class="pill focus">★★★ Essential</span><span class="pill">⏱ 12 h</span><span class="pill">10 quizzes</span><span class="pill">5 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>★ Slices and Strings</h1>
+    <p class="lede">Borrowed views into contiguous data. Slices (&amp;[T] and &amp;mut [T]) as fat pointers and their toolkit of methods; str and String - borrowed versus owned UTF-8 text; why strings can&#x27;t be indexed by position, and how to work with bytes, chars and char boundaries; a practical text-processing toolkit (split, trim, find, replace, parse, collect, join); and byte strings and conversions from raw bytes. Project: a zero-copy text analyser.</p>
+    <div class="mod-score" data-mod="07-slices-and-strings"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#7-1-slices">7.1 Slices</a></li><li><a href="#7-2-str-and-string">7.2 str and String</a></li><li><a href="#7-3-bytes-chars-and-indexing">7.3 Bytes, chars and indexing</a></li><li><a href="#7-4-a-text-processing-toolkit">7.4 A text-processing toolkit</a></li><li><a href="#7-5-bytes-and-other-string-types">7.5 Bytes and other string types</a></li><li><a href="#module-project-a-zero-copy-text-analyser">Module project: a zero-copy text analyser</a></li></ol></details>
+  <p>A <strong>slice</strong> is a borrowed view of a run of elements that someone else owns: part or all of an array, a <code>Vec</code>, or a <code>String</code>. Slices let a function work on "some numbers" or "some text" without caring who owns them or how they were stored. Strings in Rust are slices too, with one extra promise: the bytes are valid <strong>UTF-8</strong>.</p>
+<h2 id="7-1-slices"><a class="anchor" href="#7-1-slices">#</a>7.1 Slices</h2>
+<p><code>&amp;[T]</code> is a shared slice of <code>T</code>s; <code>&amp;mut [T]</code> is a mutable one. A slice reference is a <strong>fat pointer</strong>: two words, the address of the first element and the number of elements.</p>
+<figure class="diagram custom"><div class="svgbox"><svg class="dg" viewBox="0 0 680 190" width="680" role="img">
+<defs><marker id="ah71" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fA"/></marker></defs>
+<g class="mono sm">
+<text x="20" y="22" class="b">let v = vec![10, 20, 30, 40, 50, 60];</text>
+<rect class="boxa" x="20" y="36" width="70" height="30"/><text x="55" y="56" text-anchor="middle">ptr</text>
+<rect class="boxa" x="90" y="36" width="70" height="30"/><text x="125" y="56" text-anchor="middle">len 6</text>
+<rect class="boxa" x="160" y="36" width="70" height="30"/><text x="195" y="56" text-anchor="middle">cap 6</text>
+<rect class="boxg" x="320" y="36" width="50" height="30"/><text x="345" y="56" text-anchor="middle">10</text>
+<rect class="boxg" x="370" y="36" width="50" height="30"/><text x="395" y="56" text-anchor="middle">20</text>
+<rect class="boxg" x="420" y="36" width="50" height="30" style="stroke-width:3"/><text x="445" y="56" text-anchor="middle">30</text>
+<rect class="boxg" x="470" y="36" width="50" height="30" style="stroke-width:3"/><text x="495" y="56" text-anchor="middle">40</text>
+<rect class="boxg" x="520" y="36" width="50" height="30" style="stroke-width:3"/><text x="545" y="56" text-anchor="middle">50</text>
+<rect class="boxg" x="570" y="36" width="50" height="30"/><text x="595" y="56" text-anchor="middle">60</text>
+<text x="20" y="122" class="b">let s: &amp;[i32] = &amp;v[2..5];</text>
+<rect class="box" x="20" y="136" width="70" height="30"/><text x="55" y="156" text-anchor="middle">ptr</text>
+<rect class="box" x="90" y="136" width="70" height="30"/><text x="125" y="156" text-anchor="middle">len 3</text>
+</g>
+<path class="lnA" d="M55,66 C55,90 330,90 340,70" fill="none" marker-end="url(#ah71)"/>
+<path class="lnA" d="M55,166 C55,184 440,184 444,70" fill="none" marker-end="url(#ah71)"/>
+<text x="420" y="94" class="sm t-acc">s[0] s[1] s[2]</text>
+<text x="250" y="160" class="sm t-mut">16 bytes: no capacity, and it owns nothing</text>
+</svg></div><figcaption>A slice is a (pointer, length) pair pointing into memory owned by someone else. Taking a slice copies nothing</figcaption></figure>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">i32</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">{</span><span class="w">          </span><span class="c1">// works for arrays, Vecs and sub-slices</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">values</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">total</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">arr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} {} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="o">&amp;</span><span class="n">arr</span><span class="p">),</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">),</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="o">..</span><span class="mi">3</span><span class="p">]));</span><span class="w">   </span><span class="c1">// &amp;Vec&lt;i32&gt; coerces to &amp;[i32]</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">arr</span><span class="p">[</span><span class="mi">1</span><span class="o">..</span><span class="mi">4</span><span class="p">];</span><span class="w">                  </span><span class="c1">// [2, 3, 4]</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?} len={} first={:?} last={:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">first</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">last</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">arr</span><span class="p">.</span><span class="n">split_at</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{left:?} | {right:?} contains 4? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">arr</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">4</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">arr</span><span class="p">.</span><span class="n">windows</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">print!</span><span class="p">(</span><span class="s">"{w:?} "</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">      </span><span class="c1">// overlapping windows</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">chunks</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">print!</span><span class="p">(</span><span class="s">"{c:?} "</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">         </span><span class="c1">// non-overlapping chunks</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">nums</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">i32</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">nums</span><span class="p">[</span><span class="o">..</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">m</span><span class="p">.</span><span class="n">sort</span><span class="p">();</span><span class="w">                            </span><span class="c1">// sorts in place through the slice</span>
+</span><span class="ln"><span class="w">    </span><span class="n">m</span><span class="p">.</span><span class="n">reverse</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{nums:?}, binary search for 3 in ascending order: {:?}"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">].</span><span class="n">binary_search</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">3</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn sum(values: &amp;[i32]) -&gt; i32 {          // works for arrays, Vecs and sub-slices
+    let mut total = 0;
+    for v in values {
+        total += v;
+    }
+    total
+}
+
+fn main() {
+    let arr = [1, 2, 3, 4, 5];
+    let v = vec![10, 20, 30, 40];
+    println!(&quot;{} {} {}&quot;, sum(&amp;arr), sum(&amp;v), sum(&amp;v[1..3]));   // &amp;Vec&lt;i32&gt; coerces to &amp;[i32]
+
+    let s = &amp;arr[1..4];                  // [2, 3, 4]
+    println!(&quot;{:?} len={} first={:?} last={:?}&quot;, s, s.len(), s.first(), s.last());
+    let (left, right) = arr.split_at(2);
+    println!(&quot;{left:?} | {right:?} contains 4? {}&quot;, arr.contains(&amp;4));
+    for w in arr.windows(3) { print!(&quot;{w:?} &quot;); }      // overlapping windows
+    println!();
+    for c in v.chunks(3) { print!(&quot;{c:?} &quot;); }         // non-overlapping chunks
+    println!();
+
+    let mut nums = [5, 3, 8, 1];
+    let m: &amp;mut [i32] = &amp;mut nums[..];
+    m.sort();                            // sorts in place through the slice
+    m.reverse();
+    println!(&quot;{nums:?}, binary search for 3 in ascending order: {:?}&quot;, [1, 3, 5, 8].binary_search(&amp;3));
+}</textarea></div>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;v[a..b]</code></td>
+<td>elements <code>a</code> up to but not including <code>b</code></td>
+</tr>
+<tr>
+<td><code>&amp;v[a..]</code>, <code>&amp;v[..b]</code>, <code>&amp;v[..]</code></td>
+<td>from <code>a</code> to the end, from the start to <code>b</code>, everything</td>
+</tr>
+<tr>
+<td><code>&amp;v[a..=b]</code></td>
+<td>including <code>b</code></td>
+</tr>
+</tbody>
+</table>
+<p>A range outside the bounds, or with <code>a &gt; b</code>, <strong>panics</strong>. The non-panicking versions are <code>v.get(a..b)</code> (an <code>Option&lt;&amp;[T]&gt;</code>), and methods like <code>first</code>, <code>last</code>, <code>split_first</code>.</p>
+<div class="quiz" data-qid="07-slices-and-strings-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>How big is a <code>&amp;[u64]</code> value on a 64-bit machine, whatever the slice's length?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q1"><span class="opt-text">8 bytes</span></label><label class="opt" data-correct="1"><input type="radio" name="07-slices-and-strings-q1"><span class="opt-text">16 bytes: a pointer and a length</span></label><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q1"><span class="opt-text">24 bytes</span></label><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q1"><span class="opt-text">8 bytes times the number of elements</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A <code>Vec</code> header is 24 bytes (pointer, length, capacity); a slice has no capacity because it can't grow.</p></div></div>
+<div class="quiz" data-qid="07-slices-and-strings-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which calls compile, given <code>fn f(x: &amp;[i32])</code> and <code>let v = vec![1, 2, 3]; let a = [4, 5];</code>?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q2"><span class="opt-text"><code>f(&amp;v)</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q2"><span class="opt-text"><code>f(&amp;a)</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q2"><span class="opt-text"><code>f(&amp;v[1..])</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="07-slices-and-strings-q2"><span class="opt-text"><code>f(v)</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>f(v)</code> would try to pass a <code>Vec&lt;i32&gt;</code> by value where a slice reference is expected.</p></div></div>
+<div class="exercise" data-eid="07-slices-and-strings-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">The best window</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn best_window(v: &amp;[i32], k: usize) -&gt; Option&lt;(usize, i32)&gt;</code> that returns the starting index and the sum of the length-<code>k</code> window with the <strong>largest</strong> sum (the first one, if several tie), or <code>None</code> if <code>k</code> is 0 or longer than the slice. Use <code>v.windows(k)</code> with <code>.enumerate()</code>.</p></div><textarea class="ex-starter" hidden>fn best_window(v: &amp;[i32], k: usize) -&gt; Option&lt;(usize, i32)&gt; {
+    let mut best: Option&lt;(usize, i32)&gt; = None;
+    for (i, w) in v.windows(k).enumerate() {
+        let s: i32 = w.iter().sum();
+        if best.is_none() || s &gt;= best.unwrap().1 {
+            best = Some((i, s));
+        }
+    }
+    best
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(best_window(&amp;[1, 3, -1, 5, 2, -4], 2), Some((3, 7)));
+    check_eq!(best_window(&amp;[2, 2, 2, 2], 2), Some((0, 4)));
+    check_eq!(best_window(&amp;[-3, -1, -2], 1), Some((1, -1)));
+    check_eq!(best_window(&amp;[1, 2], 3), None);
+    check_eq!(best_window(&amp;[1, 2], 0), None);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(best_window(&amp;[1, 3, -1, 5, 2, -4], 2), Some((3, 7)));</code></li><li><code>check_eq!(best_window(&amp;[2, 2, 2, 2], 2), Some((0, 4)));</code></li><li><code>check_eq!(best_window(&amp;[-3, -1, -2], 1), Some((1, -1)));</code></li><li><code>check_eq!(best_window(&amp;[1, 2], 3), None);</code></li><li><code>check_eq!(best_window(&amp;[1, 2], 0), None);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">best_window</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">4</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">best_window</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">best_window</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">best_window</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">best_window</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(best_window(&amp;[1, 3, -1, 5, 2, -4], 2), Some((3, 7)));
+    check_eq!(best_window(&amp;[2, 2, 2, 2], 2), Some((0, 4)));
+    check_eq!(best_window(&amp;[-3, -1, -2], 1), Some((1, -1)));
+    check_eq!(best_window(&amp;[1, 2], 3), None);
+    check_eq!(best_window(&amp;[1, 2], 0), None);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">best_window</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">i32</span><span class="p">],</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">best</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">windows</span><span class="p">(</span><span class="n">k</span><span class="p">).</span><span class="n">enumerate</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">sum</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">((</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">))</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{}</span>
+</span><span class="ln"><span class="w">            </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">best</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn best_window(v: &amp;[i32], k: usize) -&gt; Option&lt;(usize, i32)&gt; {
+    if k == 0 {
+        return None;
+    }
+    let mut best: Option&lt;(usize, i32)&gt; = None;
+    for (i, w) in v.windows(k).enumerate() {
+        let s: i32 = w.iter().sum();
+        match best {
+            Some((_, b)) if s &lt;= b =&gt; {}
+            _ =&gt; best = Some((i, s)),
+        }
+    }
+    best
+}</textarea></div><ul>
+<li><strong>L2–L4</strong> <code>windows(0)</code> panics ("window size must be non-zero"), so reject <code>k == 0</code> first. A <code>k</code> longer than the slice is handled for free: <code>windows</code> then yields nothing and <code>best</code> stays <code>None</code>.</li>
+<li><strong>L6–L7</strong> Each window <code>w</code> is itself a <code>&amp;[i32]</code>, a view into <code>v</code>; summing it borrows, never copies.</li>
+<li><strong>L8–L11</strong> Keep the current best unless the new sum is strictly larger. The starter used <code>&gt;=</code>, so ties moved the answer to the <strong>last</strong> window with that sum. The <code>match</code> with a guard makes the "keep" case explicit.</li>
+</ul></div></details></div>
+<h2 id="7-2-str-and-string"><a class="anchor" href="#7-2-str-and-string">#</a>7.2 str and String</h2>
+<p>Rust has two main string types:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>String</code></th>
+<th><code>&amp;str</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What</td>
+<td>an owned, growable buffer of UTF-8 bytes</td>
+<td>a borrowed view of UTF-8 bytes</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td>pointer, length, capacity (24 bytes)</td>
+<td>pointer, length (16 bytes)</td>
+</tr>
+<tr>
+<td>Where the text lives</td>
+<td>its own heap block</td>
+<td>anywhere: in a <code>String</code>, in the program's read-only data, in a buffer</td>
+</tr>
+<tr>
+<td>Can grow / change?</td>
+<td>yes (<code>push_str</code>, <code>insert</code>, <code>clear</code>…)</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>building and storing text</td>
+<td>passing text around, function parameters</td>
+</tr>
+</tbody>
+</table>
+<p><code>str</code> itself (without <code>&amp;</code>) is the type of the UTF-8 bytes; you almost always meet it behind a reference. A <strong>string literal</strong> <code>"hello"</code> has type <code>&amp;'static str</code>: its bytes are part of the compiled program and live for the whole run.</p>
+<div class="widget" data-widget="utf8" data-args="text=&quot;Grüße, 世界 🦀&quot;"><div class="widget-loading muted">Loading interactive widget…</div></div>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">literal</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="nb">static</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hi"</span><span class="p">;</span><span class="w">        </span><span class="c1">// points into the program's read-only data</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">owned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="n">literal</span><span class="p">);</span><span class="w">   </span><span class="c1">// copies the bytes into a new heap block</span>
+</span><span class="ln"><span class="w">    </span><span class="n">owned</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="s">" there"</span><span class="p">);</span><span class="w">                </span><span class="c1">// grows the String</span>
+</span><span class="ln"><span class="w">    </span><span class="n">owned</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="sc">'!'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">view</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">owned</span><span class="p">;</span><span class="w">                 </span><span class="c1">// &amp;String coerces to &amp;str</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">part</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">owned</span><span class="p">[</span><span class="mi">3</span><span class="o">..</span><span class="mi">8</span><span class="p">];</span><span class="w">           </span><span class="c1">// a slice of the text: "there"</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// Four common ways to make an owned String from a &amp;str:</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"x"</span><span class="p">.</span><span class="n">to_string</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"x"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"x"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"x"</span><span class="p">.</span><span class="n">into</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{owned} | {view} | {part} | {a}{b}{c}{d}"</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// Concatenation</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Hello"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"world"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">joined</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">", "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">second</span><span class="p">;</span><span class="w">      </span><span class="c1">// `+` takes ownership of `first` and appends</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">formatted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{joined}! {}"</span><span class="p">,</span><span class="w"> </span><span class="mi">2026</span><span class="p">);</span><span class="w">   </span><span class="c1">// format! borrows everything</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{formatted}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let literal: &amp;&#x27;static str = &quot;hi&quot;;        // points into the program&#x27;s read-only data
+    let mut owned = String::from(literal);   // copies the bytes into a new heap block
+    owned.push_str(&quot; there&quot;);                // grows the String
+    owned.push(&#x27;!&#x27;);
+    let view: &amp;str = &amp;owned;                 // &amp;String coerces to &amp;str
+    let part: &amp;str = &amp;owned[3..8];           // a slice of the text: &quot;there&quot;
+
+    // Four common ways to make an owned String from a &amp;str:
+    let a = &quot;x&quot;.to_string();
+    let b = String::from(&quot;x&quot;);
+    let c = &quot;x&quot;.to_owned();
+    let d: String = &quot;x&quot;.into();
+    println!(&quot;{owned} | {view} | {part} | {a}{b}{c}{d}&quot;);
+
+    // Concatenation
+    let first = String::from(&quot;Hello&quot;);
+    let second = &quot;world&quot;;
+    let joined = first + &quot;, &quot; + second;      // `+` takes ownership of `first` and appends
+    let formatted = format!(&quot;{joined}! {}&quot;, 2026);   // format! borrows everything
+    println!(&quot;{formatted}&quot;);
+}</textarea></div>
+<p>The <code>+</code> operator is <code>fn add(self, s: &amp;str) -&gt; String</code>: it <strong>consumes</strong> the left <code>String</code> and reuses its buffer. That's efficient, but it means <code>first</code> is moved. <code>format!</code> borrows all of its arguments and allocates one new string, which is usually clearer.</p>
+<div class="quiz" data-qid="07-slices-and-strings-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What is the type of the literal <code>"crab"</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q3"><span class="opt-text"><code>String</code></span></label><label class="opt" data-correct="1"><input type="radio" name="07-slices-and-strings-q3"><span class="opt-text"><code>&amp;'static str</code></span></label><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q3"><span class="opt-text"><code>[char; 4]</code></span></label><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q3"><span class="opt-text"><code>str</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Its bytes are embedded in the executable, so a reference to them is valid for the whole program (<code>'static</code>).</p></div></div>
+<div class="quiz" data-qid="07-slices-and-strings-q4" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q4"><span class="opt-text"><code>&amp;String</code> coerces automatically to <code>&amp;str</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q4"><span class="opt-text"><code>s1 + &amp;s2</code> moves <code>s1</code> and borrows <code>s2</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="07-slices-and-strings-q4"><span class="opt-text">A <code>&amp;str</code> always points to heap memory</span></label><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q4"><span class="opt-text"><code>format!</code> doesn't take ownership of its arguments</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A <code>&amp;str</code> can point into a <code>String</code>'s heap block, into the program's read-only data, or even into a stack buffer.</p></div></div>
+<div class="exercise" data-eid="07-slices-and-strings-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Title Case</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn title_case(s: &amp;str) -&gt; String</code> that capitalises the first letter of every word and lower-cases the rest, with words separated by single spaces in the output, whatever whitespace separated them in the input. For each word, take the first char with <code>w.chars()</code>'s <code>.next()</code>, upper-case it with <code>to_uppercase()</code> (which yields one or more chars: <code>'ß'.to_uppercase()</code> is "SS"), and lower-case the remainder.</p></div><textarea class="ex-starter" hidden>fn title_case(s: &amp;str) -&gt; String {
+    let mut out = String::new();
+    for w in s.split(&#x27; &#x27;) {
+        let mut chars = w.chars();
+        if let Some(first) = chars.next() {
+            out.push(first.to_ascii_uppercase());
+            out.push_str(chars.as_str());
+            out.push(&#x27; &#x27;);
+        }
+    }
+    out
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(title_case(&quot;hello world&quot;), &quot;Hello World&quot;);
+    check_eq!(title_case(&quot;  rUST   is\tFUN &quot;), &quot;Rust Is Fun&quot;);
+    check_eq!(title_case(&quot;élan vital&quot;), &quot;Élan Vital&quot;);
+    check_eq!(title_case(&quot;&quot;), &quot;&quot;);
+    check_eq!(title_case(&quot;one&quot;), &quot;One&quot;);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(title_case(&quot;hello world&quot;), &quot;Hello World&quot;);</code></li><li><code>check_eq!(title_case(&quot;  rUST   is\tFUN &quot;), &quot;Rust Is Fun&quot;);</code></li><li><code>check_eq!(title_case(&quot;élan vital&quot;), &quot;Élan Vital&quot;);</code></li><li><code>check_eq!(title_case(&quot;&quot;), &quot;&quot;);</code></li><li><code>check_eq!(title_case(&quot;one&quot;), &quot;One&quot;);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">title_case</span><span class="p">(</span><span class="s">"hello world"</span><span class="p">),</span><span class="w"> </span><span class="s">"Hello World"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">title_case</span><span class="p">(</span><span class="s">"  rUST   is</span><span class="se">\t</span><span class="s">FUN "</span><span class="p">),</span><span class="w"> </span><span class="s">"Rust Is Fun"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">title_case</span><span class="p">(</span><span class="s">"élan vital"</span><span class="p">),</span><span class="w"> </span><span class="s">"Élan Vital"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">title_case</span><span class="p">(</span><span class="s">""</span><span class="p">),</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">title_case</span><span class="p">(</span><span class="s">"one"</span><span class="p">),</span><span class="w"> </span><span class="s">"One"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(title_case(&quot;hello world&quot;), &quot;Hello World&quot;);
+    check_eq!(title_case(&quot;  rUST   is\tFUN &quot;), &quot;Rust Is Fun&quot;);
+    check_eq!(title_case(&quot;élan vital&quot;), &quot;Élan Vital&quot;);
+    check_eq!(title_case(&quot;&quot;), &quot;&quot;);
+    check_eq!(title_case(&quot;one&quot;), &quot;One&quot;);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">title_case</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">with_capacity</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">split_whitespace</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">out</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">out</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="sc">' '</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">chars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">chars</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">first</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chars</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">out</span><span class="p">.</span><span class="n">extend</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="n">to_uppercase</span><span class="p">());</span>
+</span><span class="ln"><span class="w">            </span><span class="n">out</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="o">&amp;</span><span class="n">chars</span><span class="p">.</span><span class="n">as_str</span><span class="p">().</span><span class="n">to_lowercase</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn title_case(s: &amp;str) -&gt; String {
+    let mut out = String::with_capacity(s.len());
+    for w in s.split_whitespace() {
+        if !out.is_empty() {
+            out.push(&#x27; &#x27;);
+        }
+        let mut chars = w.chars();
+        if let Some(first) = chars.next() {
+            out.extend(first.to_uppercase());
+            out.push_str(&amp;chars.as_str().to_lowercase());
+        }
+    }
+    out
+}</textarea></div><ul>
+<li><strong>L2</strong> Pre-size the output: the result is at most about as long as the input, so this usually avoids any reallocation.</li>
+<li><strong>L3</strong> <code>split_whitespace</code> splits on any run of Unicode whitespace and skips empty pieces. The starter's <code>split(' ')</code> produced empty "words" for double spaces and didn't split on tabs.</li>
+<li><strong>L4–L6</strong> Put a space <strong>between</strong> words, never after the last one (the starter left a trailing space).</li>
+<li><strong>L7–L8</strong> <code>chars()</code> decodes UTF-8 into <code>char</code>s; <code>next()</code> takes the first one.</li>
+<li><strong>L9</strong> <code>to_uppercase</code> handles any alphabet (É, not just ASCII) and returns an iterator, because some characters upper-case to several; <code>extend</code> appends them all.</li>
+<li><strong>L10</strong> <code>chars.as_str()</code> is the rest of the word, still a borrowed slice; lower-casing it allocates a small <code>String</code>, which is appended and dropped.</li>
+</ul></div></details></div>
+<h2 id="7-3-bytes-chars-and-indexing"><a class="anchor" href="#7-3-bytes-chars-and-indexing">#</a>7.3 Bytes, chars and indexing</h2>
+<p>Rust strings <strong>cannot be indexed by position</strong>: <code>s[0]</code> doesn't compile. In UTF-8 a character takes 1 to 4 bytes, so "the i-th character" can't be found without scanning from the start, and "the i-th byte" may be in the middle of a character. Rust makes you say which you mean:</p>
+<table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Write</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>number of bytes</td>
+<td><code>s.len()</code></td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>number of chars</td>
+<td><code>s.chars().count()</code></td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>the bytes</td>
+<td><code>s.bytes()</code> or <code>s.as_bytes()</code></td>
+<td></td>
+</tr>
+<tr>
+<td>the chars</td>
+<td><code>s.chars()</code></td>
+<td>decodes as it goes</td>
+</tr>
+<tr>
+<td>chars with their byte offsets</td>
+<td><code>s.char_indices()</code></td>
+<td></td>
+</tr>
+<tr>
+<td>a substring by byte range</td>
+<td><code>&amp;s[a..b]</code></td>
+<td>O(1), <strong>panics if a or b is not a char boundary</strong></td>
+</tr>
+<tr>
+<td>a substring, checked</td>
+<td><code>s.get(a..b)</code></td>
+<td><code>None</code> instead of panicking</td>
+</tr>
+<tr>
+<td>the n-th char</td>
+<td><code>s.chars().nth(n)</code></td>
+<td>O(n)</td>
+</tr>
+</tbody>
+</table>
+<div class="code runnable" data-lang="rust" data-mode="panic"><div class="code-head"><span class="code-label">Rust · panics on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"naïve café"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} bytes, {} chars"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">count</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">char_indices</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">print!</span><span class="p">(</span><span class="s">"{i}:{c} "</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"bytes: {:?}"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">s</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">()[</span><span class="o">..</span><span class="mi">6</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?} {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="mi">3</span><span class="p">));</span><span class="w">    </span><span class="c1">// byte 3 is inside 'ï'</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="o">..</span><span class="mi">3</span><span class="p">]);</span><span class="w">                            </span><span class="c1">// panics: not a char boundary</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let s = &quot;naïve café&quot;;
+    println!(&quot;{} bytes, {} chars&quot;, s.len(), s.chars().count());
+    for (i, c) in s.char_indices() {
+        print!(&quot;{i}:{c} &quot;);
+    }
+    println!();
+    println!(&quot;bytes: {:?}&quot;, &amp;s.as_bytes()[..6]);
+    println!(&quot;{:?} {:?}&quot;, s.get(0..4), s.get(0..3));    // byte 3 is inside &#x27;ï&#x27;
+    println!(&quot;{}&quot;, &amp;s[0..3]);                            // panics: not a char boundary
+}</textarea></div>
+<p>A <code>char</code> is a Unicode <strong>scalar value</strong>, which isn't always what a human calls a character: "é" may be one <code>char</code> (U+00E9) or two (<code>e</code> + a combining accent), and many emoji are several <code>char</code>s joined together. User-perceived characters are called <strong>grapheme clusters</strong>; counting them needs the <code>unicode-segmentation</code> crate.</p>
+<div class="quiz" data-qid="07-slices-and-strings-q5" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why doesn't <code>let c = s[0];</code> compile for <code>s: &amp;str</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q5"><span class="opt-text">Strings are immutable</span></label><label class="opt" data-correct="1"><input type="radio" name="07-slices-and-strings-q5"><span class="opt-text">Indexing would have to choose between a byte and a character; Rust makes you ask explicitly (<code>s.as_bytes()[0]</code> or <code>s.chars().next()</code>)</span></label><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q5"><span class="opt-text">Strings start at index 1</span></label><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q5"><span class="opt-text">Only <code>String</code> can be indexed</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>It would also be misleading: indexing suggests O(1), but finding the n-th char is O(n).</p></div></div>
+<div class="quiz" data-qid="07-slices-and-strings-q6" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>For <code>let s = "€5";</code> (the euro sign is 3 bytes), which are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q6"><span class="opt-text"><code>s.len() == 4</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q6"><span class="opt-text"><code>&amp;s[3..]</code> is <code>"5"</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="07-slices-and-strings-q6"><span class="opt-text"><code>&amp;s[1..]</code> is <code>"5"</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q6"><span class="opt-text"><code>s.get(1..)</code> is <code>None</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Byte 1 is inside the euro sign, so <code>&amp;s[1..]</code> panics and <code>get</code> returns <code>None</code>.</p></div></div>
+<div class="exercise" data-eid="07-slices-and-strings-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Truncate safely</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn truncate_chars(s: &amp;str, max: usize) -&gt; &amp;str</code> that returns at most the first <code>max</code> <strong>characters</strong> of <code>s</code> as a slice of it (no allocation). Find the byte offset of the char at position <code>max</code> with <code>s.char_indices().nth(max)</code>; if there is none, the whole string fits.</p></div><textarea class="ex-starter" hidden>fn truncate_chars(s: &amp;str, max: usize) -&gt; &amp;str {
+    if s.len() &lt;= max {
+        s
+    } else {
+        &amp;s[..max]
+    }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(truncate_chars(&quot;hello&quot;, 3), &quot;hel&quot;);
+    check_eq!(truncate_chars(&quot;hello&quot;, 10), &quot;hello&quot;);
+    check_eq!(truncate_chars(&quot;héllo&quot;, 2), &quot;hé&quot;);
+    check_eq!(truncate_chars(&quot;🦀🦀🦀&quot;, 1), &quot;🦀&quot;);
+    check_eq!(truncate_chars(&quot;abc&quot;, 0), &quot;&quot;);
+    check_eq!(truncate_chars(&quot;&quot;, 5), &quot;&quot;);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(truncate_chars(&quot;hello&quot;, 3), &quot;hel&quot;);</code></li><li><code>check_eq!(truncate_chars(&quot;hello&quot;, 10), &quot;hello&quot;);</code></li><li><code>check_eq!(truncate_chars(&quot;héllo&quot;, 2), &quot;hé&quot;);</code></li><li><code>check_eq!(truncate_chars(&quot;🦀🦀🦀&quot;, 1), &quot;🦀&quot;);</code></li><li><code>check_eq!(truncate_chars(&quot;abc&quot;, 0), &quot;&quot;);</code></li><li><code>check_eq!(truncate_chars(&quot;&quot;, 5), &quot;&quot;);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">truncate_chars</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="s">"hel"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">truncate_chars</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">),</span><span class="w"> </span><span class="s">"hello"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">truncate_chars</span><span class="p">(</span><span class="s">"héllo"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="s">"hé"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">truncate_chars</span><span class="p">(</span><span class="s">"🦀🦀🦀"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="s">"🦀"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">truncate_chars</span><span class="p">(</span><span class="s">"abc"</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">truncate_chars</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(truncate_chars(&quot;hello&quot;, 3), &quot;hel&quot;);
+    check_eq!(truncate_chars(&quot;hello&quot;, 10), &quot;hello&quot;);
+    check_eq!(truncate_chars(&quot;héllo&quot;, 2), &quot;hé&quot;);
+    check_eq!(truncate_chars(&quot;🦀🦀🦀&quot;, 1), &quot;🦀&quot;);
+    check_eq!(truncate_chars(&quot;abc&quot;, 0), &quot;&quot;);
+    check_eq!(truncate_chars(&quot;&quot;, 5), &quot;&quot;);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">truncate_chars</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">max</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">char_indices</span><span class="p">().</span><span class="n">nth</span><span class="p">(</span><span class="n">max</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">((</span><span class="n">byte_index</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">))</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">s</span><span class="p">[</span><span class="o">..</span><span class="n">byte_index</span><span class="p">],</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">None</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn truncate_chars(s: &amp;str, max: usize) -&gt; &amp;str {
+    match s.char_indices().nth(max) {
+        Some((byte_index, _)) =&gt; &amp;s[..byte_index],
+        None =&gt; s,
+    }
+}</textarea></div><ul>
+<li><strong>L2</strong> <code>char_indices()</code> yields <code>(byte offset, char)</code> pairs; <code>nth(max)</code> skips to the char at position <code>max</code> — the first one that should be cut off.</li>
+<li><strong>L3</strong> Its byte offset is exactly where the kept part ends, and it's guaranteed to be a char boundary. The starter treated <code>max</code> as a byte count: <code>"héllo"</code> with 2 cut through the middle of <code>é</code> and <strong>panicked</strong>, and for ASCII text it only worked by accident.</li>
+<li><strong>L4</strong> Fewer than <code>max + 1</code> chars: return everything.</li>
+</ul></div></details></div>
+<h2 id="7-4-a-text-processing-toolkit"><a class="anchor" href="#7-4-a-text-processing-toolkit">#</a>7.4 A text-processing toolkit</h2>
+<p>Most text work combines a few dozen methods. All the searching and splitting methods return borrowed <code>&amp;str</code> slices; only transformations that change the text (<code>replace</code>, <code>to_uppercase</code>, <code>repeat</code>) allocate a new <code>String</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Methods</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>split</td>
+<td><code>split(',')</code>, <code>split_whitespace()</code>, <code>lines()</code>, <code>split_once('=')</code>, <code>splitn(2, ':')</code>, <code>rsplit</code></td>
+</tr>
+<tr>
+<td>trim</td>
+<td><code>trim()</code>, <code>trim_start()</code>, <code>trim_end_matches('/')</code>, <code>strip_prefix("0x")</code>, <code>strip_suffix</code></td>
+</tr>
+<tr>
+<td>search</td>
+<td><code>contains("ab")</code>, <code>starts_with</code>, <code>ends_with</code>, <code>find</code>, <code>rfind</code>, <code>matches("a").count()</code></td>
+</tr>
+<tr>
+<td>transform</td>
+<td><code>replace("a", "b")</code>, <code>to_uppercase()</code>, <code>to_lowercase()</code>, <code>repeat(3)</code></td>
+</tr>
+<tr>
+<td>convert</td>
+<td><code>"42".parse::&lt;i32&gt;()</code>, <code>n.to_string()</code>, <code>s.chars().rev().collect::&lt;String&gt;()</code></td>
+</tr>
+<tr>
+<td>build</td>
+<td><code>String::with_capacity</code>, <code>push</code>, <code>push_str</code>, <code>write!</code>, <code>[a, b].join(", ")</code>, <code>collect::&lt;String&gt;()</code></td>
+</tr>
+</tbody>
+</table>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">csv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"name, age, city</span><span class="se">\n</span><span class="s">Ada, 36, London</span><span class="se">\n</span><span class="s">Linus,  54 ,Helsinki</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">csv</span><span class="p">.</span><span class="n">lines</span><span class="p">().</span><span class="n">enumerate</span><span class="p">().</span><span class="n">skip</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">fields</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="sc">','</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">f</span><span class="o">|</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">trim</span><span class="p">()).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">age</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fields</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">parse</span><span class="p">().</span><span class="n">expect</span><span class="p">(</span><span class="s">"age must be a number"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"row {n}: {} is {age} and lives in {}"</span><span class="p">,</span><span class="w"> </span><span class="n">fields</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">fields</span><span class="p">[</span><span class="mi">2</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"/usr/local/bin/"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">parts</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">path</span><span class="p">.</span><span class="n">trim_matches</span><span class="p">(</span><span class="sc">'/'</span><span class="p">).</span><span class="n">split</span><span class="p">(</span><span class="sc">'/'</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{parts:?} -&gt; {}"</span><span class="p">,</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="s">" &gt; "</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"timeout=30s"</span><span class="p">.</span><span class="n">split_once</span><span class="p">(</span><span class="sc">'='</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{key} is {}"</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="n">strip_suffix</span><span class="p">(</span><span class="sc">'s'</span><span class="p">).</span><span class="n">unwrap_or</span><span class="p">(</span><span class="n">value</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"stressed"</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">rev</span><span class="p">().</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{reversed} {}"</span><span class="p">,</span><span class="w"> </span><span class="s">"ab"</span><span class="p">.</span><span class="n">repeat</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="n">replace</span><span class="p">(</span><span class="s">"ba"</span><span class="p">,</span><span class="w"> </span><span class="s">"-"</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let csv = &quot;name, age, city\nAda, 36, London\nLinus,  54 ,Helsinki\n&quot;;
+    for (n, line) in csv.lines().enumerate().skip(1) {
+        let fields: Vec&lt;&amp;str&gt; = line.split(&#x27;,&#x27;).map(|f| f.trim()).collect();
+        let age: u32 = fields[1].parse().expect(&quot;age must be a number&quot;);
+        println!(&quot;row {n}: {} is {age} and lives in {}&quot;, fields[0], fields[2]);
+    }
+    let path = &quot;/usr/local/bin/&quot;;
+    let parts: Vec&lt;&amp;str&gt; = path.trim_matches(&#x27;/&#x27;).split(&#x27;/&#x27;).collect();
+    println!(&quot;{parts:?} -&gt; {}&quot;, parts.join(&quot; &gt; &quot;));
+    if let Some((key, value)) = &quot;timeout=30s&quot;.split_once(&#x27;=&#x27;) {
+        println!(&quot;{key} is {}&quot;, value.strip_suffix(&#x27;s&#x27;).unwrap_or(value));
+    }
+    let reversed: String = &quot;stressed&quot;.chars().rev().collect();
+    println!(&quot;{reversed} {}&quot;, &quot;ab&quot;.repeat(3).replace(&quot;ba&quot;, &quot;-&quot;));
+}</textarea></div>
+<div class="quiz" data-qid="07-slices-and-strings-q7" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Which of these allocates a new <code>String</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q7"><span class="opt-text"><code>s.trim()</code></span></label><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q7"><span class="opt-text"><code>s.split(',').next()</code></span></label><label class="opt" data-correct="1"><input type="radio" name="07-slices-and-strings-q7"><span class="opt-text"><code>s.replace("a", "b")</code></span></label><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q7"><span class="opt-text"><code>s.strip_prefix("x")</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Trimming, splitting and stripping only narrow the view; replacing changes the text, so it needs new storage.</p></div></div>
+<div class="quiz" data-qid="07-slices-and-strings-q8" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which expressions evaluate to <code>Some(("k", "v=w"))</code>?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q8"><span class="opt-text"><code>"k=v=w".split_once('=')</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="07-slices-and-strings-q8"><span class="opt-text"><code>"k=v=w".rsplit_once('=')</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q8"><span class="opt-text"><code>"k=v=w".split_once("=")</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="07-slices-and-strings-q8"><span class="opt-text"><code>"k=v=w".split('=').next()</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>rsplit_once</code> splits at the last <code>=</code>, giving <code>("k=v", "w")</code>; <code>split('=').next()</code> returns only <code>Some("k")</code>.</p></div></div>
+<div class="exercise" data-eid="07-slices-and-strings-ex4"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Run-length encoding</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn rle(s: &amp;str) -&gt; String</code> that compresses runs of the same character: each run becomes the character followed by its length, with the length omitted when it's 1. <code>"aaabccdddd"</code> becomes <code>"a3bc2d4"</code>. It must work for any Unicode characters. Use <code>s.chars()</code> and keep the current char and its count.</p></div><textarea class="ex-starter" hidden>fn rle(s: &amp;str) -&gt; String {
+    let bytes = s.as_bytes();
+    let mut out = String::new();
+    let mut i = 0;
+    while i &lt; bytes.len() {
+        let mut j = i;
+        while j &lt; bytes.len() &amp;&amp; bytes[j] == bytes[i] {
+            j += 1;
+        }
+        out.push(bytes[i] as char);
+        out.push_str(&amp;(j - i).to_string());
+        i = j;
+    }
+    out
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(rle(&quot;aaabccdddd&quot;), &quot;a3bc2d4&quot;);
+    check_eq!(rle(&quot;abc&quot;), &quot;abc&quot;);
+    check_eq!(rle(&quot;&quot;), &quot;&quot;);
+    check_eq!(rle(&quot;ééé🦀🦀x&quot;), &quot;é3🦀2x&quot;);
+    check_eq!(rle(&quot;zzzzzzzzzzzz&quot;), &quot;z12&quot;);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(rle(&quot;aaabccdddd&quot;), &quot;a3bc2d4&quot;);</code></li><li><code>check_eq!(rle(&quot;abc&quot;), &quot;abc&quot;);</code></li><li><code>check_eq!(rle(&quot;&quot;), &quot;&quot;);</code></li><li><code>check_eq!(rle(&quot;ééé🦀🦀x&quot;), &quot;é3🦀2x&quot;);</code></li><li><code>check_eq!(rle(&quot;zzzzzzzzzzzz&quot;), &quot;z12&quot;);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">rle</span><span class="p">(</span><span class="s">"aaabccdddd"</span><span class="p">),</span><span class="w"> </span><span class="s">"a3bc2d4"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">rle</span><span class="p">(</span><span class="s">"abc"</span><span class="p">),</span><span class="w"> </span><span class="s">"abc"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">rle</span><span class="p">(</span><span class="s">""</span><span class="p">),</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">rle</span><span class="p">(</span><span class="s">"ééé🦀🦀x"</span><span class="p">),</span><span class="w"> </span><span class="s">"é3🦀2x"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">rle</span><span class="p">(</span><span class="s">"zzzzzzzzzzzz"</span><span class="p">),</span><span class="w"> </span><span class="s">"z12"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(rle(&quot;aaabccdddd&quot;), &quot;a3bc2d4&quot;);
+    check_eq!(rle(&quot;abc&quot;), &quot;abc&quot;);
+    check_eq!(rle(&quot;&quot;), &quot;&quot;);
+    check_eq!(rle(&quot;ééé🦀🦀x&quot;), &quot;é3🦀2x&quot;);
+    check_eq!(rle(&quot;zzzzzzzzzzzz&quot;), &quot;z12&quot;);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">rle</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">chars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">chars</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">current</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chars</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">chars</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">push_run</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">current</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">push_run</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">current</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">push_run</span><span class="p">(</span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="kt">char</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">c</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">out</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="o">&amp;</span><span class="n">count</span><span class="p">.</span><span class="n">to_string</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn rle(s: &amp;str) -&gt; String {
+    let mut out = String::new();
+    let mut chars = s.chars();
+    let Some(mut current) = chars.next() else {
+        return out;
+    };
+    let mut count = 1;
+    for c in chars {
+        if c == current {
+            count += 1;
+        } else {
+            push_run(&amp;mut out, current, count);
+            current = c;
+            count = 1;
+        }
+    }
+    push_run(&amp;mut out, current, count);
+    out
+}
+
+fn push_run(out: &amp;mut String, c: char, count: usize) {
+    out.push(c);
+    if count &gt; 1 {
+        out.push_str(&amp;count.to_string());
+    }
+}</textarea></div><ul>
+<li><strong>L3–L6</strong> Take the first character; for an empty string there's nothing to encode. <code>let … else</code> binds the pattern or runs the <code>else</code> block, which must leave the function.</li>
+<li><strong>L8–L16</strong> Extend the current run, or flush it and start a new one when the character changes.</li>
+<li><strong>L17</strong> The last run is flushed after the loop: forgetting this is the classic bug in run-length encoders.</li>
+<li><strong>L21–L26</strong> A helper that writes one run, borrowing the output mutably. The starter worked on <strong>bytes</strong>: <code>'é'</code> is two bytes, and <code>bytes[i] as char</code> turned each byte into an unrelated Latin-1 character, scrambling the text. It also always wrote the count, even for runs of 1.</li>
+</ul></div></details></div>
+<h2 id="7-5-bytes-and-other-string-types"><a class="anchor" href="#7-5-bytes-and-other-string-types">#</a>7.5 Bytes and other string types</h2>
+<p>Not all text is UTF-8, and not all bytes are text. Rust keeps the types separate:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Holds</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;[u8]</code>, <code>Vec&lt;u8&gt;</code></td>
+<td>arbitrary bytes</td>
+<td>file contents, network data, binary formats</td>
+</tr>
+<tr>
+<td><code>b"GET"</code></td>
+<td>a byte-string literal, type <code>&amp;[u8; 3]</code></td>
+<td>protocols, magic numbers</td>
+</tr>
+<tr>
+<td><code>&amp;str</code>, <code>String</code></td>
+<td>valid UTF-8</td>
+<td>text</td>
+</tr>
+<tr>
+<td><code>&amp;OsStr</code>, <code>OsString</code></td>
+<td>whatever the OS uses for names</td>
+<td>file names, environment variables</td>
+</tr>
+<tr>
+<td><code>&amp;Path</code>, <code>PathBuf</code></td>
+<td>an <code>OsStr</code> with path methods</td>
+<td>file system paths (Module 26)</td>
+</tr>
+<tr>
+<td><code>&amp;CStr</code>, <code>CString</code></td>
+<td>NUL-terminated bytes</td>
+<td>calling C code (Module 23)</td>
+</tr>
+</tbody>
+</table>
+<p>Converting bytes to text must check the UTF-8 encoding:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">good</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mh">0x52</span><span class="p">,</span><span class="w"> </span><span class="mh">0x75</span><span class="p">,</span><span class="w"> </span><span class="mh">0x73</span><span class="p">,</span><span class="w"> </span><span class="mh">0x74</span><span class="p">];</span><span class="w">                 </span><span class="c1">// "Rust"</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mh">0x52</span><span class="p">,</span><span class="w"> </span><span class="mh">0xFF</span><span class="p">,</span><span class="w"> </span><span class="mh">0x73</span><span class="p">,</span><span class="w"> </span><span class="mh">0x74</span><span class="p">];</span><span class="w">                  </span><span class="c1">// 0xFF is never valid UTF-8</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="kt">str</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="o">&amp;</span><span class="n">good</span><span class="p">));</span><span class="w">            </span><span class="c1">// Ok("Rust"), borrows</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="kt">str</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="o">&amp;</span><span class="n">bad</span><span class="p">).</span><span class="n">is_err</span><span class="p">());</span><span class="w">    </span><span class="c1">// the error says where it failed</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from_utf8_lossy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">bad</span><span class="p">));</span><span class="w">           </span><span class="c1">// replaces bad bytes with U+FFFD �</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">owned</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="n">good</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span><span class="w">   </span><span class="c1">// takes the Vec, no copy</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{owned} {:?}"</span><span class="p">,</span><span class="w"> </span><span class="s">"héllo"</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="s">b"GET /index.html"</span><span class="p">.</span><span class="n">starts_with</span><span class="p">(</span><span class="s">b"GET"</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let good = vec![0x52, 0x75, 0x73, 0x74];                 // &quot;Rust&quot;
+    let bad = vec![0x52, 0xFF, 0x73, 0x74];                  // 0xFF is never valid UTF-8
+    println!(&quot;{:?}&quot;, std::str::from_utf8(&amp;good));            // Ok(&quot;Rust&quot;), borrows
+    println!(&quot;{:?}&quot;, std::str::from_utf8(&amp;bad).is_err());    // the error says where it failed
+    println!(&quot;{}&quot;, String::from_utf8_lossy(&amp;bad));           // replaces bad bytes with U+FFFD �
+    let owned: String = String::from_utf8(good).unwrap();   // takes the Vec, no copy
+    println!(&quot;{owned} {:?}&quot;, &quot;héllo&quot;.as_bytes());
+    println!(&quot;{}&quot;, b&quot;GET /index.html&quot;.starts_with(b&quot;GET&quot;));
+}</textarea></div>
+<div class="quiz" data-qid="07-slices-and-strings-q9" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What does <code>String::from_utf8_lossy(&amp;[0x61, 0xFF])</code> return?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q9"><span class="opt-text">An error</span></label><label class="opt" data-correct="1"><input type="radio" name="07-slices-and-strings-q9"><span class="opt-text"><code>"a�"</code>, with the invalid byte replaced by U+FFFD</span></label><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q9"><span class="opt-text"><code>"a"</code></span></label><label class="opt" data-correct="0"><input type="radio" name="07-slices-and-strings-q9"><span class="opt-text">It panics</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Use <code>from_utf8</code> when invalid input should be an error, and <code>from_utf8_lossy</code> when you just need something printable.</p></div></div>
+<div class="quiz" data-qid="07-slices-and-strings-q10" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q10"><span class="opt-text"><code>String::from_utf8(v)</code> reuses the vector's buffer when the bytes are valid</span></label><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q10"><span class="opt-text"><code>b"abc"</code> is a byte array, not a <code>&amp;str</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="07-slices-and-strings-q10"><span class="opt-text">Every <code>&amp;[u8]</code> can be used as a <code>&amp;str</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="07-slices-and-strings-q10"><span class="opt-text">File names on some operating systems aren't valid UTF-8, which is why <code>OsStr</code> exists</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Linux file names are arbitrary bytes (except <code>/</code> and NUL); Windows names are 16-bit units that may be unpaired surrogates.</p></div></div>
+<div class="exercise" data-eid="07-slices-and-strings-ex5"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Parse an HTTP header line</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Network data arrives as bytes. Write <code>fn parse_header(line: &amp;[u8]) -&gt; Option&lt;(&amp;str, &amp;str)&gt;</code> that takes one header line such as <code>b"Content-Type: text/html\r\n"</code>, removes a trailing <code>\r\n</code> or <code>\n</code>, checks that the rest is valid UTF-8 (<code>std::str::from_utf8(…).ok()?</code>), splits at the first <code>:</code>, and returns the trimmed name and value as slices of the input. A line without <code>:</code>, or with an empty name, gives <code>None</code>.</p></div><textarea class="ex-starter" hidden>fn parse_header(line: &amp;[u8]) -&gt; Option&lt;(&amp;str, &amp;str)&gt; {
+    let text = std::str::from_utf8(line).ok()?;
+    let (name, value) = text.split_once(&#x27;:&#x27;)?;
+    Some((name, value))
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(parse_header(b&quot;Content-Type: text/html\r\n&quot;), Some((&quot;Content-Type&quot;, &quot;text/html&quot;)));
+    check_eq!(parse_header(b&quot;Host:example.com\n&quot;), Some((&quot;Host&quot;, &quot;example.com&quot;)));
+    check_eq!(parse_header(b&quot;X-Time: 12:30:00&quot;), Some((&quot;X-Time&quot;, &quot;12:30:00&quot;)));
+    check_eq!(parse_header(b&quot;no colon here\r\n&quot;), None);
+    check_eq!(parse_header(b&quot;: value&quot;), None);
+    check_eq!(parse_header(b&quot;Bad: \xFF\xFE\r\n&quot;), None);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(parse_header(b&quot;Content-Type: text/html\r\n&quot;), Some((&quot;Content-Type&quot;, &quot;text/html&quot;)));</code></li><li><code>check_eq!(parse_header(b&quot;Host:example.com\n&quot;), Some((&quot;Host&quot;, &quot;example.com&quot;)));</code></li><li><code>check_eq!(parse_header(b&quot;X-Time: 12:30:00&quot;), Some((&quot;X-Time&quot;, &quot;12:30:00&quot;)));</code></li><li><code>check_eq!(parse_header(b&quot;no colon here\r\n&quot;), None);</code></li><li><code>check_eq!(parse_header(b&quot;: value&quot;), None);</code></li><li><code>check_eq!(parse_header(b&quot;Bad: \xFF\xFE\r\n&quot;), None);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_header</span><span class="p">(</span><span class="s">b"Content-Type: text/html</span><span class="se">\r\n</span><span class="s">"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="s">"Content-Type"</span><span class="p">,</span><span class="w"> </span><span class="s">"text/html"</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_header</span><span class="p">(</span><span class="s">b"Host:example.com</span><span class="se">\n</span><span class="s">"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="s">"Host"</span><span class="p">,</span><span class="w"> </span><span class="s">"example.com"</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_header</span><span class="p">(</span><span class="s">b"X-Time: 12:30:00"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="s">"X-Time"</span><span class="p">,</span><span class="w"> </span><span class="s">"12:30:00"</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_header</span><span class="p">(</span><span class="s">b"no colon here</span><span class="se">\r\n</span><span class="s">"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_header</span><span class="p">(</span><span class="s">b": value"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse_header</span><span class="p">(</span><span class="s">b"Bad: </span><span class="se">\xFF\xFE\r\n</span><span class="s">"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(parse_header(b&quot;Content-Type: text/html\r\n&quot;), Some((&quot;Content-Type&quot;, &quot;text/html&quot;)));
+    check_eq!(parse_header(b&quot;Host:example.com\n&quot;), Some((&quot;Host&quot;, &quot;example.com&quot;)));
+    check_eq!(parse_header(b&quot;X-Time: 12:30:00&quot;), Some((&quot;X-Time&quot;, &quot;12:30:00&quot;)));
+    check_eq!(parse_header(b&quot;no colon here\r\n&quot;), None);
+    check_eq!(parse_header(b&quot;: value&quot;), None);
+    check_eq!(parse_header(b&quot;Bad: \xFF\xFE\r\n&quot;), None);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">parse_header</span><span class="p">(</span><span class="n">line</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="p">(</span><span class="o">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="n">strip_suffix</span><span class="p">(</span><span class="s">b"</span><span class="se">\n</span><span class="s">"</span><span class="p">).</span><span class="n">unwrap_or</span><span class="p">(</span><span class="n">line</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="n">strip_suffix</span><span class="p">(</span><span class="s">b"</span><span class="se">\r</span><span class="s">"</span><span class="p">).</span><span class="n">unwrap_or</span><span class="p">(</span><span class="n">line</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="kt">str</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="n">line</span><span class="p">).</span><span class="n">ok</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">split_once</span><span class="p">(</span><span class="sc">':'</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">trim</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Some</span><span class="p">((</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="n">trim</span><span class="p">()))</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn parse_header(line: &amp;[u8]) -&gt; Option&lt;(&amp;str, &amp;str)&gt; {
+    let line = line.strip_suffix(b&quot;\n&quot;).unwrap_or(line);
+    let line = line.strip_suffix(b&quot;\r&quot;).unwrap_or(line);
+    let text = std::str::from_utf8(line).ok()?;
+    let (name, value) = text.split_once(&#x27;:&#x27;)?;
+    let name = name.trim();
+    if name.is_empty() {
+        return None;
+    }
+    Some((name, value.trim()))
+}</textarea></div><ul>
+<li><strong>L2–L3</strong> Strip the line ending at the <strong>byte</strong> level; slices of <code>u8</code> have the same <code>strip_suffix</code> as <code>str</code>. Removing <code>\n</code> and then <code>\r</code> handles both <code>\r\n</code> and a bare <code>\n</code>.</li>
+<li><strong>L4</strong> Validate UTF-8; <code>?</code> turns a failed check into <code>None</code>. The result borrows the input bytes.</li>
+<li><strong>L5</strong> Split at the first colon, so values like times can contain colons.</li>
+<li><strong>L6–L9</strong> Trim and validate the name. The starter didn't strip the line ending or trim, so it returned <code>" text/html\r\n"</code> as the value.</li>
+</ul></div></details></div>
+<h2 id="module-project-a-zero-copy-text-analyser"><a class="anchor" href="#module-project-a-zero-copy-text-analyser">#</a>Module project: a zero-copy text analyser</h2>
+<p><strong>Goal.</strong> Analyse a passage of text — counts of bytes, characters, words, lines and sentences; the most frequent words; the longest words; and every line containing a search term — <strong>without copying the text</strong>: words are <code>&amp;str</code> slices into the original, and only the case-folded keys used for counting are allocated. Every function takes <code>&amp;str</code> and returns borrowed results whose lifetimes are tied to the input.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">collections</span><span class="p">::</span><span class="n">HashMap</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">TEXT</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"The crab walked along the shore. The tide was low, and the crab was happy!</span>
+</span><span class="ln"><span class="s">Did the gull see the crab? The gull saw everything: the shore, the tide, the crab.</span>
+</span><span class="ln"><span class="s">Crabs are not fish; a crab walks sideways."</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">words</span><span class="p">(</span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">text</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="o">|</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="kt">char</span><span class="o">|</span><span class="w"> </span><span class="o">!</span><span class="n">c</span><span class="p">.</span><span class="n">is_alphanumeric</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="sc">'\''</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="o">!</span><span class="n">w</span><span class="p">.</span><span class="n">is_empty</span><span class="p">())</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">collect</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">sentence_count</span><span class="p">(</span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">text</span><span class="p">.</span><span class="n">split</span><span class="p">([</span><span class="sc">'.'</span><span class="p">,</span><span class="w"> </span><span class="sc">'!'</span><span class="p">,</span><span class="w"> </span><span class="sc">'?'</span><span class="p">]).</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">trim</span><span class="p">().</span><span class="n">is_empty</span><span class="p">()).</span><span class="n">count</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">frequencies</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ws</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="o">&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="p">(</span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">counts</span><span class="p">:</span><span class="w"> </span><span class="nc">HashMap</span><span class="o">&lt;</span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HashMap</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">ws</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="o">*</span><span class="n">counts</span><span class="p">.</span><span class="n">entry</span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">to_lowercase</span><span class="p">()).</span><span class="n">or_insert</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="p">(</span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">counts</span><span class="p">.</span><span class="n">into_iter</span><span class="p">().</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">list</span><span class="p">.</span><span class="n">sort_by</span><span class="p">(</span><span class="o">|</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="mf">1.</span><span class="n">cmp</span><span class="p">(</span><span class="o">&amp;</span><span class="n">a</span><span class="p">.</span><span class="mi">1</span><span class="p">).</span><span class="n">then</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="mf">0.</span><span class="n">cmp</span><span class="p">(</span><span class="o">&amp;</span><span class="n">b</span><span class="p">.</span><span class="mi">0</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">list</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">longest</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ws</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="o">&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">],</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">sorted</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ws</span><span class="p">.</span><span class="n">to_vec</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">sorted</span><span class="p">.</span><span class="n">sort_by</span><span class="p">(</span><span class="o">|</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">count</span><span class="p">().</span><span class="n">cmp</span><span class="p">(</span><span class="o">&amp;</span><span class="n">a</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">count</span><span class="p">()).</span><span class="n">then</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">cmp</span><span class="p">(</span><span class="n">b</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">sorted</span><span class="p">.</span><span class="n">dedup</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">sorted</span><span class="p">.</span><span class="n">truncate</span><span class="p">(</span><span class="n">n</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">sorted</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">lines_containing</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">needle</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">needle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">needle</span><span class="p">.</span><span class="n">to_lowercase</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">text</span><span class="p">.</span><span class="n">lines</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">enumerate</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="n">to_lowercase</span><span class="p">().</span><span class="n">contains</span><span class="p">(</span><span class="o">&amp;</span><span class="n">needle</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="n">trim</span><span class="p">()))</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">collect</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">ws</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">(</span><span class="n">TEXT</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"bytes: {}  chars: {}  words: {}  lines: {}  sentences: {}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">             </span><span class="n">TEXT</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">TEXT</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">count</span><span class="p">(),</span><span class="w"> </span><span class="n">ws</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">TEXT</span><span class="p">.</span><span class="n">lines</span><span class="p">().</span><span class="n">count</span><span class="p">(),</span><span class="w"> </span><span class="n">sentence_count</span><span class="p">(</span><span class="n">TEXT</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">most frequent:"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">frequencies</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ws</span><span class="p">).</span><span class="n">iter</span><span class="p">().</span><span class="n">take</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  {word:&lt;8} {}"</span><span class="p">,</span><span class="w"> </span><span class="s">"#"</span><span class="p">.</span><span class="n">repeat</span><span class="p">(</span><span class="o">*</span><span class="n">n</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">longest: {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">longest</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ws</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">lines mentioning 'gull':"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">lines_containing</span><span class="p">(</span><span class="n">TEXT</span><span class="p">,</span><span class="w"> </span><span class="s">"GULL"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"  {n}: {line}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ws</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">TEXT</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">the first word {first:?} is a view into TEXT at byte offset {offset}, not a copy"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::collections::HashMap;
+
+const TEXT: &amp;str = &quot;The crab walked along the shore. The tide was low, and the crab was happy!
+Did the gull see the crab? The gull saw everything: the shore, the tide, the crab.
+Crabs are not fish; a crab walks sideways.&quot;;
+
+fn words(text: &amp;str) -&gt; Vec&lt;&amp;str&gt; {
+    text.split(|c: char| !c.is_alphanumeric() &amp;&amp; c != &#x27;\&#x27;&#x27;)
+        .filter(|w| !w.is_empty())
+        .collect()
+}
+
+fn sentence_count(text: &amp;str) -&gt; usize {
+    text.split([&#x27;.&#x27;, &#x27;!&#x27;, &#x27;?&#x27;]).filter(|s| !s.trim().is_empty()).count()
+}
+
+fn frequencies&lt;&#x27;a&gt;(ws: &amp;[&amp;&#x27;a str]) -&gt; Vec&lt;(String, usize)&gt; {
+    let mut counts: HashMap&lt;String, usize&gt; = HashMap::new();
+    for w in ws {
+        *counts.entry(w.to_lowercase()).or_insert(0) += 1;
+    }
+    let mut list: Vec&lt;(String, usize)&gt; = counts.into_iter().collect();
+    list.sort_by(|a, b| b.1.cmp(&amp;a.1).then(a.0.cmp(&amp;b.0)));
+    list
+}
+
+fn longest&lt;&#x27;a&gt;(ws: &amp;[&amp;&#x27;a str], n: usize) -&gt; Vec&lt;&amp;&#x27;a str&gt; {
+    let mut sorted: Vec&lt;&amp;&#x27;a str&gt; = ws.to_vec();
+    sorted.sort_by(|a, b| b.chars().count().cmp(&amp;a.chars().count()).then(a.cmp(b)));
+    sorted.dedup();
+    sorted.truncate(n);
+    sorted
+}
+
+fn lines_containing&lt;&#x27;a&gt;(text: &amp;&#x27;a str, needle: &amp;str) -&gt; Vec&lt;(usize, &amp;&#x27;a str)&gt; {
+    let needle = needle.to_lowercase();
+    text.lines()
+        .enumerate()
+        .filter(|(_, line)| line.to_lowercase().contains(&amp;needle))
+        .map(|(i, line)| (i + 1, line.trim()))
+        .collect()
+}
+
+fn main() {
+    let ws = words(TEXT);
+    println!(&quot;bytes: {}  chars: {}  words: {}  lines: {}  sentences: {}&quot;,
+             TEXT.len(), TEXT.chars().count(), ws.len(), TEXT.lines().count(), sentence_count(TEXT));
+
+    println!(&quot;\nmost frequent:&quot;);
+    for (word, n) in frequencies(&amp;ws).iter().take(5) {
+        println!(&quot;  {word:&lt;8} {}&quot;, &quot;#&quot;.repeat(*n));
+    }
+
+    println!(&quot;\nlongest: {:?}&quot;, longest(&amp;ws, 4));
+
+    println!(&quot;\nlines mentioning &#x27;gull&#x27;:&quot;);
+    for (n, line) in lines_containing(TEXT, &quot;GULL&quot;) {
+        println!(&quot;  {n}: {line}&quot;);
+    }
+
+    let first = ws[0];
+    let offset = first.as_ptr() as usize - TEXT.as_ptr() as usize;
+    println!(&quot;\nthe first word {first:?} is a view into TEXT at byte offset {offset}, not a copy&quot;);
+}</textarea></div>
+<ul>
+<li><strong>L1</strong> <code>HashMap</code> counts the words; Module 12 covers it properly.</li>
+<li><strong>L3–L5</strong> A string literal spanning three lines; it lives in the program's read-only data for the whole run.</li>
+<li><strong>L7–L11</strong> <code>split</code> with a closure splits at every character that isn't a letter, digit or apostrophe; empty pieces (between <code>.</code> and the next word) are filtered out. The result is a <code>Vec&lt;&amp;str&gt;</code> of slices into <code>text</code>: no word is copied. The output type borrows from the input — the elision rule from §6.4.</li>
+<li><strong>L13–L15</strong> <code>split</code> also accepts an array of chars. Sentences are the non-blank pieces between <code>.</code>, <code>!</code> and <code>?</code>.</li>
+<li><strong>L17–L25</strong> Counting needs a case-insensitive key ("The" and "the" are one word), so this is where allocation happens: <code>to_lowercase()</code> creates a <code>String</code> per word. <code>entry(…).or_insert(0)</code> gets the counter, creating it if needed. The list is sorted by count (descending) and then alphabetically, so the output is deterministic.</li>
+<li><strong>L27–L33</strong> <code>ws.to_vec()</code> copies the <strong>slices</strong> (16 bytes each), not the text. Sorting by character count, then alphabetically, and <code>dedup</code> removes adjacent duplicates. The explicit <code>'a</code> says the returned words borrow from the same text as the input words (Module 11 explains annotations).</li>
+<li><strong>L35–L42</strong> Search line by line, case-insensitively; <code>enumerate</code> provides line numbers, <code>trim</code> returns a narrowed slice.</li>
+<li><strong>L45–L47</strong> The headline numbers. <code>len()</code> counts bytes and <code>chars().count()</code> counts characters; they're equal here only because the text is plain ASCII.</li>
+<li><strong>L49–L52</strong> The five most frequent words, with a bar of <code>#</code>s for each.</li>
+<li><strong>L56–L59</strong> Every line mentioning the search term, with its number.</li>
+<li><strong>L61–L63</strong> The proof of zero copying: the address of the first word is inside <code>TEXT</code>'s own bytes, at offset 0.</li>
+</ul>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">bytes: 200  chars: 200  words: 39  lines: 3  sentences: 5
+</span><span class="ln">
+</span><span class="ln">most frequent:
+</span><span class="ln">  the      ##########
+</span><span class="ln">  crab     #####
+</span><span class="ln">  gull     ##
+</span><span class="ln">  shore    ##
+</span><span class="ln">  tide     ##
+</span><span class="ln">
+</span><span class="ln">longest: ["everything", "sideways", "walked", "Crabs"]
+</span><span class="ln">
+</span><span class="ln">lines mentioning 'gull':
+</span><span class="ln">  2: Did the gull see the crab? The gull saw everything: the shore, the tide, the crab.
+</span><span class="ln">
+</span><span class="ln">the first word "The" is a view into TEXT at byte offset 0, not a copy
+</span></code></pre><textarea class="raw" hidden>bytes: 200  chars: 200  words: 39  lines: 3  sentences: 5
+
+most frequent:
+  the      ##########
+  crab     #####
+  gull     ##
+  shore    ##
+  tide     ##
+
+longest: [&quot;everything&quot;, &quot;sideways&quot;, &quot;walked&quot;, &quot;Crabs&quot;]
+
+lines mentioning &#x27;gull&#x27;:
+  2: Did the gull see the crab? The gull saw everything: the shore, the tide, the crab.
+
+the first word &quot;The&quot; is a view into TEXT at byte offset 0, not a copy</textarea></div></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="07-slices-and-strings">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="06-borrowing-and-references.html">← 06. ★ Borrowing and References</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
