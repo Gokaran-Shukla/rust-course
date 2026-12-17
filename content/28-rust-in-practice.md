@@ -466,6 +466,66 @@ Which testing techniques suit a file-format parser particularly well?
 > Parsers face untrusted input, where generated inputs find what humans don't think of.
 :::
 
+:::exercise Round-trip property for run-length encoding
+Implement run-length encoding `fn encode(s: &[u8]) -> Vec<(u8, u8)>` (byte, run length 1–255; runs longer than 255 are split) and `fn decode(runs: &[(u8, u8)]) -> Vec<u8>`. The tests check the **property** `decode(encode(x)) == x` on 500 pseudo-random inputs (drawn from a small alphabet so long runs occur), plus the invariant that adjacent runs of the same byte only occur after a run of 255.
+```rust starter
+fn encode(s: &[u8]) -> Vec<(u8, u8)> {
+    let mut out: Vec<(u8, u8)> = Vec::new();
+    for &b in s {
+        match out.last_mut() {
+            Some((last, n)) if *last == b => *n += 1,
+            _ => out.push((b, 1)),
+        }
+    }
+    out
+}
+
+fn decode(runs: &[(u8, u8)]) -> Vec<u8> {
+    runs.iter().flat_map(|&(b, n)| std::iter::repeat(b).take(n as usize - 1)).collect()
+}
+```
+```rust solution
+fn encode(s: &[u8]) -> Vec<(u8, u8)> {
+    let mut out: Vec<(u8, u8)> = Vec::new();
+    for &b in s {
+        match out.last_mut() {
+            Some((last, n)) if *last == b && *n < 255 => *n += 1,
+            _ => out.push((b, 1)),
+        }
+    }
+    out
+}
+
+fn decode(runs: &[(u8, u8)]) -> Vec<u8> {
+    runs.iter().flat_map(|&(b, n)| std::iter::repeat(b).take(n as usize)).collect()
+}
+```
+```rust tests
+fn property_holds() -> bool {
+    let mut seed: u64 = 0x2545F4914F6CDD1D;
+    let mut next = move || { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; seed };
+    for _ in 0..500 {
+        let len = (next() % 700) as usize;
+        let x: Vec<u8> = (0..len).map(|_| if next() % 10 < 8 { b'a' } else { b'a' + (next() % 3) as u8 }).collect();
+        let runs = encode(&x);
+        let ok_runs = runs.windows(2).all(|w| w[0].0 != w[1].0 || w[0].1 == 255);
+        if decode(&runs) != x || !ok_runs || runs.iter().any(|r| r.1 == 0) { return false; }
+    }
+    true
+}
+
+fn main() {
+    check!(property_holds());
+    check_eq!(encode(b"aaab"), vec![(b'a', 3), (b'b', 1)]);
+    check_eq!(encode(&[7u8; 300]), vec![(7, 255), (7, 45)]);
+    check_eq!(decode(&[]), Vec::<u8>::new());
+    cm::done();
+}
+```
+- **L1–L10** Extend the current run while the byte matches **and** the counter has room; otherwise start a new run. The starter had no limit, so a 256th repetition overflowed the `u8` counter (a panic in debug builds, silent wrap-around in release) — exactly the kind of edge case random inputs find and hand-picked examples miss.
+- **L12–L14** Expand each run with `repeat(b).take(n)`. The starter's `n - 1` dropped one byte per run; the round-trip property catches it immediately, without anyone having to think of that specific test.
+:::
+
 ## 28.5 The ecosystem
 
 | Need | Crates |
@@ -543,6 +603,57 @@ Where is `no_std` Rust used?
 - [x] Portable computational libraries that also run in WebAssembly
 - [ ] Only in unsafe code
 > Most `no_std` code is entirely safe.
+:::
+
+:::exercise Formatting without the standard library
+In `no_std` code there's no `String` and no `format!`. Write `fn fmt_i32(n: i32, buf: &mut [u8; 11]) -> &str` that writes the decimal representation of `n` into the end of `buf` and returns it as a `&str` borrowed from `buf`, using only `core` features: no heap allocation, no `to_string`. It must handle `0`, negative numbers and `i32::MIN` (whose absolute value doesn't fit in an `i32`).
+```rust starter
+fn fmt_i32(n: i32, buf: &mut [u8; 11]) -> &str {
+    let mut v = n.abs();
+    let mut i = buf.len();
+    while v > 0 {
+        i -= 1;
+        buf[i] = b'0' + (v % 10) as u8;
+        v /= 10;
+    }
+    core::str::from_utf8(&buf[i..]).unwrap()
+}
+```
+```rust solution
+fn fmt_i32(n: i32, buf: &mut [u8; 11]) -> &str {
+    let mut v = n.unsigned_abs();
+    let mut i = buf.len();
+    loop {
+        i -= 1;
+        buf[i] = b'0' + (v % 10) as u8;
+        v /= 10;
+        if v == 0 { break; }
+    }
+    if n < 0 {
+        i -= 1;
+        buf[i] = b'-';
+    }
+    core::str::from_utf8(&buf[i..]).unwrap()
+}
+```
+```rust tests
+fn main() {
+    let mut b = [0u8; 11];
+    check_eq!(fmt_i32(0, &mut b), "0");
+    check_eq!(fmt_i32(1234, &mut b), "1234");
+    check_eq!(fmt_i32(-56, &mut b), "-56");
+    check_eq!(fmt_i32(i32::MAX, &mut b), "2147483647");
+    check_eq!(fmt_i32(i32::MIN, &mut b), "-2147483648");
+    let all_ok = [-1000, -9, 7, 10, 99999].iter().all(|&n| fmt_i32(n, &mut b) == n.to_string());
+    check!(all_ok);
+    cm::done();
+}
+```
+- **L1** The returned `&str` borrows from `buf` (lifetime elision ties them together), so no allocation is needed. 11 bytes fit the longest value, `-2147483648`.
+- **L2** `unsigned_abs` returns the magnitude as a `u32`, which can hold 2147483648. The starter's `abs()` overflows (and panics in debug builds) for `i32::MIN`.
+- **L4–L9** Produce digits from least to most significant, filling the buffer backwards. A `loop` with the test at the end always emits at least one digit, so `0` prints as `"0"`; the starter's `while v > 0` printed nothing for zero and also dropped the minus sign.
+- **L10–L13** Prepend the sign for negative numbers.
+- **L14** The bytes are ASCII digits and `-`, so they are valid UTF-8 and `from_utf8` can't fail; `core::str` works without `std`. (Embedded code often uses `from_utf8_unchecked` here, with a `// SAFETY:` comment.)
 :::
 
 ## Module project: a production-style command-line tool
