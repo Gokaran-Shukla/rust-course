@@ -28,7 +28,7 @@
   <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
 </header>
 <div class="layout">
-  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class="active"><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class="active"><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
   <main class="content" id="main">
 <article class="module" data-module="03-expressions-and-control-flow">
   <div class="module-hero">
@@ -51,7 +51,7 @@
 </span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">doubled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w">            </span><span class="c1">// a statement inside the block</span>
 </span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">doubled</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"big"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"small"</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// the block's value</span>
 </span><span class="ln"><span class="w">    </span><span class="p">};</span>
-</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">nothing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="p">};</span><span class="w">           </span><span class="c1">// ends with `;` so the value is ()</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">nothing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"side effect"</span><span class="p">);</span><span class="w"> </span><span class="p">};</span><span class="w">   </span><span class="c1">// ends with `;` so the value is ()</span>
 </span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{category} {nothing:?}"</span><span class="p">);</span>
 </span><span class="ln"><span class="p">}</span>
 </span></code></pre><textarea class="raw" hidden>fn main() {
@@ -60,7 +60,7 @@
         let doubled = x * 2;            // a statement inside the block
         if doubled &gt; 10 { &quot;big&quot; } else { &quot;small&quot; }   // the block&#x27;s value
     };
-    let nothing = { x + 1; };           // ends with `;` so the value is ()
+    let nothing = { println!(&quot;side effect&quot;); };   // ends with `;` so the value is ()
     println!(&quot;{category} {nothing:?}&quot;);
 }</textarea></div>
 <figure class="diagram dg-flow"><div class="svgbox"><svg class="dg" viewBox="0 0 397 114" width="397" role="img"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs><rect class="ffile" x="10" y="10" width="190" height="38" rx="6"/><text class="ffile-t" x="105" y="34" text-anchor="middle">{ stmt; stmt; expr }</text><line class="farrow" x1="203" y1="29" x2="227" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="232.0" y="10" width="133" height="38" rx="20"/><text class="fproc-t" x="298" y="34" text-anchor="middle">value of expr</text><rect class="ffile" x="10" y="66" width="198" height="38" rx="6"/><text class="ffile-t" x="109" y="90" text-anchor="middle">{ stmt; stmt; expr; }</text><line class="farrow" x1="211" y1="85" x2="235" y2="85" marker-end="url(#ah)"/><rect class="fproc" x="240.2" y="66" width="70" height="38" rx="20"/><text class="fproc-t" x="275" y="90" text-anchor="middle">()</text></svg></div><figcaption>Where a value comes from: the last expression of a block flows out of it; a semicolon turns an expression into a statement, and the block's value becomes ()</figcaption></figure>
@@ -744,7 +744,7 @@ fn roman_to_int(s: &amp;str) -&gt; u32 {
 </span><span class="ln"><span class="w">        </span><span class="p">}</span>
 </span><span class="ln"><span class="w">    </span><span class="p">};</span>
 </span><span class="ln"><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">changed_at</span><span class="w"> </span><span class="p">{</span>
-</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">gen</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"population first changed at generation {gen}"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"population first changed at generation {g}"</span><span class="p">),</span>
 </span><span class="ln"><span class="w">        </span><span class="nb">None</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"population stayed at {start} for 200 generations"</span><span class="p">),</span>
 </span><span class="ln"><span class="w">    </span><span class="p">}</span>
 </span><span class="ln"><span class="p">}</span>
@@ -830,7 +830,7 @@ fn main() {
         }
     };
     match changed_at {
-        Some(gen) =&gt; println!(&quot;population first changed at generation {gen}&quot;),
+        Some(g) =&gt; println!(&quot;population first changed at generation {g}&quot;),
         None =&gt; println!(&quot;population stayed at {start} for 200 generations&quot;),
     }
 }</textarea></div>
@@ -840,14 +840,14 @@ fn main() {
 <li><strong>L7–L8</strong> The eight neighbour offsets come from two small arrays; <code>-1i32</code> makes their type signed.</li>
 <li><strong>L9–L11</strong> Skip the cell itself.</li>
 <li><strong>L12–L13</strong> Wrap around the edges: <code>rem_euclid</code> maps −1 to <code>ROWS − 1</code> and <code>ROWS</code> to 0 (plain <code>%</code> would give −1 for −1). The conversions to <code>i32</code> and back are needed because array indices must be <code>usize</code>, which can't be negative.</li>
-<li><strong>L22</strong> Each generation is computed into a <strong>new</strong> grid: updating in place would let already-updated cells affect their neighbours.</li>
-<li><strong>L25–L29</strong> The rules as one <code>match</code> on a tuple. <code>(true, 2) | (true, 3)</code> combines two patterns; the wildcard covers everything else, making the <code>match</code> exhaustive.</li>
-<li><strong>L35–L45</strong> Counting live cells. <code>for &amp;cell in row</code> destructures each <code>&amp;bool</code> to a plain <code>bool</code>.</li>
-<li><strong>L47–L53</strong> Printing: <code>row.iter().map(…).collect()</code> turns the row into a <code>String</code> of block characters (iterators are Module 14).</li>
-<li><strong>L56–L62</strong> Start from an empty grid and set the cells of the two patterns.</li>
-<li><strong>L64–L67</strong> Show three generations; <code>grid = step(&amp;grid)</code> replaces the whole array.</li>
-<li><strong>L69–L80</strong> A <code>loop</code> whose <code>break</code> value is an <code>Option&lt;u32&gt;</code>: <code>Some(generation)</code> when the population changes, <code>None</code> after a 200-generation limit.</li>
-<li><strong>L81–L84</strong> <code>match</code> on the result, with each case named.</li>
+<li><strong>L23</strong> Each generation is computed into a <strong>new</strong> grid: updating in place would let already-updated cells affect their neighbours.</li>
+<li><strong>L26–L30</strong> The rules as one <code>match</code> on a tuple. <code>(true, 2) | (true, 3)</code> combines two patterns; the wildcard covers everything else, making the <code>match</code> exhaustive.</li>
+<li><strong>L36–L46</strong> Counting live cells. <code>for &amp;cell in row</code> destructures each <code>&amp;bool</code> to a plain <code>bool</code>.</li>
+<li><strong>L48–L54</strong> Printing: <code>row.iter().map(…).collect()</code> turns the row into a <code>String</code> of block characters (iterators are Module 14).</li>
+<li><strong>L57–L63</strong> Start from an empty grid and set the cells of the two patterns.</li>
+<li><strong>L65–L68</strong> Show three generations; <code>grid = step(&amp;grid)</code> replaces the whole array.</li>
+<li><strong>L70–L81</strong> A <code>loop</code> whose <code>break</code> value is an <code>Option&lt;u32&gt;</code>: <code>Some(generation)</code> when the population changes, <code>None</code> after a 200-generation limit.</li>
+<li><strong>L82–L85</strong> <code>match</code> on the result, with each case named. Generation 52 is when the glider, travelling diagonally around the torus, crashes into the blinker.</li>
 </ul>
 <p>Output (generations 0–2; the glider moves down and right while the blinker flips):</p>
 <div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">generation 0: 8 alive
@@ -889,7 +889,7 @@ fn main() {
 </span><span class="ln">  ····················
 </span><span class="ln">  ····················
 </span><span class="ln">  ····················
-</span><span class="ln">population first changed at generation 24
+</span><span class="ln">population first changed at generation 52
 </span></code></pre><textarea class="raw" hidden>generation 0: 8 alive
   ·█··················
   ··█·················
@@ -929,9 +929,9 @@ generation 2: 8 alive
   ····················
   ····················
   ····················
-population first changed at generation 24</textarea></div></div></details>
+population first changed at generation 52</textarea></div></div></details>
   <div class="module-done"><button class="btn" id="mark-done" data-mod="03-expressions-and-control-flow">Mark module as completed ✓</button></div>
-  <nav class="prevnext"><a class="prev" href="02-data-in-memory.html">← 02. Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</a><a class="next" href="../progress.html">See your progress →</a></nav>
+  <nav class="prevnext"><a class="prev" href="02-data-in-memory.html">← 02. Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</a><a class="next" href="04-functions-and-the-stack.html">04. Functions and the Call Stack →</a></nav>
 </article></main>
 </div>
 <div id="toast" class="toast" hidden></div>
