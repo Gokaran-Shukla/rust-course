@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>★ Lifetimes · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="../modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="../modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class="active"><a href="../modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="11-lifetimes">
+  <div class="module-hero">
+    <div class="kicker">Module 11 <span class="pill focus">★★★ Essential</span><span class="pill">⏱ 12 h</span><span class="pill">10 quizzes</span><span class="pill">5 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>★ Lifetimes</h1>
+    <p class="lede">How the compiler proves that references never outlive their data. What a lifetime is and what annotations do (and don&#x27;t) mean; lifetime parameters on functions and which input an output borrows from; the three elision rules that make most annotations unnecessary; structs and impl blocks that hold references; &#x27;static, T: &#x27;a bounds, and when to choose owned data instead. Project: a zero-copy JSON parser whose values borrow from the input text.</p>
+    <div class="mod-score" data-mod="11-lifetimes"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#11-1-what-a-lifetime-is">11.1 What a lifetime is</a></li><li><a href="#11-2-lifetime-parameters-in-functions">11.2 Lifetime parameters in functions</a></li><li><a href="#11-3-lifetime-elision">11.3 Lifetime elision</a></li><li><a href="#11-4-structs-that-hold-references">11.4 Structs that hold references</a></li><li><a href="#11-5-static-bounds-and-when-to-own-instead">11.5 &#x27;static, bounds, and when to own instead</a></li><li><a href="#module-project-a-zero-copy-json-parser">Module project: a zero-copy JSON parser</a></li></ol></details>
+  <p>Every reference in Rust has a <strong>lifetime</strong>: the region of the program during which it's valid. The borrow checker already checks lifetimes in every function you've written; you just haven't had to write them down, because the compiler infers them inside function bodies. <strong>Lifetime annotations</strong> become necessary at boundaries — function signatures and type definitions — where the compiler needs you to state how the lifetimes of inputs and outputs relate.</p>
+<p>The single most important fact: <strong>annotations don't change how long anything lives</strong>. They describe relationships so the compiler can check them.</p>
+<h2 id="11-1-what-a-lifetime-is"><a class="anchor" href="#11-1-what-a-lifetime-is">#</a>11.1 What a lifetime is</h2>
+<div class="code runnable" data-lang="rust" data-mode="error"><div class="code-head"><span class="code-label">Rust · does not compile, on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">outer</span><span class="p">;</span><span class="w">                  </span><span class="c1">// ---------+-- 'outer: where `outer` is used</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span><span class="w">                           </span><span class="c1">//          |</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">              </span><span class="c1">// -+-- 'x  |</span>
+</span><span class="ln"><span class="w">        </span><span class="n">outer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">x</span><span class="p">;</span><span class="w">             </span><span class="c1">//  |       |</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w">                           </span><span class="c1">// -+       |   x is dropped here</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{outer}"</span><span class="p">);</span><span class="w">        </span><span class="c1">//          |   but outer is still used</span>
+</span><span class="ln"><span class="p">}</span><span class="w">                               </span><span class="c1">// ---------+</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let outer;                  // ---------+-- &#x27;outer: where `outer` is used
+    {                           //          |
+        let x = 5;              // -+-- &#x27;x  |
+        outer = &amp;x;             //  |       |
+    }                           // -+       |   x is dropped here
+    println!(&quot;{outer}&quot;);        //          |   but outer is still used
+}                               // ---------+</textarea></div>
+<p>The reference stored in <code>outer</code> is used in a region (<code>'outer</code>) that extends past the end of <code>x</code>'s life (<code>'x</code>). A reference's lifetime must fit inside the lifetime of what it points to, so this is rejected. Making <code>x</code> live longer, or not using <code>outer</code> after the block, fixes it.</p>
+<p>Lifetimes are named with a leading apostrophe: <code>'a</code>, <code>'b</code>, <code>'src</code>. A type like <code>&amp;'a str</code> reads "a reference to a <code>str</code> that is valid for at least the region <code>'a</code>".</p>
+<div class="quiz" data-qid="11-lifetimes-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What does writing <code>&amp;'a str</code> in a function signature do at run time?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q1"><span class="opt-text">Extends the string's life until <code>'a</code> ends</span></label><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q1"><span class="opt-text">Adds a run-time check</span></label><label class="opt" data-correct="1"><input type="radio" name="11-lifetimes-q1"><span class="opt-text">Nothing: lifetimes exist only at compile time, to let the borrow checker verify the code</span></label><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q1"><span class="opt-text">Copies the string</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Lifetimes are erased before code generation. They have zero run-time cost.</p></div></div>
+<div class="quiz" data-qid="11-lifetimes-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about lifetimes are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q2"><span class="opt-text">Every reference has a lifetime, whether or not it's written</span></label><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q2"><span class="opt-text">A reference's lifetime must not extend beyond the life of its referent</span></label><label class="opt" data-correct="0"><input type="checkbox" name="11-lifetimes-q2"><span class="opt-text">Annotating a longer lifetime makes a value live longer</span></label><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q2"><span class="opt-text">Inside function bodies, lifetimes are inferred</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Annotations can only describe what's already true; if they claim something false, the program doesn't compile.</p></div></div>
+<div class="exercise" data-eid="11-lifetimes-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">The first sentence</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn first_sentence(text: &amp;str) -&gt; &amp;str</code> returning the first sentence of <code>text</code> — up to and including the first <code>.</code>, <code>!</code> or <code>?</code> — with surrounding whitespace trimmed; if there's no terminator, the whole trimmed text. The result must be a slice of the input (no <code>String</code>). No lifetime annotation is needed: with one reference input, the output borrows from it.</p></div><textarea class="ex-starter" hidden>fn first_sentence(text: &amp;str) -&gt; &amp;str {
+    match text.find(&#x27;.&#x27;) {
+        Some(i) =&gt; &amp;text[..i],
+        None =&gt; text,
+    }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(first_sentence(&quot;Hello there. How are you?&quot;), &quot;Hello there.&quot;);
+    check_eq!(first_sentence(&quot;  Stop! Now.&quot;), &quot;Stop!&quot;);
+    check_eq!(first_sentence(&quot;Really? Yes.&quot;), &quot;Really?&quot;);
+    check_eq!(first_sentence(&quot;no terminator &quot;), &quot;no terminator&quot;);
+    check_eq!(first_sentence(&quot;&quot;), &quot;&quot;);
+    let owned = String::from(&quot;Ownership. Borrowing.&quot;);
+    let s = first_sentence(&amp;owned);
+    check!(s.as_ptr() == owned.as_ptr());
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(first_sentence(&quot;Hello there. How are you?&quot;), &quot;Hello there.&quot;);</code></li><li><code>check_eq!(first_sentence(&quot;  Stop! Now.&quot;), &quot;Stop!&quot;);</code></li><li><code>check_eq!(first_sentence(&quot;Really? Yes.&quot;), &quot;Really?&quot;);</code></li><li><code>check_eq!(first_sentence(&quot;no terminator &quot;), &quot;no terminator&quot;);</code></li><li><code>check_eq!(first_sentence(&quot;&quot;), &quot;&quot;);</code></li><li><code>check!(s.as_ptr() == owned.as_ptr());</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">first_sentence</span><span class="p">(</span><span class="s">"Hello there. How are you?"</span><span class="p">),</span><span class="w"> </span><span class="s">"Hello there."</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">first_sentence</span><span class="p">(</span><span class="s">"  Stop! Now."</span><span class="p">),</span><span class="w"> </span><span class="s">"Stop!"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">first_sentence</span><span class="p">(</span><span class="s">"Really? Yes."</span><span class="p">),</span><span class="w"> </span><span class="s">"Really?"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">first_sentence</span><span class="p">(</span><span class="s">"no terminator "</span><span class="p">),</span><span class="w"> </span><span class="s">"no terminator"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">first_sentence</span><span class="p">(</span><span class="s">""</span><span class="p">),</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">owned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Ownership. Borrowing."</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first_sentence</span><span class="p">(</span><span class="o">&amp;</span><span class="n">owned</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">owned</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(first_sentence(&quot;Hello there. How are you?&quot;), &quot;Hello there.&quot;);
+    check_eq!(first_sentence(&quot;  Stop! Now.&quot;), &quot;Stop!&quot;);
+    check_eq!(first_sentence(&quot;Really? Yes.&quot;), &quot;Really?&quot;);
+    check_eq!(first_sentence(&quot;no terminator &quot;), &quot;no terminator&quot;);
+    check_eq!(first_sentence(&quot;&quot;), &quot;&quot;);
+    let owned = String::from(&quot;Ownership. Borrowing.&quot;);
+    let s = first_sentence(&amp;owned);
+    check!(s.as_ptr() == owned.as_ptr());
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">first_sentence</span><span class="p">(</span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">trim</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">find</span><span class="p">([</span><span class="sc">'.'</span><span class="p">,</span><span class="w"> </span><span class="sc">'!'</span><span class="p">,</span><span class="w"> </span><span class="sc">'?'</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">text</span><span class="p">[</span><span class="o">..=</span><span class="n">i</span><span class="p">],</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">None</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">text</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn first_sentence(text: &amp;str) -&gt; &amp;str {
+    let text = text.trim();
+    match text.find([&#x27;.&#x27;, &#x27;!&#x27;, &#x27;?&#x27;]) {
+        Some(i) =&gt; &amp;text[..=i],
+        None =&gt; text,
+    }
+}</textarea></div><ul>
+<li><strong>L2</strong> Trimming produces a narrower view; nothing is copied.</li>
+<li><strong>L3</strong> <code>find</code> accepts an array of chars and finds the first of any of them. The starter looked only for <code>.</code>.</li>
+<li><strong>L4</strong> <code>..=i</code> includes the terminator itself. <code>find</code> returns a byte index, and since <code>.</code>, <code>!</code> and <code>?</code> are single-byte characters, <code>i + 1</code> is guaranteed to be a char boundary. The starter dropped the full stop.</li>
+<li><strong>L5</strong> No terminator: the whole (trimmed) text.</li>
+</ul></div></details></div>
+<h2 id="11-2-lifetime-parameters-in-functions"><a class="anchor" href="#11-2-lifetime-parameters-in-functions">#</a>11.2 Lifetime parameters in functions</h2>
+<p>When a function returns a reference and has <strong>more than one</strong> reference input, the compiler can't guess which input the result borrows from:</p>
+<div class="code runnable" data-lang="rust" data-mode="error"><div class="code-head"><span class="code-label">Rust · does not compile, on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">longest</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">longest</span><span class="p">(</span><span class="s">"abc"</span><span class="p">,</span><span class="w"> </span><span class="s">"de"</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn longest(a: &amp;str, b: &amp;str) -&gt; &amp;str {
+    if a.len() &gt;= b.len() { a } else { b }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, longest(&quot;abc&quot;, &quot;de&quot;));
+}</textarea></div>
+<p>You state the relationship with a <strong>generic lifetime parameter</strong>:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">longest</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"a long string"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">s2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"short"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">longest</span><span class="p">(</span><span class="o">&amp;</span><span class="n">s1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">s2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"inside: {result}"</span><span class="p">);</span><span class="w">        </span><span class="c1">// fine: both s1 and s2 are alive here</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// println!("outside: {result}");        // error E0597: s2 doesn't live long enough</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn longest&lt;&#x27;a&gt;(a: &amp;&#x27;a str, b: &amp;&#x27;a str) -&gt; &amp;&#x27;a str {
+    if a.len() &gt;= b.len() { a } else { b }
+}
+
+fn main() {
+    let s1 = String::from(&quot;a long string&quot;);
+    let result;
+    {
+        let s2 = String::from(&quot;short&quot;);
+        result = longest(&amp;s1, &amp;s2);
+        println!(&quot;inside: {result}&quot;);        // fine: both s1 and s2 are alive here
+    }
+    // println!(&quot;outside: {result}&quot;);        // error E0597: s2 doesn&#x27;t live long enough
+}</textarea></div>
+<p><code>&lt;'a&gt;</code> declares a lifetime parameter, and the signature says: <em>for some region <code>'a</code> during which both inputs are valid, the output is valid for <code>'a</code> too</em>. At the call site, the compiler picks <code>'a</code> as the <strong>overlap</strong> of the two arguments' lifetimes — here, the inner block — so <code>result</code> can't be used after <code>s2</code> dies, even though at run time it happens to point to <code>s1</code>. The signature is the contract; the body must obey it, and callers can rely on it without looking inside.</p>
+<p>When the output only ever comes from one input, say so — that frees the other argument from the constraint:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">prefix_of</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">sep</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// the result borrows only from text</span>
+</span><span class="ln"><span class="w">    </span><span class="n">text</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="n">sep</span><span class="p">).</span><span class="n">next</span><span class="p">().</span><span class="n">unwrap_or</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"key=value"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">sep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"="</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prefix_of</span><span class="p">(</span><span class="o">&amp;</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">sep</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w">                                    </span><span class="c1">// sep is gone, but p doesn't borrow from it</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{p}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn prefix_of&lt;&#x27;a&gt;(text: &amp;&#x27;a str, sep: &amp;str) -&gt; &amp;&#x27;a str {   // the result borrows only from text
+    text.split(sep).next().unwrap_or(text)
+}
+
+fn main() {
+    let text = String::from(&quot;key=value&quot;);
+    let p;
+    {
+        let sep = String::from(&quot;=&quot;);
+        p = prefix_of(&amp;text, &amp;sep);
+    }                                    // sep is gone, but p doesn&#x27;t borrow from it
+    println!(&quot;{p}&quot;);
+}</textarea></div>
+<div class="quiz" data-qid="11-lifetimes-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>For <code>fn longest&lt;'a&gt;(a: &amp;'a str, b: &amp;'a str) -&gt; &amp;'a str</code>, how long can the result be used?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q3"><span class="opt-text">As long as <code>a</code> lives</span></label><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q3"><span class="opt-text">As long as <code>b</code> lives</span></label><label class="opt" data-correct="1"><input type="radio" name="11-lifetimes-q3"><span class="opt-text">Only while <strong>both</strong> <code>a</code> and <code>b</code> are still alive</span></label><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q3"><span class="opt-text">Forever</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The compiler chooses <code>'a</code> to fit inside both arguments' lifetimes.</p></div></div>
+<div class="quiz" data-qid="11-lifetimes-q4" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which signatures compile as written?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q4"><span class="opt-text"><code>fn f&lt;'a&gt;(x: &amp;'a str, y: &amp;str) -&gt; &amp;'a str { x }</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="11-lifetimes-q4"><span class="opt-text"><code>fn f&lt;'a&gt;(x: &amp;'a str, y: &amp;str) -&gt; &amp;'a str { y }</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q4"><span class="opt-text"><code>fn f(x: &amp;str) -&gt; &amp;str { x }</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="11-lifetimes-q4"><span class="opt-text"><code>fn f(x: &amp;str, y: &amp;str) -&gt; &amp;str { x }</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Returning <code>y</code> contradicts the signature (its lifetime is unrelated to <code>'a</code>); the last one needs an annotation because there are two inputs.</p></div></div>
+<div class="exercise" data-eid="11-lifetimes-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">The longer word</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn longer&lt;'a&gt;(a: &amp;'a str, b: &amp;'a str) -&gt; &amp;'a str</code> returning whichever word has <strong>more characters</strong> (not bytes); on a tie, return <code>a</code>. The tests compare <code>"日本"</code> (2 chars, 6 bytes) with <code>"abc"</code> (3 chars, 3 bytes).</p></div><textarea class="ex-starter" hidden>fn longer&lt;&#x27;a&gt;(a: &amp;&#x27;a str, b: &amp;&#x27;a str) -&gt; &amp;&#x27;a str {
+    if a.len() &gt;= b.len() { a } else { b }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(longer(&quot;abc&quot;, &quot;de&quot;), &quot;abc&quot;);
+    check_eq!(longer(&quot;日本&quot;, &quot;abc&quot;), &quot;abc&quot;);
+    check_eq!(longer(&quot;ab&quot;, &quot;cd&quot;), &quot;ab&quot;);
+    check_eq!(longer(&quot;&quot;, &quot;x&quot;), &quot;x&quot;);
+    let a = String::from(&quot;owned&quot;);
+    let r = longer(&amp;a, &quot;literal&quot;);
+    check_eq!(r, &quot;literal&quot;);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(longer(&quot;abc&quot;, &quot;de&quot;), &quot;abc&quot;);</code></li><li><code>check_eq!(longer(&quot;日本&quot;, &quot;abc&quot;), &quot;abc&quot;);</code></li><li><code>check_eq!(longer(&quot;ab&quot;, &quot;cd&quot;), &quot;ab&quot;);</code></li><li><code>check_eq!(longer(&quot;&quot;, &quot;x&quot;), &quot;x&quot;);</code></li><li><code>check_eq!(r, &quot;literal&quot;);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">longer</span><span class="p">(</span><span class="s">"abc"</span><span class="p">,</span><span class="w"> </span><span class="s">"de"</span><span class="p">),</span><span class="w"> </span><span class="s">"abc"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">longer</span><span class="p">(</span><span class="s">"日本"</span><span class="p">,</span><span class="w"> </span><span class="s">"abc"</span><span class="p">),</span><span class="w"> </span><span class="s">"abc"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">longer</span><span class="p">(</span><span class="s">"ab"</span><span class="p">,</span><span class="w"> </span><span class="s">"cd"</span><span class="p">),</span><span class="w"> </span><span class="s">"ab"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">longer</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="s">"x"</span><span class="p">),</span><span class="w"> </span><span class="s">"x"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"owned"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">longer</span><span class="p">(</span><span class="o">&amp;</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="s">"literal"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="s">"literal"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(longer(&quot;abc&quot;, &quot;de&quot;), &quot;abc&quot;);
+    check_eq!(longer(&quot;日本&quot;, &quot;abc&quot;), &quot;abc&quot;);
+    check_eq!(longer(&quot;ab&quot;, &quot;cd&quot;), &quot;ab&quot;);
+    check_eq!(longer(&quot;&quot;, &quot;x&quot;), &quot;x&quot;);
+    let a = String::from(&quot;owned&quot;);
+    let r = longer(&amp;a, &quot;literal&quot;);
+    check_eq!(r, &quot;literal&quot;);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">longer</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">count</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">count</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn longer&lt;&#x27;a&gt;(a: &amp;&#x27;a str, b: &amp;&#x27;a str) -&gt; &amp;&#x27;a str {
+    if a.chars().count() &gt;= b.chars().count() { a } else { b }
+}</textarea></div><ul>
+<li><strong>L1</strong> Both inputs and the output share <code>'a</code>: the result may be either input, so it can only be used while both are valid. In the last test, a <code>&amp;String</code> and a <code>&amp;'static str</code> are passed; <code>'a</code> becomes the shorter of the two (the life of <code>a</code>).</li>
+<li><strong>L2</strong> <code>chars().count()</code> counts characters; <code>len()</code> counts bytes. The starter called <code>"日本"</code> (6 bytes) longer than <code>"abc"</code>.</li>
+</ul></div></details></div>
+<h2 id="11-3-lifetime-elision"><a class="anchor" href="#11-3-lifetime-elision">#</a>11.3 Lifetime elision</h2>
+<p>Most functions need no annotations because of three <strong>elision rules</strong>, applied to function signatures:</p>
+<ol>
+<li>Each reference <strong>parameter</strong> gets its own lifetime: <code>fn f(a: &amp;T, b: &amp;U)</code> means <code>fn f&lt;'a, 'b&gt;(a: &amp;'a T, b: &amp;'b U)</code>.</li>
+<li>If there is <strong>exactly one</strong> input lifetime, it's assigned to every output reference: <code>fn f(a: &amp;T) -&gt; &amp;U</code> means <code>-&gt; &amp;'a U</code>.</li>
+<li>If there are several inputs but one of them is <strong><code>&amp;self</code> or <code>&amp;mut self</code></strong>, the output gets <code>self</code>'s lifetime.</li>
+</ol>
+<p>If the rules don't determine every output lifetime, you must write them.</p>
+<table>
+<thead>
+<tr>
+<th>You write</th>
+<th>The compiler reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fn first(s: &amp;str) -&gt; &amp;str</code></td>
+<td><code>fn first&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;'a str</code></td>
+</tr>
+<tr>
+<td><code>fn get(&amp;self, key: &amp;str) -&gt; &amp;V</code></td>
+<td>output borrows from <code>self</code>, not from <code>key</code></td>
+</tr>
+<tr>
+<td><code>fn pair(a: &amp;str, b: &amp;str) -&gt; &amp;str</code></td>
+<td>error: two inputs, no <code>self</code></td>
+</tr>
+<tr>
+<td><code>fn make() -&gt; &amp;str</code></td>
+<td>error: no input to borrow from (did you mean <code>String</code> or <code>&amp;'static str</code>?)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule 3 is a convenient default but occasionally wrong: a method that returns something borrowed from an <em>argument</em> rather than from <code>self</code> must say so explicitly.</p>
+<div class="quiz" data-qid="11-lifetimes-q5" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Under the elision rules, what is the output lifetime of <code>fn find(&amp;self, pattern: &amp;str) -&gt; Option&lt;&amp;str&gt;</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q5"><span class="opt-text">The lifetime of <code>pattern</code></span></label><label class="opt" data-correct="1"><input type="radio" name="11-lifetimes-q5"><span class="opt-text">The lifetime of <code>self</code></span></label><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q5"><span class="opt-text"><code>'static</code></span></label><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q5"><span class="opt-text">It doesn't compile</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Rule 3: with <code>&amp;self</code> among the inputs, outputs borrow from <code>self</code>.</p></div></div>
+<div class="quiz" data-qid="11-lifetimes-q6" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which signatures need explicit lifetime annotations?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q6"><span class="opt-text"><code>fn pick(a: &amp;str, b: &amp;str) -&gt; &amp;str</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="11-lifetimes-q6"><span class="opt-text"><code>fn trim(s: &amp;str) -&gt; &amp;str</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q6"><span class="opt-text"><code>fn new_ref() -&gt; &amp;i32</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="11-lifetimes-q6"><span class="opt-text"><code>fn name(&amp;self) -&gt; &amp;str</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>fn new_ref() -&gt; &amp;i32</code> can't be fixed by annotations alone (except <code>'static</code>): there's nothing to borrow from.</p></div></div>
+<div class="exercise" data-eid="11-lifetimes-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Methods that return borrowed parts</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p><code>struct Doc { text: String }</code> owns its text. Implement <code>fn title(&amp;self) -&gt; &amp;str</code>, returning the first line, trimmed (or <code>""</code> for an empty document), and <code>fn words(&amp;self) -&gt; Vec&lt;&amp;str&gt;</code>, returning the words of the <strong>body</strong> — everything after the first line — split on whitespace. Elision ties both outputs to <code>self</code>, so no annotations are needed.</p></div><textarea class="ex-starter" hidden>struct Doc { text: String }
+
+impl Doc {
+    fn title(&amp;self) -&gt; &amp;str {
+        self.text.lines().next().unwrap()
+    }
+    fn words(&amp;self) -&gt; Vec&lt;&amp;str&gt; {
+        self.text.split_whitespace().collect()
+    }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let d = Doc { text: &quot;  My Title \nfirst words here\n and more &quot;.to_string() };
+    check_eq!(d.title(), &quot;My Title&quot;);
+    check_eq!(d.words(), vec![&quot;first&quot;, &quot;words&quot;, &quot;here&quot;, &quot;and&quot;, &quot;more&quot;]);
+    let e = Doc { text: String::new() };
+    check_eq!(e.title(), &quot;&quot;);
+    check_eq!(e.words(), Vec::&lt;&amp;str&gt;::new());
+    let one = Doc { text: &quot;Only a title&quot;.into() };
+    check_eq!(one.words(), Vec::&lt;&amp;str&gt;::new());
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(d.title(), &quot;My Title&quot;);</code></li><li><code>check_eq!(d.words(), vec![&quot;first&quot;, &quot;words&quot;, &quot;here&quot;, &quot;and&quot;, &quot;more&quot;]);</code></li><li><code>check_eq!(e.title(), &quot;&quot;);</code></li><li><code>check_eq!(e.words(), Vec::&lt;&amp;str&gt;::new());</code></li><li><code>check_eq!(one.words(), Vec::&lt;&amp;str&gt;::new());</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Doc</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="s">"  My Title </span><span class="se">\n</span><span class="s">first words here</span><span class="se">\n</span><span class="s"> and more "</span><span class="p">.</span><span class="n">to_string</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">title</span><span class="p">(),</span><span class="w"> </span><span class="s">"My Title"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">words</span><span class="p">(),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="s">"first"</span><span class="p">,</span><span class="w"> </span><span class="s">"words"</span><span class="p">,</span><span class="w"> </span><span class="s">"here"</span><span class="p">,</span><span class="w"> </span><span class="s">"and"</span><span class="p">,</span><span class="w"> </span><span class="s">"more"</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Doc</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">title</span><span class="p">(),</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">words</span><span class="p">(),</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="p">::</span><span class="n">new</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">one</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Doc</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="s">"Only a title"</span><span class="p">.</span><span class="n">into</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">one</span><span class="p">.</span><span class="n">words</span><span class="p">(),</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="p">::</span><span class="n">new</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let d = Doc { text: &quot;  My Title \nfirst words here\n and more &quot;.to_string() };
+    check_eq!(d.title(), &quot;My Title&quot;);
+    check_eq!(d.words(), vec![&quot;first&quot;, &quot;words&quot;, &quot;here&quot;, &quot;and&quot;, &quot;more&quot;]);
+    let e = Doc { text: String::new() };
+    check_eq!(e.title(), &quot;&quot;);
+    check_eq!(e.words(), Vec::&lt;&amp;str&gt;::new());
+    let one = Doc { text: &quot;Only a title&quot;.into() };
+    check_eq!(one.words(), Vec::&lt;&amp;str&gt;::new());
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Doc</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Doc</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">title</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">lines</span><span class="p">().</span><span class="n">next</span><span class="p">().</span><span class="n">unwrap_or</span><span class="p">(</span><span class="s">""</span><span class="p">).</span><span class="n">trim</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">words</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">split_once</span><span class="p">(</span><span class="sc">'\n'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">((</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">))</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">body</span><span class="p">.</span><span class="n">split_whitespace</span><span class="p">().</span><span class="n">collect</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">None</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Doc { text: String }
+
+impl Doc {
+    fn title(&amp;self) -&gt; &amp;str {
+        self.text.lines().next().unwrap_or(&quot;&quot;).trim()
+    }
+    fn words(&amp;self) -&gt; Vec&lt;&amp;str&gt; {
+        match self.text.split_once(&#x27;\n&#x27;) {
+            Some((_, body)) =&gt; body.split_whitespace().collect(),
+            None =&gt; Vec::new(),
+        }
+    }
+}</textarea></div><ul>
+<li><strong>L5</strong> <code>lines().next()</code> is <code>None</code> for an empty string; <code>unwrap_or("")</code> uses an empty <code>&amp;'static str</code> instead of panicking (the starter's <code>unwrap()</code> panicked). A <code>&amp;'static str</code> can stand in for any shorter lifetime. <code>trim</code> narrows the slice.</li>
+<li><strong>L8–L11</strong> Split off the first line and take the words of the rest; with no newline there is no body. The starter included the title's words. Every returned <code>&amp;str</code> points into <code>self.text</code>, which is exactly what the elided signature promises.</li>
+</ul></div></details></div>
+<h2 id="11-4-structs-that-hold-references"><a class="anchor" href="#11-4-structs-that-hold-references">#</a>11.4 Structs that hold references</h2>
+<p>A struct can hold references, but then it needs a lifetime parameter, and an instance can't outlive the data it borrows. This is how zero-copy parsers, iterators and "views" work:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Tokenizer</span><span class="o">&lt;'</span><span class="na">src</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">src</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w">                     </span><span class="c1">// the unparsed remainder, borrowed from the input</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;'</span><span class="na">src</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Tokenizer</span><span class="o">&lt;'</span><span class="na">src</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">src</span><span class="w"> </span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Tokenizer</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">input</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// The token borrows from the INPUT ('src), not from the tokenizer (&amp;mut self),</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// so tokens remain valid after the tokenizer is gone.</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">next_token</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;'</span><span class="na">src</span><span class="w"> </span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">rest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">rest</span><span class="p">.</span><span class="n">trim_start</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">rest</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">rest</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="kt">char</span><span class="p">::</span><span class="n">is_whitespace</span><span class="p">).</span><span class="n">unwrap_or</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">rest</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">tok</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">rest</span><span class="p">.</span><span class="n">split_at</span><span class="p">(</span><span class="n">end</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">rest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rest</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"let answer = 42 ;"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">tokens</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Tokenizer</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">&amp;</span><span class="n">input</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">tok</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">next_token</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">v</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">tok</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">v</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span><span class="w">                                   </span><span class="c1">// the tokenizer is dropped here…</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{tokens:?}"</span><span class="p">);</span><span class="w">              </span><span class="c1">// …but the tokens borrow from `input`, which is alive</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Tokenizer&lt;&#x27;src&gt; {
+    rest: &amp;&#x27;src str,                     // the unparsed remainder, borrowed from the input
+}
+
+impl&lt;&#x27;src&gt; Tokenizer&lt;&#x27;src&gt; {
+    fn new(input: &amp;&#x27;src str) -&gt; Self {
+        Tokenizer { rest: input }
+    }
+
+    // The token borrows from the INPUT (&#x27;src), not from the tokenizer (&amp;mut self),
+    // so tokens remain valid after the tokenizer is gone.
+    fn next_token(&amp;mut self) -&gt; Option&lt;&amp;&#x27;src str&gt; {
+        self.rest = self.rest.trim_start();
+        if self.rest.is_empty() {
+            return None;
+        }
+        let end = self.rest.find(char::is_whitespace).unwrap_or(self.rest.len());
+        let (tok, rest) = self.rest.split_at(end);
+        self.rest = rest;
+        Some(tok)
+    }
+}
+
+fn main() {
+    let input = String::from(&quot;let answer = 42 ;&quot;);
+    let tokens: Vec&lt;&amp;str&gt; = {
+        let mut t = Tokenizer::new(&amp;input);
+        let mut v = Vec::new();
+        while let Some(tok) = t.next_token() {
+            v.push(tok);
+        }
+        v
+    };                                   // the tokenizer is dropped here…
+    println!(&quot;{tokens:?}&quot;);              // …but the tokens borrow from `input`, which is alive
+}</textarea></div>
+<figure class="diagram custom"><div class="svgbox"><svg class="dg" viewBox="0 0 680 170" width="680" role="img">
+<defs><marker id="ah111" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fA"/></marker></defs>
+<g class="mono sm">
+<text x="20" y="22" class="b">input: String (heap)</text>
+<rect class="boxg" x="20" y="34" width="640" height="30"/>
+<text x="30" y="54">l e t   a n s w e r   =   4 2   ;</text>
+<rect class="boxa" x="20" y="110" width="150" height="34" rx="4"/><text x="95" y="131" text-anchor="middle">Tokenizer.rest</text>
+<rect class="box" x="230" y="110" width="80" height="34" rx="4"/><text x="270" y="131" text-anchor="middle">"let"</text>
+<rect class="box" x="330" y="110" width="80" height="34" rx="4"/><text x="370" y="131" text-anchor="middle">"answer"</text>
+<rect class="box" x="430" y="110" width="80" height="34" rx="4"/><text x="470" y="131" text-anchor="middle">"42"</text>
+</g>
+<path class="lnA" d="M95,110 C95,90 330,95 330,68" fill="none" marker-end="url(#ah111)"/>
+<line class="lnA" x1="270" y1="110" x2="40" y2="68" marker-end="url(#ah111)"/>
+<line class="lnA" x1="370" y1="110" x2="100" y2="68" marker-end="url(#ah111)"/>
+<line class="lnA" x1="470" y1="110" x2="270" y2="68" marker-end="url(#ah111)"/>
+<text x="530" y="131" class="sm t-mut">all: &amp;'src str</text>
+<text x="20" y="164" class="sm t-mut">Dropping the tokenizer doesn't invalidate the tokens; dropping the input String would invalidate all of them.</text>
+</svg></div><figcaption>The tokenizer borrows the input; each token is a slice of the same input. Tokens are tied to 'src, the input's lifetime, not to the tokenizer</figcaption></figure>
+<p>Note the difference between <code>-&gt; Option&lt;&amp;'src str&gt;</code> and an elided <code>-&gt; Option&lt;&amp;str&gt;</code>: by rule 3, the elided version would tie each token to the <code>&amp;mut self</code> borrow, so you couldn't call <code>next_token</code> again while holding a token, and tokens couldn't outlive the tokenizer. Choosing the right lifetime for an output is a real design decision.</p>
+<div class="quiz" data-qid="11-lifetimes-q7" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>In <code>struct View&lt;'a&gt; { data: &amp;'a [u8] }</code>, what does the compiler enforce?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q7"><span class="opt-text">That <code>data</code> is never empty</span></label><label class="opt" data-correct="1"><input type="radio" name="11-lifetimes-q7"><span class="opt-text">That no <code>View</code> value is used after the slice it borrows is freed</span></label><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q7"><span class="opt-text">That <code>View</code> is <code>Copy</code></span></label><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q7"><span class="opt-text">That the slice lives forever</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A struct holding a reference is itself a kind of borrow.</p></div></div>
+<div class="quiz" data-qid="11-lifetimes-q8" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>For <code>impl&lt;'src&gt; Tokenizer&lt;'src&gt; { fn next_token(&amp;mut self) -&gt; Option&lt;&amp;'src str&gt; }</code>, which are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q8"><span class="opt-text">Returned tokens may be kept after the tokenizer is dropped</span></label><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q8"><span class="opt-text">You can call <code>next_token</code> again while holding earlier tokens</span></label><label class="opt" data-correct="0"><input type="checkbox" name="11-lifetimes-q8"><span class="opt-text">The tokens are copied out of the input</span></label><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q8"><span class="opt-text">With the elided signature <code>-&gt; Option&lt;&amp;str&gt;</code>, tokens would be tied to the <code>&amp;mut self</code> borrow instead</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Explicit lifetimes are how you tell the compiler "this output borrows from what the struct borrows, not from the struct itself".</p></div></div>
+<div class="exercise" data-eid="11-lifetimes-ex4"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A word tokenizer</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Implement <code>struct Words&lt;'a&gt; { rest: &amp;'a str }</code> with <code>fn new(s: &amp;'a str) -&gt; Self</code> and <code>fn next_word(&amp;mut self) -&gt; Option&lt;&amp;'a str&gt;</code>, which returns the next run of <strong>alphanumeric</strong> characters, skipping everything else (spaces, punctuation). Words must be slices of the original input with lifetime <code>'a</code>. Use <code>find(|c: char| c.is_alphanumeric())</code> to skip to the start, and <code>find(|c: char| !c.is_alphanumeric())</code> to find the end.</p></div><textarea class="ex-starter" hidden>struct Words&lt;&#x27;a&gt; { rest: &amp;&#x27;a str }
+
+impl&lt;&#x27;a&gt; Words&lt;&#x27;a&gt; {
+    fn new(s: &amp;&#x27;a str) -&gt; Self { Words { rest: s } }
+    fn next_word(&amp;mut self) -&gt; Option&lt;&amp;&#x27;a str&gt; {
+        let rest = self.rest.trim_start();
+        if rest.is_empty() { return None; }
+        let end = rest.find(&#x27; &#x27;).unwrap_or(rest.len());
+        let (w, tail) = rest.split_at(end);
+        self.rest = tail;
+        Some(w)
+    }
+}</textarea><textarea class="ex-tests" hidden>fn collect(s: &amp;str) -&gt; Vec&lt;&amp;str&gt; {
+    let mut w = Words::new(s);
+    let mut out = Vec::new();
+    while let Some(x) = w.next_word() { out.push(x); }
+    out
+}
+
+fn main() {
+    check_eq!(collect(&quot;Hello, world!&quot;), vec![&quot;Hello&quot;, &quot;world&quot;]);
+    check_eq!(collect(&quot;  --rust--is...fun  &quot;), vec![&quot;rust&quot;, &quot;is&quot;, &quot;fun&quot;]);
+    check_eq!(collect(&quot;élan vital 42x&quot;), vec![&quot;élan&quot;, &quot;vital&quot;, &quot;42x&quot;]);
+    check_eq!(collect(&quot;?!&quot;), Vec::&lt;&amp;str&gt;::new());
+    let text = String::from(&quot;keep these words&quot;);
+    let first = { let mut w = Words::new(&amp;text); w.next_word() };
+    check_eq!(first, Some(&quot;keep&quot;));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(collect(&quot;Hello, world!&quot;), vec![&quot;Hello&quot;, &quot;world&quot;]);</code></li><li><code>check_eq!(collect(&quot;  --rust--is...fun  &quot;), vec![&quot;rust&quot;, &quot;is&quot;, &quot;fun&quot;]);</code></li><li><code>check_eq!(collect(&quot;élan vital 42x&quot;), vec![&quot;élan&quot;, &quot;vital&quot;, &quot;42x&quot;]);</code></li><li><code>check_eq!(collect(&quot;?!&quot;), Vec::&lt;&amp;str&gt;::new());</code></li><li><code>check_eq!(first, Some(&quot;keep&quot;));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Words</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">next_word</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">x</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="s">"Hello, world!"</span><span class="p">),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="s">"Hello"</span><span class="p">,</span><span class="w"> </span><span class="s">"world"</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="s">"  --rust--is...fun  "</span><span class="p">),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="s">"rust"</span><span class="p">,</span><span class="w"> </span><span class="s">"is"</span><span class="p">,</span><span class="w"> </span><span class="s">"fun"</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="s">"élan vital 42x"</span><span class="p">),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="s">"élan"</span><span class="p">,</span><span class="w"> </span><span class="s">"vital"</span><span class="p">,</span><span class="w"> </span><span class="s">"42x"</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="s">"?!"</span><span class="p">),</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="p">::</span><span class="n">new</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"keep these words"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Words</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">&amp;</span><span class="n">text</span><span class="p">);</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">next_word</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"keep"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn collect(s: &amp;str) -&gt; Vec&lt;&amp;str&gt; {
+    let mut w = Words::new(s);
+    let mut out = Vec::new();
+    while let Some(x) = w.next_word() { out.push(x); }
+    out
+}
+
+fn main() {
+    check_eq!(collect(&quot;Hello, world!&quot;), vec![&quot;Hello&quot;, &quot;world&quot;]);
+    check_eq!(collect(&quot;  --rust--is...fun  &quot;), vec![&quot;rust&quot;, &quot;is&quot;, &quot;fun&quot;]);
+    check_eq!(collect(&quot;élan vital 42x&quot;), vec![&quot;élan&quot;, &quot;vital&quot;, &quot;42x&quot;]);
+    check_eq!(collect(&quot;?!&quot;), Vec::&lt;&amp;str&gt;::new());
+    let text = String::from(&quot;keep these words&quot;);
+    let first = { let mut w = Words::new(&amp;text); w.next_word() };
+    check_eq!(first, Some(&quot;keep&quot;));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Words</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Words</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Words</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">s</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">next_word</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">rest</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="o">|</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="kt">char</span><span class="o">|</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">is_alphanumeric</span><span class="p">())</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">rest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">rest</span><span class="p">[</span><span class="n">start</span><span class="o">..</span><span class="p">];</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rest</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="o">|</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="kt">char</span><span class="o">|</span><span class="w"> </span><span class="o">!</span><span class="n">c</span><span class="p">.</span><span class="n">is_alphanumeric</span><span class="p">()).</span><span class="n">unwrap_or</span><span class="p">(</span><span class="n">rest</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="p">,</span><span class="w"> </span><span class="n">tail</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rest</span><span class="p">.</span><span class="n">split_at</span><span class="p">(</span><span class="n">end</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">rest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tail</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Words&lt;&#x27;a&gt; { rest: &amp;&#x27;a str }
+
+impl&lt;&#x27;a&gt; Words&lt;&#x27;a&gt; {
+    fn new(s: &amp;&#x27;a str) -&gt; Self {
+        Words { rest: s }
+    }
+    fn next_word(&amp;mut self) -&gt; Option&lt;&amp;&#x27;a str&gt; {
+        let start = self.rest.find(|c: char| c.is_alphanumeric())?;
+        let rest = &amp;self.rest[start..];
+        let end = rest.find(|c: char| !c.is_alphanumeric()).unwrap_or(rest.len());
+        let (word, tail) = rest.split_at(end);
+        self.rest = tail;
+        Some(word)
+    }
+}</textarea></div><ul>
+<li><strong>L1</strong> The struct holds a borrowed slice, so it needs the lifetime parameter <code>'a</code>.</li>
+<li><strong>L3</strong> <code>impl&lt;'a&gt;</code> declares the lifetime for the whole block.</li>
+<li><strong>L8</strong> Skip to the first alphanumeric character; if there is none, <code>?</code> returns <code>None</code>. The starter only skipped whitespace, so punctuation stayed attached to words.</li>
+<li><strong>L9–L11</strong> Find where the word ends. <code>find</code> with a closure tests each character; <code>unwrap_or</code> handles a word at the very end. The starter split only at spaces.</li>
+<li><strong>L12–L13</strong> Advance past the word and return it. The return type <code>&amp;'a str</code> lets the last test keep <code>first</code> after the <code>Words</code> value is dropped.</li>
+</ul></div></details></div>
+<h2 id="11-5-static-bounds-and-when-to-own-instead"><a class="anchor" href="#11-5-static-bounds-and-when-to-own-instead">#</a>11.5 'static, bounds, and when to own instead</h2>
+<p><strong><code>'static</code></strong> is the lifetime of the whole program. String literals are <code>&amp;'static str</code>; so are references to <code>static</code> items. Two different things are often confused:</p>
+<ul>
+<li><strong><code>&amp;'static T</code></strong> — a reference that's valid forever. Rare outside literals and constants.</li>
+<li><strong><code>T: 'static</code></strong> — a <em>bound</em> on a type: "<code>T</code> contains no references that could expire". <code>String</code>, <code>Vec&lt;i32&gt;</code> and <code>i32</code> all satisfy <code>T: 'static</code> (they own their data); <code>&amp;'a str</code> doesn't, unless <code>'a</code> is <code>'static</code>. This bound appears on <code>std::thread::spawn</code> (a thread may outlive the caller, so it can't borrow from the caller's stack — Module 20).</li>
+</ul>
+<p>Similarly, <strong><code>T: 'a</code></strong> means "every reference inside <code>T</code> lives at least as long as <code>'a</code>".</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">fmt</span><span class="p">::</span><span class="n">Display</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">describe</span><span class="o">&lt;</span><span class="n">T</span><span class="p">:</span><span class="w"> </span><span class="nc">Display</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="o">'</span><span class="nb">static</span><span class="o">&gt;</span><span class="p">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">T</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// T must own its data</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">format!</span><span class="p">(</span><span class="s">"&lt;{value}&gt;"</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">owned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"owned"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">describe</span><span class="p">(</span><span class="n">owned</span><span class="p">));</span><span class="w">          </span><span class="c1">// String: 'static ✓</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">describe</span><span class="p">(</span><span class="mi">42</span><span class="p">));</span><span class="w">             </span><span class="c1">// i32: 'static ✓</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">describe</span><span class="p">(</span><span class="s">"literal"</span><span class="p">));</span><span class="w">      </span><span class="c1">// &amp;'static str ✓</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"local"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">local</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">describe</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span><span class="w">  </span><span class="c1">// passing `r` itself wouldn't compile: it borrows a local</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::fmt::Display;
+
+fn describe&lt;T: Display + &#x27;static&gt;(value: T) -&gt; String {   // T must own its data
+    format!(&quot;&lt;{value}&gt;&quot;)
+}
+
+fn main() {
+    let owned = String::from(&quot;owned&quot;);
+    println!(&quot;{}&quot;, describe(owned));          // String: &#x27;static ✓
+    println!(&quot;{}&quot;, describe(42));             // i32: &#x27;static ✓
+    println!(&quot;{}&quot;, describe(&quot;literal&quot;));      // &amp;&#x27;static str ✓
+    let local = String::from(&quot;local&quot;);
+    let r: &amp;str = &amp;local;
+    println!(&quot;{}&quot;, describe(r.to_string()));  // passing `r` itself wouldn&#x27;t compile: it borrows a local
+}</textarea></div>
+<p><strong>When to stop fighting lifetimes.</strong> References in structs are ideal for short-lived views (parsers, iterators, function-local helpers). For long-lived data structures — a configuration that lives for the whole program, a cache, data shared between threads — store <strong>owned</strong> data (<code>String</code>, <code>Vec&lt;T&gt;</code>), or share it with <code>Rc</code>/<code>Arc</code> (Modules 15 and 20). A struct full of lifetime parameters that are hard to satisfy is usually a sign the data should be owned. <code>std::borrow::Cow&lt;'a, str&gt;</code> ("clone on write") is a middle ground: it holds either a borrowed <code>&amp;'a str</code> or an owned <code>String</code>, allocating only when a modification is actually needed.</p>
+<div class="quiz" data-qid="11-lifetimes-q9" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Which of these types satisfies the bound <code>T: 'static</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q9"><span class="opt-text"><code>&amp;'a str</code> for a short-lived <code>'a</code></span></label><label class="opt" data-correct="1"><input type="radio" name="11-lifetimes-q9"><span class="opt-text"><code>Vec&lt;String&gt;</code></span></label><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q9"><span class="opt-text"><code>Tokenizer&lt;'a&gt;</code> holding a borrowed slice</span></label><label class="opt" data-correct="0"><input type="radio" name="11-lifetimes-q9"><span class="opt-text"><code>&amp;'a mut i32</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Owned data never expires on its own, so it satisfies <code>'static</code>, even though the value itself can be dropped at any time.</p></div></div>
+<div class="quiz" data-qid="11-lifetimes-q10" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q10"><span class="opt-text">String literals have type <code>&amp;'static str</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q10"><span class="opt-text"><code>T: 'static</code> doesn't mean a <code>T</code> value lives forever</span></label><label class="opt" data-correct="1"><input type="checkbox" name="11-lifetimes-q10"><span class="opt-text"><code>Cow&lt;'a, str&gt;</code> can hold either borrowed or owned text</span></label><label class="opt" data-correct="0"><input type="checkbox" name="11-lifetimes-q10"><span class="opt-text">Every struct field must have a lifetime annotation</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Only reference fields (and fields of types that themselves have lifetime parameters) need one.</p></div></div>
+<div class="exercise" data-eid="11-lifetimes-ex5"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Look up a key with independent lifetimes</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn find_value&lt;'h&gt;(haystack: &amp;'h str, key: &amp;str) -&gt; Option&lt;&amp;'h str&gt;</code> that finds <code>key=value</code> pairs separated by <code>;</code> (e.g. <code>"a=1;name=Ferris;b=2"</code>), and returns the value for <code>key</code>, trimmed, as a slice of the <strong>haystack</strong>. Because the result borrows only from <code>haystack</code>, the caller may drop <code>key</code> and keep using the result (the tests do exactly that). Keys must match exactly: <code>"a"</code> must not match <code>"ab=…"</code>.</p></div><textarea class="ex-starter" hidden>fn find_value&lt;&#x27;h&gt;(haystack: &amp;&#x27;h str, key: &amp;str) -&gt; Option&lt;&amp;&#x27;h str&gt; {
+    let start = haystack.find(key)?;
+    let rest = &amp;haystack[start + key.len() + 1..];
+    Some(rest.split(&#x27;;&#x27;).next().unwrap_or(rest))
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let data = String::from(&quot;ab=0; a = 1 ;name=Ferris;b=2&quot;);
+    let v = {
+        let key = String::from(&quot;name&quot;);
+        find_value(&amp;data, &amp;key)
+    };
+    check_eq!(v, Some(&quot;Ferris&quot;));
+    check_eq!(find_value(&amp;data, &quot;a&quot;), Some(&quot;1&quot;));
+    check_eq!(find_value(&amp;data, &quot;b&quot;), Some(&quot;2&quot;));
+    check_eq!(find_value(&amp;data, &quot;zzz&quot;), None);
+    check_eq!(find_value(&quot;novalue&quot;, &quot;novalue&quot;), None);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(v, Some(&quot;Ferris&quot;));</code></li><li><code>check_eq!(find_value(&amp;data, &quot;a&quot;), Some(&quot;1&quot;));</code></li><li><code>check_eq!(find_value(&amp;data, &quot;b&quot;), Some(&quot;2&quot;));</code></li><li><code>check_eq!(find_value(&amp;data, &quot;zzz&quot;), None);</code></li><li><code>check_eq!(find_value(&quot;novalue&quot;, &quot;novalue&quot;), None);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"ab=0; a = 1 ;name=Ferris;b=2"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"name"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">find_value</span><span class="p">(</span><span class="o">&amp;</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">key</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"Ferris"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">find_value</span><span class="p">(</span><span class="o">&amp;</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="s">"a"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"1"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">find_value</span><span class="p">(</span><span class="o">&amp;</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="s">"b"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"2"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">find_value</span><span class="p">(</span><span class="o">&amp;</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="s">"zzz"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">find_value</span><span class="p">(</span><span class="s">"novalue"</span><span class="p">,</span><span class="w"> </span><span class="s">"novalue"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let data = String::from(&quot;ab=0; a = 1 ;name=Ferris;b=2&quot;);
+    let v = {
+        let key = String::from(&quot;name&quot;);
+        find_value(&amp;data, &amp;key)
+    };
+    check_eq!(v, Some(&quot;Ferris&quot;));
+    check_eq!(find_value(&amp;data, &quot;a&quot;), Some(&quot;1&quot;));
+    check_eq!(find_value(&amp;data, &quot;b&quot;), Some(&quot;2&quot;));
+    check_eq!(find_value(&amp;data, &quot;zzz&quot;), None);
+    check_eq!(find_value(&quot;novalue&quot;, &quot;novalue&quot;), None);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">find_value</span><span class="o">&lt;'</span><span class="na">h</span><span class="o">&gt;</span><span class="p">(</span><span class="n">haystack</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">h</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;'</span><span class="na">h</span><span class="w"> </span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">pair</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">haystack</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="sc">';'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pair</span><span class="p">.</span><span class="n">split_once</span><span class="p">(</span><span class="sc">'='</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="n">trim</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">trim</span><span class="p">());</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">None</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn find_value&lt;&#x27;h&gt;(haystack: &amp;&#x27;h str, key: &amp;str) -&gt; Option&lt;&amp;&#x27;h str&gt; {
+    for pair in haystack.split(&#x27;;&#x27;) {
+        if let Some((k, v)) = pair.split_once(&#x27;=&#x27;) {
+            if k.trim() == key {
+                return Some(v.trim());
+            }
+        }
+    }
+    None
+}</textarea></div><ul>
+<li><strong>L1</strong> Only <code>haystack</code> has a named lifetime tied to the output; <code>key</code> gets its own, unrelated lifetime by elision rule 1. That's what lets the test drop <code>key</code> before using <code>v</code>. With <code>fn find_value&lt;'h&gt;(haystack: &amp;'h str, key: &amp;'h str)</code>, the test would fail to compile.</li>
+<li><strong>L2–L8</strong> Split into pairs and compare whole keys. The starter searched for the key as a substring: <code>"a"</code> matched inside <code>"ab=0"</code>, returning <code>"0"</code>, and it <strong>panicked</strong> with an out-of-range slice when the key appeared without a value.</li>
+</ul></div></details></div>
+<h2 id="module-project-a-zero-copy-json-parser"><a class="anchor" href="#module-project-a-zero-copy-json-parser">#</a>Module project: a zero-copy JSON parser</h2>
+<p><strong>Goal.</strong> Parse JSON into a tree of <code>Value&lt;'a&gt;</code> nodes whose strings are <strong>slices of the input</strong> — no string is copied. The parser is a struct holding <code>&amp;'a str</code> and a byte position; every node it returns carries the lifetime <code>'a</code>, so the compiler guarantees that the tree can't outlive the text it points into. Errors report the byte offset. (For simplicity, string escapes are kept as written, unprocessed; a full parser would return <code>Cow&lt;'a, str&gt;</code> and allocate only for strings that contain escapes.)</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">fmt</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Debug, PartialEq)]</span>
+</span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="nc">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Null</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Bool</span><span class="p">(</span><span class="kt">bool</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Num</span><span class="p">(</span><span class="kt">f64</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Str</span><span class="p">(</span><span class="o">&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Arr</span><span class="p">(</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;&gt;</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Obj</span><span class="p">(</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="p">(</span><span class="o">&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">)</span><span class="o">&gt;</span><span class="p">),</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Debug)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">ParseError</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">pos</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">fmt</span><span class="p">::</span><span class="n">Display</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">ParseError</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">fmt</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">fmt</span><span class="p">::</span><span class="n">Formatter</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">fmt</span><span class="p">::</span><span class="nb">Result</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"at byte {}: {}"</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">msg</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Parser</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">src</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">pos</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Parser</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">src</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Parser</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">src</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">err</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">ParseError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Err</span><span class="p">(</span><span class="n">ParseError</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">pos</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.</span><span class="n">pos</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="nc">msg</span><span class="p">.</span><span class="n">to_string</span><span class="p">()</span><span class="w"> </span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">peek</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">src</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">().</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">).</span><span class="n">copied</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">skip_ws</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="fm">matches!</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">peek</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b' '</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="sc">b'\n'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="sc">b'\t'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="sc">b'\r'</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">expect</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">byte</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">(),</span><span class="w"> </span><span class="n">ParseError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">skip_ws</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">peek</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">byte</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Ok</span><span class="p">(())</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">err</span><span class="p">(</span><span class="o">&amp;</span><span class="fm">format!</span><span class="p">(</span><span class="s">"expected `{}`"</span><span class="p">,</span><span class="w"> </span><span class="n">byte</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">char</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">ParseError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">value</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">skip_ws</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">src</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">err</span><span class="p">(</span><span class="s">"trailing characters"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">value</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">ParseError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">skip_ws</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">peek</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">None</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">err</span><span class="p">(</span><span class="s">"unexpected end of input"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b'n'</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">literal</span><span class="p">(</span><span class="s">"null"</span><span class="p">,</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Null</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b't'</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">literal</span><span class="p">(</span><span class="s">"true"</span><span class="p">,</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Bool</span><span class="p">(</span><span class="kc">true</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b'f'</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">literal</span><span class="p">(</span><span class="s">"false"</span><span class="p">,</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Bool</span><span class="p">(</span><span class="kc">false</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b'"'</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">Value</span><span class="p">::</span><span class="n">Str</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">string</span><span class="p">()</span><span class="o">?</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b'['</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">array</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b'{'</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">object</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b'-'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="sc">b'0'</span><span class="o">..=</span><span class="sc">b'9'</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">number</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">err</span><span class="p">(</span><span class="s">"unexpected character"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">literal</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">word</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nc">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">ParseError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">src</span><span class="p">[</span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="o">..</span><span class="p">].</span><span class="n">starts_with</span><span class="p">(</span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">err</span><span class="p">(</span><span class="o">&amp;</span><span class="fm">format!</span><span class="p">(</span><span class="s">"expected `{word}`"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">string</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">ParseError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">expect</span><span class="p">(</span><span class="sc">b'"'</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">src</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="o">&amp;</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bytes</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">match</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="sc">b'"'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">src</span><span class="p">[</span><span class="n">start</span><span class="o">..</span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">];</span>
+</span><span class="ln"><span class="w">                    </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                    </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="w">                </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                </span><span class="sc">b'\\'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">err</span><span class="p">(</span><span class="s">"unterminated string"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">number</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">ParseError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="fm">matches!</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">peek</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b'-'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="sc">b'+'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="sc">b'.'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="sc">b'e'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="sc">b'E'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="sc">b'0'</span><span class="o">..=</span><span class="sc">b'9'</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">src</span><span class="p">[</span><span class="n">start</span><span class="o">..</span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">].</span><span class="n">parse</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">Value</span><span class="p">::</span><span class="n">Num</span><span class="p">(</span><span class="n">n</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">ParseError</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">pos</span><span class="p">:</span><span class="w"> </span><span class="nc">start</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="s">"invalid number"</span><span class="p">.</span><span class="n">into</span><span class="p">()</span><span class="w"> </span><span class="p">}),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">array</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">ParseError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">expect</span><span class="p">(</span><span class="sc">b'['</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">skip_ws</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">peek</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b']'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">Value</span><span class="p">::</span><span class="n">Arr</span><span class="p">(</span><span class="n">items</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">items</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">value</span><span class="p">()</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">skip_ws</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">peek</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b','</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b']'</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">Value</span><span class="p">::</span><span class="n">Arr</span><span class="p">(</span><span class="n">items</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">err</span><span class="p">(</span><span class="s">"expected `,` or `]`"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">object</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">ParseError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">expect</span><span class="p">(</span><span class="sc">b'{'</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">skip_ws</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">peek</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b'}'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">Value</span><span class="p">::</span><span class="n">Obj</span><span class="p">(</span><span class="n">fields</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">skip_ws</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">string</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">expect</span><span class="p">(</span><span class="sc">b':'</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">value</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="n">fields</span><span class="p">.</span><span class="n">push</span><span class="p">((</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">));</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">skip_ws</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">peek</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b','</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                </span><span class="nb">Some</span><span class="p">(</span><span class="sc">b'}'</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">Value</span><span class="p">::</span><span class="n">Obj</span><span class="p">(</span><span class="n">fields</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">err</span><span class="p">(</span><span class="s">"expected `,` or `}`"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="n">Value</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Value</span><span class="p">::</span><span class="n">Obj</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">fields</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">find</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="o">*</span><span class="n">k</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">key</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">v</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">None</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Value</span><span class="p">::</span><span class="n">Arr</span><span class="p">(</span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="n">Value</span><span class="p">::</span><span class="n">count</span><span class="p">).</span><span class="n">sum</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Value</span><span class="p">::</span><span class="n">Obj</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fields</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">count</span><span class="p">()).</span><span class="n">sum</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">r#"{</span>
+</span><span class="ln"><span class="s">        "name": "Rust Mastery",</span>
+</span><span class="ln"><span class="s">        "version": 1.5,</span>
+</span><span class="ln"><span class="s">        "tags": ["ownership", "borrowing", "lifetimes"],</span>
+</span><span class="ln"><span class="s">        "stable": true,</span>
+</span><span class="ln"><span class="s">        "author": {"name": "Ferris", "legs": 10},</span>
+</span><span class="ln"><span class="s">        "license": null</span>
+</span><span class="ln"><span class="s">    }"#</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">Parser</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">&amp;</span><span class="n">text</span><span class="p">).</span><span class="n">parse</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="fm">println!</span><span class="p">(</span><span class="s">"parsed {} nodes"</span><span class="p">,</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">count</span><span class="p">());</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Value</span><span class="p">::</span><span class="n">Str</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"name"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="fm">println!</span><span class="p">(</span><span class="s">"name = {name:?} (a slice of the input at byte {offset})"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Value</span><span class="p">::</span><span class="n">Arr</span><span class="p">(</span><span class="n">tags</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"tags"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} tags: {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">tags</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">tags</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">legs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"author"</span><span class="p">).</span><span class="n">and_then</span><span class="p">(</span><span class="o">|</span><span class="n">a</span><span class="o">|</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"legs"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">            </span><span class="fm">println!</span><span class="p">(</span><span class="s">"author.legs = {legs:?}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Err</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"error {e}"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">bad</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="s">r#"{"a": [1, 2,}"#</span><span class="p">,</span><span class="w"> </span><span class="s">r#"[1, 2] x"#</span><span class="p">,</span><span class="w"> </span><span class="s">r#"{"open": "str"#</span><span class="p">,</span><span class="w"> </span><span class="s">r#"[tru]"#</span><span class="p">,</span><span class="w"> </span><span class="s">"-"</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="n">Parser</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">bad</span><span class="p">).</span><span class="n">parse</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{bad:&lt;16} -&gt; unexpectedly ok: {v:?}"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{bad:&lt;16} -&gt; error {e}"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::fmt;
+
+#[derive(Debug, PartialEq)]
+enum Value&lt;&#x27;a&gt; {
+    Null,
+    Bool(bool),
+    Num(f64),
+    Str(&amp;&#x27;a str),
+    Arr(Vec&lt;Value&lt;&#x27;a&gt;&gt;),
+    Obj(Vec&lt;(&amp;&#x27;a str, Value&lt;&#x27;a&gt;)&gt;),
+}
+
+#[derive(Debug)]
+struct ParseError {
+    pos: usize,
+    msg: String,
+}
+
+impl fmt::Display for ParseError {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        write!(f, &quot;at byte {}: {}&quot;, self.pos, self.msg)
+    }
+}
+
+struct Parser&lt;&#x27;a&gt; {
+    src: &amp;&#x27;a str,
+    pos: usize,
+}
+
+impl&lt;&#x27;a&gt; Parser&lt;&#x27;a&gt; {
+    fn new(src: &amp;&#x27;a str) -&gt; Self {
+        Parser { src, pos: 0 }
+    }
+
+    fn err&lt;T&gt;(&amp;self, msg: &amp;str) -&gt; Result&lt;T, ParseError&gt; {
+        Err(ParseError { pos: self.pos, msg: msg.to_string() })
+    }
+
+    fn peek(&amp;self) -&gt; Option&lt;u8&gt; {
+        self.src.as_bytes().get(self.pos).copied()
+    }
+
+    fn skip_ws(&amp;mut self) {
+        while matches!(self.peek(), Some(b&#x27; &#x27; | b&#x27;\n&#x27; | b&#x27;\t&#x27; | b&#x27;\r&#x27;)) {
+            self.pos += 1;
+        }
+    }
+
+    fn expect(&amp;mut self, byte: u8) -&gt; Result&lt;(), ParseError&gt; {
+        self.skip_ws();
+        if self.peek() == Some(byte) {
+            self.pos += 1;
+            Ok(())
+        } else {
+            self.err(&amp;format!(&quot;expected `{}`&quot;, byte as char))
+        }
+    }
+
+    fn parse(mut self) -&gt; Result&lt;Value&lt;&#x27;a&gt;, ParseError&gt; {
+        let v = self.value()?;
+        self.skip_ws();
+        if self.pos != self.src.len() {
+            return self.err(&quot;trailing characters&quot;);
+        }
+        Ok(v)
+    }
+
+    fn value(&amp;mut self) -&gt; Result&lt;Value&lt;&#x27;a&gt;, ParseError&gt; {
+        self.skip_ws();
+        match self.peek() {
+            None =&gt; self.err(&quot;unexpected end of input&quot;),
+            Some(b&#x27;n&#x27;) =&gt; self.literal(&quot;null&quot;, Value::Null),
+            Some(b&#x27;t&#x27;) =&gt; self.literal(&quot;true&quot;, Value::Bool(true)),
+            Some(b&#x27;f&#x27;) =&gt; self.literal(&quot;false&quot;, Value::Bool(false)),
+            Some(b&#x27;&quot;&#x27;) =&gt; Ok(Value::Str(self.string()?)),
+            Some(b&#x27;[&#x27;) =&gt; self.array(),
+            Some(b&#x27;{&#x27;) =&gt; self.object(),
+            Some(b&#x27;-&#x27; | b&#x27;0&#x27;..=b&#x27;9&#x27;) =&gt; self.number(),
+            Some(_) =&gt; self.err(&quot;unexpected character&quot;),
+        }
+    }
+
+    fn literal(&amp;mut self, word: &amp;str, v: Value&lt;&#x27;a&gt;) -&gt; Result&lt;Value&lt;&#x27;a&gt;, ParseError&gt; {
+        if self.src[self.pos..].starts_with(word) {
+            self.pos += word.len();
+            Ok(v)
+        } else {
+            self.err(&amp;format!(&quot;expected `{word}`&quot;))
+        }
+    }
+
+    fn string(&amp;mut self) -&gt; Result&lt;&amp;&#x27;a str, ParseError&gt; {
+        self.expect(b&#x27;&quot;&#x27;)?;
+        let start = self.pos;
+        let bytes = self.src.as_bytes();
+        while let Some(&amp;b) = bytes.get(self.pos) {
+            match b {
+                b&#x27;&quot;&#x27; =&gt; {
+                    let s = &amp;self.src[start..self.pos];
+                    self.pos += 1;
+                    return Ok(s);
+                }
+                b&#x27;\\&#x27; =&gt; self.pos += 2,
+                _ =&gt; self.pos += 1,
+            }
+        }
+        self.err(&quot;unterminated string&quot;)
+    }
+
+    fn number(&amp;mut self) -&gt; Result&lt;Value&lt;&#x27;a&gt;, ParseError&gt; {
+        let start = self.pos;
+        while matches!(self.peek(), Some(b&#x27;-&#x27; | b&#x27;+&#x27; | b&#x27;.&#x27; | b&#x27;e&#x27; | b&#x27;E&#x27; | b&#x27;0&#x27;..=b&#x27;9&#x27;)) {
+            self.pos += 1;
+        }
+        match self.src[start..self.pos].parse::&lt;f64&gt;() {
+            Ok(n) =&gt; Ok(Value::Num(n)),
+            Err(_) =&gt; Err(ParseError { pos: start, msg: &quot;invalid number&quot;.into() }),
+        }
+    }
+
+    fn array(&amp;mut self) -&gt; Result&lt;Value&lt;&#x27;a&gt;, ParseError&gt; {
+        self.expect(b&#x27;[&#x27;)?;
+        let mut items = Vec::new();
+        self.skip_ws();
+        if self.peek() == Some(b&#x27;]&#x27;) {
+            self.pos += 1;
+            return Ok(Value::Arr(items));
+        }
+        loop {
+            items.push(self.value()?);
+            self.skip_ws();
+            match self.peek() {
+                Some(b&#x27;,&#x27;) =&gt; self.pos += 1,
+                Some(b&#x27;]&#x27;) =&gt; { self.pos += 1; return Ok(Value::Arr(items)); }
+                _ =&gt; return self.err(&quot;expected `,` or `]`&quot;),
+            }
+        }
+    }
+
+    fn object(&amp;mut self) -&gt; Result&lt;Value&lt;&#x27;a&gt;, ParseError&gt; {
+        self.expect(b&#x27;{&#x27;)?;
+        let mut fields = Vec::new();
+        self.skip_ws();
+        if self.peek() == Some(b&#x27;}&#x27;) {
+            self.pos += 1;
+            return Ok(Value::Obj(fields));
+        }
+        loop {
+            self.skip_ws();
+            let key = self.string()?;
+            self.expect(b&#x27;:&#x27;)?;
+            let v = self.value()?;
+            fields.push((key, v));
+            self.skip_ws();
+            match self.peek() {
+                Some(b&#x27;,&#x27;) =&gt; self.pos += 1,
+                Some(b&#x27;}&#x27;) =&gt; { self.pos += 1; return Ok(Value::Obj(fields)); }
+                _ =&gt; return self.err(&quot;expected `,` or `}`&quot;),
+            }
+        }
+    }
+}
+
+impl&lt;&#x27;a&gt; Value&lt;&#x27;a&gt; {
+    fn get(&amp;self, key: &amp;str) -&gt; Option&lt;&amp;Value&lt;&#x27;a&gt;&gt; {
+        match self {
+            Value::Obj(fields) =&gt; fields.iter().find(|(k, _)| *k == key).map(|(_, v)| v),
+            _ =&gt; None,
+        }
+    }
+
+    fn count(&amp;self) -&gt; usize {
+        match self {
+            Value::Arr(items) =&gt; 1 + items.iter().map(Value::count).sum::&lt;usize&gt;(),
+            Value::Obj(fields) =&gt; 1 + fields.iter().map(|(_, v)| v.count()).sum::&lt;usize&gt;(),
+            _ =&gt; 1,
+        }
+    }
+}
+
+fn main() {
+    let text = String::from(r#&quot;{
+        &quot;name&quot;: &quot;Rust Mastery&quot;,
+        &quot;version&quot;: 1.5,
+        &quot;tags&quot;: [&quot;ownership&quot;, &quot;borrowing&quot;, &quot;lifetimes&quot;],
+        &quot;stable&quot;: true,
+        &quot;author&quot;: {&quot;name&quot;: &quot;Ferris&quot;, &quot;legs&quot;: 10},
+        &quot;license&quot;: null
+    }&quot;#);
+
+    match Parser::new(&amp;text).parse() {
+        Ok(doc) =&gt; {
+            println!(&quot;parsed {} nodes&quot;, doc.count());
+            if let Some(Value::Str(name)) = doc.get(&quot;name&quot;) {
+                let offset = name.as_ptr() as usize - text.as_ptr() as usize;
+                println!(&quot;name = {name:?} (a slice of the input at byte {offset})&quot;);
+            }
+            if let Some(Value::Arr(tags)) = doc.get(&quot;tags&quot;) {
+                println!(&quot;{} tags: {:?}&quot;, tags.len(), tags);
+            }
+            let legs = doc.get(&quot;author&quot;).and_then(|a| a.get(&quot;legs&quot;));
+            println!(&quot;author.legs = {legs:?}&quot;);
+        }
+        Err(e) =&gt; println!(&quot;error {e}&quot;),
+    }
+
+    for bad in [r#&quot;{&quot;a&quot;: [1, 2,}&quot;#, r#&quot;[1, 2] x&quot;#, r#&quot;{&quot;open&quot;: &quot;str&quot;#, r#&quot;[tru]&quot;#, &quot;-&quot;] {
+        match Parser::new(bad).parse() {
+            Ok(v) =&gt; println!(&quot;{bad:&lt;16} -&gt; unexpectedly ok: {v:?}&quot;),
+            Err(e) =&gt; println!(&quot;{bad:&lt;16} -&gt; error {e}&quot;),
+        }
+    }
+}</textarea></div>
+<ul>
+<li><strong>L3–L11</strong> Every string in the tree, including object keys, is a <code>&amp;'a str</code> into the input. Because <code>Value</code> holds references, it needs the lifetime parameter, and so does every type that contains it.</li>
+<li><strong>L13–L23</strong> An owned error type with the byte position, so errors can outlive the input.</li>
+<li><strong>L25–L28</strong> The parser borrows the source and tracks a byte position. Working on bytes is safe here because every JSON delimiter is ASCII, and slices are taken only at those delimiters, which are always char boundaries.</li>
+<li><strong>L35–L37</strong> A small generic helper so every error site can write <code>self.err("…")</code>.</li>
+<li><strong>L39–L47</strong> <code>peek</code> returns the current byte without advancing; <code>skip_ws</code> uses <code>matches!</code> with an or-pattern of byte literals.</li>
+<li><strong>L49–L57</strong> <code>expect</code> consumes one specific delimiter or reports what was expected.</li>
+<li><strong>L59–L66</strong> The entry point takes <code>self</code> by value (the parser is used up); after one value, only whitespace may remain.</li>
+<li><strong>L68–L81</strong> One <code>match</code> on the first byte decides what kind of value follows. The return type <code>Result&lt;Value&lt;'a&gt;, …&gt;</code> ties the value to the input, <strong>not</strong> to <code>&amp;mut self</code>.</li>
+<li><strong>L83–L90</strong> Keywords: compare and advance.</li>
+<li><strong>L92–L108</strong> Strings are found by scanning to the closing quote, skipping over escaped characters; the result <code>&amp;self.src[start..self.pos]</code> is a slice of the input with lifetime <code>'a</code>.</li>
+<li><strong>L110–L119</strong> Numbers: take the run of number-like bytes and let <code>f64::from_str</code> validate it; the error points at the number's start.</li>
+<li><strong>L121–L138</strong> Arrays: an empty array is a special case; otherwise loop over values separated by commas. Each element is pushed into the <code>Vec</code> — the vector is owned, but its strings still borrow from the input.</li>
+<li><strong>L140–L161</strong> Objects follow the same pattern with <code>"key": value</code> pairs.</li>
+<li><strong>L165–L170</strong> <code>get</code> returns a reference into the tree; its elided lifetime is tied to <code>&amp;self</code>, while the <code>Value&lt;'a&gt;</code> it points to still carries <code>'a</code>.</li>
+<li><strong>L172–L178</strong> A recursive node count using iterator sums.</li>
+<li><strong>L182–L189</strong> <code>r#"…"#</code> is a <strong>raw string literal</strong>: backslashes and quotes inside are taken literally, which is convenient for JSON.</li>
+<li><strong>L191–L205</strong> Parse, then show that <code>name</code> points into <code>text</code>, not into a copy.</li>
+<li><strong>L207–L212</strong> Malformed inputs each produce a positioned error.</li>
+</ul>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">parsed 12 nodes
+</span><span class="ln">name = "Rust Mastery" (a slice of the input at byte 19)
+</span><span class="ln">3 tags: [Str("ownership"), Str("borrowing"), Str("lifetimes")]
+</span><span class="ln">author.legs = Some(Num(10.0))
+</span><span class="ln">{"a": [1, 2,}    -&gt; error at byte 12: unexpected character
+</span><span class="ln">[1, 2] x         -&gt; error at byte 7: trailing characters
+</span><span class="ln">{"open": "str    -&gt; error at byte 13: unterminated string
+</span><span class="ln">[tru]            -&gt; error at byte 1: expected `true`
+</span><span class="ln">-                -&gt; error at byte 0: invalid number
+</span></code></pre><textarea class="raw" hidden>parsed 12 nodes
+name = &quot;Rust Mastery&quot; (a slice of the input at byte 19)
+3 tags: [Str(&quot;ownership&quot;), Str(&quot;borrowing&quot;), Str(&quot;lifetimes&quot;)]
+author.legs = Some(Num(10.0))
+{&quot;a&quot;: [1, 2,}    -&gt; error at byte 12: unexpected character
+[1, 2] x         -&gt; error at byte 7: trailing characters
+{&quot;open&quot;: &quot;str    -&gt; error at byte 13: unterminated string
+[tru]            -&gt; error at byte 1: expected `true`
+-                -&gt; error at byte 0: invalid number</textarea></div></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="11-lifetimes">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="10-error-handling.html">← 10. ★ Error Handling</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
