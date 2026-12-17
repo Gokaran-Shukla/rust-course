@@ -544,11 +544,20 @@ fn main() {
 
 For scientific computing, a common, effective pattern is to write the numerical kernel in Rust (with rayon for parallelism and ndarray or plain slices for data), expose it to Python with PyO3, and keep notebooks and plotting in Python. You get C-like speed, thread safety checked by the compiler, and no segmentation faults in the hot loop.
 
-```rust norun
+The example below shows that pattern in miniature, and runs here. **serde** reads a JSON configuration into a typed struct, **rayon** computes the Lennard-Jones energy of a cubic cluster in parallel, and serde writes the result back out as JSON:
+
+```rust crates
 use rayon::prelude::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Serialize, Deserialize)]
+struct Config { name: String, n_atoms: usize, epsilon: f64, sigma: f64, spacing: f64 }
+
+#[derive(Debug, Serialize)]
+struct Output { name: String, energy: f64, energy_per_atom: f64 }
 
 /// Pair-wise Lennard-Jones energy, parallelised over i with rayon.
-pub fn lj_energy(pos: &[[f64; 3]], eps: f64, sigma: f64) -> f64 {
+fn lj_energy(pos: &[[f64; 3]], eps: f64, sigma: f64) -> f64 {
     let s6 = sigma.powi(6);
     (0..pos.len()).into_par_iter().map(|i| {
         let mut e = 0.0;
@@ -559,6 +568,20 @@ pub fn lj_energy(pos: &[[f64; 3]], eps: f64, sigma: f64) -> f64 {
         }
         e
     }).sum()
+}
+
+fn main() -> serde_json::Result<()> {
+    let input = r#"{ "name": "argon-cube", "n_atoms": 1000, "epsilon": 1.0, "sigma": 1.0, "spacing": 1.1225 }"#;
+    let cfg: Config = serde_json::from_str(input)?;
+    let side = (cfg.n_atoms as f64).cbrt().round() as usize;
+    let pos: Vec<[f64; 3]> = (0..side.pow(3))
+        .map(|i| [(i % side) as f64, (i / side % side) as f64, (i / side / side) as f64].map(|x| x * cfg.spacing))
+        .collect();
+    let energy = lj_energy(&pos, cfg.epsilon, cfg.sigma);
+    let result = Output { name: cfg.name.clone(), energy, energy_per_atom: energy / pos.len() as f64 };
+    println!("{cfg:?}");
+    println!("{}", serde_json::to_string_pretty(&result)?);
+    Ok(())
 }
 ```
 

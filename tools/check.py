@@ -8,7 +8,9 @@ Code-fence modes:
   ```rust warn       compiles with a warning (the warning is the lesson), runs
   ```rust miri       compiles cleanly; meant to be run under Miri (UB demo) — run is not checked
   ```rust noexec     must compile cleanly; not run (servers, endless loops)
-  ```rust norun      display only (fragments, external crates)
+  ```rust crates     uses crates.io crates available on the Rust Playground (serde, rayon, tokio, …);
+                     built with cargo against CRATES_TOML, must be warning-free and exit 0
+  ```rust norun      display only (fragments, crates the Playground lacks)
 
 usage: tools/check.py [glob]
 """
@@ -37,6 +39,38 @@ def compile_run(src: str, run: bool = True, timeout: int = 30):
             return {"compiled": True, "cerr": cp.stderr, "code": rp.returncode, "out": rp.stdout, "err": rp.stderr}
         except subprocess.TimeoutExpired:
             return {"compiled": True, "cerr": cp.stderr, "code": "timeout", "out": "", "err": ""}
+
+
+CRATES_TOML = """[package]
+name = "ex"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rayon = "1"
+tokio = { version = "1", features = ["full"] }
+anyhow = "1"
+thiserror = "2"
+rand = "0.9"
+regex = "1"
+itertools = "0.14"
+"""
+CRATES_TARGET = Path(tempfile.gettempdir()) / "rm-crates-target"
+
+
+def cargo_run(src: str, timeout: int = 120):
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "src").mkdir()
+        (Path(d) / "Cargo.toml").write_text(CRATES_TOML)
+        (Path(d) / "src" / "main.rs").write_text(src)
+        env = dict(os.environ, CARGO_TARGET_DIR=str(CRATES_TARGET))
+        try:
+            cp = subprocess.run(["cargo", "run", "-q"], capture_output=True, text=True, cwd=d, env=env, timeout=600)
+        except subprocess.TimeoutExpired:
+            return {"code": "timeout", "out": "", "err": ""}
+        return {"code": cp.returncode, "out": cp.stdout, "err": cp.stderr}
 
 
 def blocks(text: str):
@@ -120,6 +154,12 @@ def check_block(args):
         r = compile_run(code, run=False)
         if not r["compiled"] or "warning" in r["cerr"]:
             return f"{where}: must compile cleanly\n{r['cerr'][:2500]}"
+    elif mode == "crates":
+        r = cargo_run(code)
+        if r["code"] != 0:
+            return f"{where}: crates example failed (exit {r['code']})\n{r['err'][-2500:]}"
+        if "warning" in r["err"]:
+            return f"{where}: crates example has warnings\n{r['err'][:2000]}"
     elif mode == "error":
         r = compile_run(code, run=False)
         if r["compiled"]:
@@ -162,8 +202,11 @@ def main():
         for title, parts, ln in exs:
             ejobs.append((f.name, title, parts, ln))
         warns += check_refs(f.name, text)
+    crate_jobs = [j for j in bjobs if j[2] == "crates"]
+    other_jobs = [j for j in bjobs if j[2] != "crates"]
+    bres = [check_block(j) for j in crate_jobs]
     with ThreadPoolExecutor(max_workers=4) as ex:
-        bres = list(ex.map(check_block, bjobs))
+        bres += list(ex.map(check_block, other_jobs))
         eres = list(ex.map(check_ex, ejobs))
     fails = [x for x in bres + eres if x]
     for x in fails:

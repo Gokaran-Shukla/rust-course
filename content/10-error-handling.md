@@ -419,6 +419,47 @@ fn load() -> anyhow::Result<Config> {
 
 A common guideline: **libraries** define precise error enums (callers may want to react to specific failures); **applications** use `anyhow`-style boxed errors and add context as errors bubble up.
 
+Here are both crates working together. A `thiserror` enum gives the library-level errors precise variants. Then `anyhow` adds context at the application level, and `{:#}` prints the whole chain of causes:
+
+```rust crates
+use anyhow::{Context, Result, bail};
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+enum ConfigError {
+    #[error("missing key `{0}`")]
+    MissingKey(&'static str),
+    #[error("`{key}` is not a number")]
+    BadNumber { key: &'static str, #[source] source: std::num::ParseIntError },
+}
+
+fn get_number(text: &str, key: &'static str) -> Result<i64, ConfigError> {
+    let line = text
+        .lines()
+        .find_map(|l| l.strip_prefix(key)?.trim_start().strip_prefix('='))
+        .ok_or(ConfigError::MissingKey(key))?;
+    line.trim().parse().map_err(|source| ConfigError::BadNumber { key, source })
+}
+
+fn load(text: &str) -> Result<(i64, i64)> {
+    let threads = get_number(text, "threads").context("reading the [run] section")?;
+    let steps = get_number(text, "steps").context("reading the [run] section")?;
+    if threads <= 0 {
+        bail!("threads must be positive, got {threads}");
+    }
+    Ok((threads, steps))
+}
+
+fn main() {
+    for cfg in ["threads = 8\nsteps = 1000", "threads = 8", "threads = 8\nsteps = lots", "threads = 0\nsteps = 5"] {
+        match load(cfg) {
+            Ok(v) => println!("ok: {v:?}"),
+            Err(e) => println!("error: {e:#}"),   // {:#} prints the whole chain of causes
+        }
+    }
+}
+```
+
 :::quiz single
 What does implementing `Error::source` provide?
 - [ ] The file and line where the error was created

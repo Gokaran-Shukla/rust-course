@@ -587,6 +587,43 @@ tokio::select! {
 }
 ```
 
+A complete tokio program you can run here. It shows `join!` (concurrent waiting), `spawn` (independent tasks), `timeout` and `select!` (cancellation by dropping the loser). Notice that the three joined requests take 300 ms in total, not 600 ms:
+
+```rust crates
+use std::time::Duration;
+use tokio::time::{sleep, timeout};
+
+async fn fetch(name: &str, ms: u64) -> String {
+    sleep(Duration::from_millis(ms)).await;            // stands in for a network request
+    format!("{name} ({ms} ms)")
+}
+
+#[tokio::main]
+async fn main() {
+    let start = tokio::time::Instant::now();
+
+    // 1. Run three requests concurrently and wait for all of them.
+    let (a, b, c) = tokio::join!(fetch("alpha", 300), fetch("beta", 200), fetch("gamma", 100));
+    println!("join!: {a}, {b}, {c} — total {} ms", start.elapsed().as_millis() / 100 * 100);
+
+    // 2. Spawn independent tasks; collect results through their JoinHandles.
+    let handles: Vec<_> = (1..=4).map(|i| tokio::spawn(async move { fetch(&format!("task{i}"), 50 * i).await })).collect();
+    for h in handles {
+        println!("spawned -> {}", h.await.unwrap());
+    }
+
+    // 3. Race a slow request against a deadline: the loser is dropped (cancelled).
+    match timeout(Duration::from_millis(150), fetch("slow", 1000)).await {
+        Ok(r) => println!("finished: {r}"),
+        Err(_) => println!("timeout: the slow request was cancelled after 150 ms"),
+    }
+    tokio::select! {
+        r = fetch("fast", 50) => println!("select!: {r} won"),
+        r = fetch("lazy", 500) => println!("select!: {r} won"),
+    }
+}
+```
+
 Things to know:
 
 - **`spawn` requires `Send + 'static`** on a multi-threaded runtime, because tasks can move between worker threads. Holding an `Rc` or a `std::sync::MutexGuard` across an `.await` makes a future non-`Send`.

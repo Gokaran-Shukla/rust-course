@@ -463,6 +463,38 @@ use rayon::prelude::*;
 let total: f64 = data.par_iter().map(|x| expensive(x)).sum();
 ```
 
+A complete example you can run. It finds the longest Collatz chain, serially and then with rayon (the Playground's machines have only a few cores, and debug builds are slow, so the speed-up you see will be modest):
+
+```rust crates
+use rayon::prelude::*;
+use std::time::Instant;
+
+fn collatz_len(mut n: u64) -> u32 {
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+fn main() {
+    let limit = 300_000u64;
+    let t = Instant::now();
+    let serial = (1..limit).map(|n| (collatz_len(n), n)).max().unwrap();
+    let t_serial = t.elapsed();
+
+    let t = Instant::now();
+    let parallel = (1..limit).into_par_iter().map(|n| (collatz_len(n), n)).max().unwrap();
+    let t_parallel = t.elapsed();
+
+    assert_eq!(serial, parallel);
+    println!("longest Collatz chain below {limit}: n = {} ({} steps)", parallel.1, parallel.0);
+    println!("threads available: {}", rayon::current_num_threads());
+    println!("serial {:.0} ms, parallel {:.0} ms", t_serial.as_secs_f64() * 1e3, t_parallel.as_secs_f64() * 1e3);
+}
+```
+
 Parallelise only after the single-threaded code is efficient, and only work large enough to outweigh the cost of distributing it (thread hand-off costs microseconds).
 
 :::quiz single
