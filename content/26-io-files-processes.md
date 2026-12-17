@@ -423,6 +423,48 @@ Which statements are true?
 > It returns `Err(VarError::NotPresent)`.
 :::
 
+:::exercise Quoting for the shell
+`Command` passes arguments directly, but sometimes you must build a command line for `sh -c` (for example to write a job script). Write `fn sh_quote(arg: &str) -> String` that returns `arg` unchanged if it is non-empty and consists only of ASCII letters, digits and `_ - . / = : ,`; otherwise it wraps it in single quotes, writing every embedded `'` as `'\''` (close the quote, an escaped quote, reopen). Then `fn command_line(args: &[&str]) -> String` joins quoted arguments with spaces.
+```rust starter
+fn sh_quote(arg: &str) -> String {
+    if arg.chars().all(|c| c.is_ascii_alphanumeric()) { arg.to_string() } else { format!("'{arg}'") }
+}
+
+fn command_line(args: &[&str]) -> String {
+    args.iter().map(|a| sh_quote(a)).collect::<Vec<_>>().join(" ")
+}
+```
+```rust solution
+fn sh_quote(arg: &str) -> String {
+    let safe = |c: char| c.is_ascii_alphanumeric() || "_-./=:,".contains(c);
+    if !arg.is_empty() && arg.chars().all(safe) {
+        return arg.to_string();
+    }
+    format!("'{}'", arg.replace('\'', r"'\''"))
+}
+
+fn command_line(args: &[&str]) -> String {
+    args.iter().map(|a| sh_quote(a)).collect::<Vec<_>>().join(" ")
+}
+```
+```rust tests
+fn main() {
+    check_eq!(sh_quote("mpirun"), "mpirun");
+    check_eq!(sh_quote("--np=64"), "--np=64");
+    check_eq!(sh_quote("my file.txt"), "'my file.txt'");
+    check_eq!(sh_quote(""), "''");
+    check_eq!(sh_quote("it's"), r"'it'\''s'");
+    check_eq!(sh_quote("$(rm -rf ~)"), "'$(rm -rf ~)'");
+    check_eq!(command_line(&["vasp", "-i", "IN CAR"]), "vasp -i 'IN CAR'");
+    cm::done();
+}
+```
+- **L2** The characters that are never special to a POSIX shell. Everything else — spaces, `$`, backquotes, `*`, `;`, quotes — needs quoting.
+- **L3–L5** Leave safe words readable. An empty argument must still produce `''`, or it would vanish from the command line.
+- **L6** Inside single quotes the shell interprets nothing, except that a `'` ends the quoted section; so each embedded quote becomes `'\''`. The starter didn't handle quotes (an argument containing `'` could break out of the quoting and inject commands) and quoted `--np=64` needlessly.
+- **L9–L11** Quote each argument and join. Whenever possible, avoid the shell altogether and pass arguments to `Command` directly.
+:::
+
 ## 26.5 Networking
 
 `std::net` provides blocking TCP and UDP. A server binds a `TcpListener`, accepts `TcpStream`s and typically hands each to a thread (or an async task, Module 21). A `TcpStream` implements `Read` and `Write`, so everything from this module — buffering, line reading, binary records — applies unchanged to sockets.
@@ -489,6 +531,58 @@ Which practices matter for network code?
 - [x] Treating received data as untrusted input
 - [ ] Assuming each `read` returns exactly one message
 > TCP is a byte stream: message boundaries must be defined by your protocol (lines, length prefixes).
+:::
+
+:::exercise Framing messages on a byte stream
+TCP delivers a stream of bytes, not messages: one `read` may return half a message or three and a half. Write a decoder for length-prefixed frames — a 2-byte big-endian length, then that many payload bytes. `struct Decoder { buf: Vec<u8> }` has `fn feed(&mut self, bytes: &[u8]) -> Vec<Vec<u8>>`, which appends the new bytes and returns every **complete** frame now available, keeping any partial frame for the next call.
+```rust starter
+struct Decoder { buf: Vec<u8> }
+
+impl Decoder {
+    fn feed(&mut self, bytes: &[u8]) -> Vec<Vec<u8>> {
+        let len = u16::from_be_bytes([bytes[0], bytes[1]]) as usize;
+        vec![bytes[2..2 + len].to_vec()]
+    }
+}
+```
+```rust solution
+struct Decoder { buf: Vec<u8> }
+
+impl Decoder {
+    fn feed(&mut self, bytes: &[u8]) -> Vec<Vec<u8>> {
+        self.buf.extend_from_slice(bytes);
+        let mut frames = Vec::new();
+        let mut start = 0;
+        while self.buf.len() - start >= 2 {
+            let len = u16::from_be_bytes([self.buf[start], self.buf[start + 1]]) as usize;
+            if self.buf.len() - start - 2 < len {
+                break;
+            }
+            frames.push(self.buf[start + 2..start + 2 + len].to_vec());
+            start += 2 + len;
+        }
+        self.buf.drain(..start);
+        frames
+    }
+}
+```
+```rust tests
+fn main() {
+    let mut d = Decoder { buf: Vec::new() };
+    check_eq!(d.feed(&[0, 3, b'a', b'b']), Vec::<Vec<u8>>::new());
+    check_eq!(d.feed(&[b'c', 0, 2, b'h', b'i', 0]), vec![b"abc".to_vec(), b"hi".to_vec()]);
+    check_eq!(d.feed(&[0]), vec![Vec::<u8>::new()]);
+    check_eq!(d.feed(&[0]), Vec::<Vec<u8>>::new());
+    check_eq!(d.feed(&[1, b'z']), vec![b"z".to_vec()]);
+    check_eq!(d.buf.len(), 0);
+    cm::done();
+}
+```
+- **L5** Everything received goes into one buffer; messages can straddle any number of reads.
+- **L6–L8** Scan from `start` while at least a length header is available.
+- **L9–L12** Decode the length; if the payload hasn't fully arrived yet, stop and wait for more bytes.
+- **L13–L14** Emit a complete frame and move past it. A zero-length frame is valid.
+- **L16** Remove the consumed bytes in one `drain`, keeping only the partial frame at the end. The starter assumed each read held exactly one whole frame — true in local testing and false on a real network. It also had no buffer, so it would panic on short reads.
 :::
 
 ## Module project: a checkpointed snapshot store

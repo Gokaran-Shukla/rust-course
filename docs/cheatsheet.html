@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheat sheet · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/pygments.css">
+
+</head>
+<body data-page="cheatsheet" data-root="">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="playground.html">Playground</a>
+    <a href="arena.html">Practice Arena</a>
+    <a href="progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class=""><a href="modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li><li class=""><a href="modules/12-collections.html" data-mod="12-collections"><span class="mnum">12</span><span class="mtitle">★ Collections</span><span class="mprog" data-mod="12-collections"></span></a></li><li class="side-part">Part III · Abstraction and Real Programs</li><li class=""><a href="modules/13-generics-and-traits.html" data-mod="13-generics-and-traits"><span class="mnum">13</span><span class="mtitle">★ Generics and Traits</span><span class="mprog" data-mod="13-generics-and-traits"></span></a></li><li class=""><a href="modules/14-closures-and-iterators.html" data-mod="14-closures-and-iterators"><span class="mnum">14</span><span class="mtitle">★ Closures and Iterators</span><span class="mprog" data-mod="14-closures-and-iterators"></span></a></li><li class=""><a href="modules/15-smart-pointers.html" data-mod="15-smart-pointers"><span class="mnum">15</span><span class="mtitle">★ Smart Pointers and Interior Mutability</span><span class="mprog" data-mod="15-smart-pointers"></span></a></li><li class=""><a href="modules/16-modules-cargo-testing.html" data-mod="16-modules-cargo-testing"><span class="mnum">16</span><span class="mtitle">Modules, Crates, Cargo, Testing and Documentation</span><span class="mprog" data-mod="16-modules-cargo-testing"></span></a></li><li class=""><a href="modules/17-data-structures.html" data-mod="17-data-structures"><span class="mnum">17</span><span class="mtitle">★ Data Structures in Rust</span><span class="mprog" data-mod="17-data-structures"></span></a></li><li class=""><a href="modules/18-algorithms.html" data-mod="18-algorithms"><span class="mnum">18</span><span class="mtitle">★ Algorithms and Complexity</span><span class="mprog" data-mod="18-algorithms"></span></a></li><li class=""><a href="modules/19-performance.html" data-mod="19-performance"><span class="mnum">19</span><span class="mtitle">Performance Engineering</span><span class="mprog" data-mod="19-performance"></span></a></li><li class="side-part">Part IV · Systems and Expert</li><li class=""><a href="modules/20-concurrency.html" data-mod="20-concurrency"><span class="mnum">20</span><span class="mtitle">★ Fearless Concurrency</span><span class="mprog" data-mod="20-concurrency"></span></a></li><li class=""><a href="modules/21-async.html" data-mod="21-async"><span class="mnum">21</span><span class="mtitle">Async Rust: Futures, Executors and await</span><span class="mprog" data-mod="21-async"></span></a></li><li class=""><a href="modules/22-unsafe-rust.html" data-mod="22-unsafe-rust"><span class="mnum">22</span><span class="mtitle">★ Unsafe Rust</span><span class="mprog" data-mod="22-unsafe-rust"></span></a></li><li class=""><a href="modules/23-ffi-and-interop.html" data-mod="23-ffi-and-interop"><span class="mnum">23</span><span class="mtitle">FFI and Interoperability</span><span class="mprog" data-mod="23-ffi-and-interop"></span></a></li><li class=""><a href="modules/24-macros.html" data-mod="24-macros"><span class="mnum">24</span><span class="mtitle">Macros</span><span class="mprog" data-mod="24-macros"></span></a></li><li class=""><a href="modules/25-advanced-traits-and-types.html" data-mod="25-advanced-traits-and-types"><span class="mnum">25</span><span class="mtitle">Advanced Traits and Types</span><span class="mprog" data-mod="25-advanced-traits-and-types"></span></a></li><li class=""><a href="modules/26-io-files-processes.html" data-mod="26-io-files-processes"><span class="mnum">26</span><span class="mtitle">I/O, Files, Processes and Networking</span><span class="mprog" data-mod="26-io-files-processes"></span></a></li><li class="side-part">Part V · Capstone and Practice</li><li class=""><a href="modules/27-capstone-language.html" data-mod="27-capstone-language"><span class="mnum">27</span><span class="mtitle">Capstone: Building a Programming Language</span><span class="mprog" data-mod="27-capstone-language"></span></a></li><li class=""><a href="modules/28-rust-in-practice.html" data-mod="28-rust-in-practice"><span class="mnum">28</span><span class="mtitle">Rust in Practice</span><span class="mprog" data-mod="28-rust-in-practice"></span></a></li></ol><div class="side-foot"><a href="index.html#plan">Study plan</a> · <a href="cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main"><article class="module"><h1>Cheat sheet</h1>
+<p>The essentials of the whole course on one page. Each section links back to its module.</p>
+<h2>Cargo and the toolchain (<a href="modules/01-how-rust-works.html">Module 1</a>, <a href="modules/16-modules-cargo-testing.html">Module 16</a>, <a href="modules/28-rust-in-practice.html">Module 28</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>new project</td>
+<td><code>cargo new name</code> (binary) · <code>cargo new --lib name</code></td>
+</tr>
+<tr>
+<td>build / run</td>
+<td><code>cargo build</code> · <code>cargo run -- args</code> · <code>cargo build --release</code></td>
+</tr>
+<tr>
+<td>check quickly</td>
+<td><code>cargo check</code> (type-check without code generation)</td>
+</tr>
+<tr>
+<td>test</td>
+<td><code>cargo test</code> · <code>cargo test name_filter</code> · <code>cargo test -- --nocapture</code></td>
+</tr>
+<tr>
+<td>lint and format</td>
+<td><code>cargo clippy -- -D warnings</code> · <code>cargo fmt</code></td>
+</tr>
+<tr>
+<td>docs</td>
+<td><code>cargo doc --open</code></td>
+</tr>
+<tr>
+<td>dependencies</td>
+<td><code>cargo add serde --features derive</code> · <code>cargo update</code> · <code>cargo tree</code></td>
+</tr>
+<tr>
+<td>undefined behaviour</td>
+<td><code>cargo +nightly miri test</code></td>
+</tr>
+<tr>
+<td>toolchains</td>
+<td><code>rustup update</code> · <code>rustup target add wasm32-unknown-unknown</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Types and sizes on 64-bit targets (<a href="modules/02-data-in-memory.html">Module 2</a>, <a href="modules/08-structs-and-methods.html">Module 8</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Bytes</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>i8 i16 i32 i64 i128</code> / <code>u8 … u128</code></td>
+<td>1 2 4 8 16</td>
+<td>overflow panics in debug builds and wraps in release; use <code>checked_</code>, <code>wrapping_</code>, <code>saturating_</code></td>
+</tr>
+<tr>
+<td><code>isize</code> / <code>usize</code></td>
+<td>8</td>
+<td>pointer-sized; indices and lengths are <code>usize</code></td>
+</tr>
+<tr>
+<td><code>f32</code> / <code>f64</code></td>
+<td>4 / 8</td>
+<td>IEEE-754; <code>f64</code> is the default; <code>total_cmp</code> for sorting</td>
+</tr>
+<tr>
+<td><code>bool</code> / <code>char</code></td>
+<td>1 / 4</td>
+<td><code>char</code> is a Unicode scalar value, not a byte</td>
+</tr>
+<tr>
+<td><code>&amp;T</code>, <code>&amp;mut T</code>, <code>Box&lt;T&gt;</code></td>
+<td>8</td>
+<td>thin pointers (never null)</td>
+</tr>
+<tr>
+<td><code>&amp;[T]</code>, <code>&amp;str</code>, <code>Box&lt;[T]&gt;</code></td>
+<td>16</td>
+<td>pointer + length</td>
+</tr>
+<tr>
+<td><code>&amp;dyn Trait</code>, <code>Box&lt;dyn Trait&gt;</code></td>
+<td>16</td>
+<td>pointer + vtable</td>
+</tr>
+<tr>
+<td><code>String</code>, <code>Vec&lt;T&gt;</code></td>
+<td>24</td>
+<td>pointer + capacity + length (heap buffer)</td>
+</tr>
+<tr>
+<td><code>Option&lt;&amp;T&gt;</code>, <code>Option&lt;Box&lt;T&gt;&gt;</code></td>
+<td>8</td>
+<td>null-pointer optimisation</td>
+</tr>
+<tr>
+<td><code>()</code>, <code>PhantomData&lt;T&gt;</code>, <code>struct Unit;</code></td>
+<td>0</td>
+<td>zero-sized types</td>
+</tr>
+</tbody>
+</table>
+<h2>Ownership and borrowing rules (<a href="modules/05-ownership.html">Modules 5–6</a>, <a href="modules/11-lifetimes.html">Module 11</a>)</h2>
+<ol>
+<li>Each value has exactly <strong>one owner</strong>; when the owner goes out of scope, the value is <strong>dropped</strong>.</li>
+<li>Assignment and passing by value <strong>move</strong> non-<code>Copy</code> values; the old binding can't be used afterwards. <code>Copy</code> types (integers, floats, <code>bool</code>, <code>char</code>, shared references, tuples and arrays of <code>Copy</code> types) are copied.</li>
+<li>At any time, a value may have <strong>either</strong> any number of shared borrows <code>&amp;T</code> <strong>or</strong> exactly one mutable borrow <code>&amp;mut T</code>.</li>
+<li>References must never <strong>outlive</strong> the value they point to; lifetimes <code>'a</code> name those scopes so the compiler can check them.</li>
+<li><code>clone()</code> makes an explicit deep copy; <code>Rc</code>/<code>Arc</code> share ownership; <code>RefCell</code>/<code>Mutex</code> allow mutation behind shared references, with checks at run time.</li>
+</ol>
+<h2>Choosing a smart pointer or wrapper (<a href="modules/15-smart-pointers.html">Module 15</a>, <a href="modules/20-concurrency.html">Module 20</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Single thread</th>
+<th>Across threads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one owner, heap allocation</td>
+<td><code>Box&lt;T&gt;</code></td>
+<td><code>Box&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>shared ownership</td>
+<td><code>Rc&lt;T&gt;</code></td>
+<td><code>Arc&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>mutate through a shared reference</td>
+<td><code>Cell&lt;T&gt;</code> (Copy), <code>RefCell&lt;T&gt;</code></td>
+<td><code>Mutex&lt;T&gt;</code>, <code>RwLock&lt;T&gt;</code>, atomics</td>
+</tr>
+<tr>
+<td>back-references without cycles</td>
+<td><code>Weak&lt;T&gt;</code></td>
+<td><code>Weak&lt;T&gt;</code> (from <code>Arc</code>)</td>
+</tr>
+<tr>
+<td>initialise once</td>
+<td><code>OnceCell&lt;T&gt;</code></td>
+<td><code>OnceLock&lt;T&gt;</code>, <code>LazyLock&lt;T&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Error handling (<a href="modules/10-error-handling.html">Module 10</a>, <a href="modules/28-rust-in-practice.html">Module 28</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a value may be absent</td>
+<td><code>Option&lt;T&gt;</code>: <code>?</code>, <code>map</code>, <code>and_then</code>, <code>unwrap_or</code>, <code>ok_or</code></td>
+</tr>
+<tr>
+<td>an operation may fail</td>
+<td><code>Result&lt;T, E&gt;</code>: <code>?</code>, <code>map_err</code>, <code>unwrap_or_else</code>, <code>ok</code></td>
+</tr>
+<tr>
+<td>a bug or broken invariant</td>
+<td><code>panic!</code>, <code>unreachable!</code>, <code>assert!</code>, <code>expect("why")</code></td>
+</tr>
+<tr>
+<td>library errors</td>
+<td>an enum implementing <code>Display</code> and <code>std::error::Error</code> (thiserror)</td>
+</tr>
+<tr>
+<td>application errors</td>
+<td><code>Box&lt;dyn Error&gt;</code> or anyhow, with context messages</td>
+</tr>
+</tbody>
+</table>
+<h2>Iterator adapters (<a href="modules/14-closures-and-iterators.html">Module 14</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Create</th>
+<th>Transform</th>
+<th>Consume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>iter()</code>, <code>iter_mut()</code>, <code>into_iter()</code></td>
+<td><code>map</code>, <code>filter</code>, <code>filter_map</code>, <code>flat_map</code></td>
+<td><code>collect</code>, <code>sum</code>, <code>product</code>, <code>count</code></td>
+</tr>
+<tr>
+<td><code>0..n</code>, <code>(0..).step_by(2)</code></td>
+<td><code>enumerate</code>, <code>zip</code>, <code>chain</code>, <code>rev</code></td>
+<td><code>fold</code>, <code>reduce</code>, <code>min_by</code>, <code>max_by_key</code></td>
+</tr>
+<tr>
+<td><code>chars()</code>, <code>bytes()</code>, <code>lines()</code>, <code>split(',')</code></td>
+<td><code>take</code>, <code>skip</code>, <code>take_while</code>, <code>skip_while</code></td>
+<td><code>any</code>, <code>all</code>, <code>find</code>, <code>position</code></td>
+</tr>
+<tr>
+<td><code>windows(k)</code>, <code>chunks(k)</code></td>
+<td><code>peekable</code>, <code>scan</code>, <code>inspect</code>, <code>cloned</code>, <code>copied</code></td>
+<td><code>for</code> loops, <code>last</code>, <code>nth</code>, <code>partition</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Collections (<a href="modules/12-collections.html">Module 12</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Use for</th>
+<th>Key operations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Vec&lt;T&gt;</code></td>
+<td>the default sequence</td>
+<td><code>push</code>, <code>pop</code>, <code>insert</code>, <code>sort</code>, <code>binary_search</code>, <code>dedup</code>, <code>retain</code></td>
+</tr>
+<tr>
+<td><code>VecDeque&lt;T&gt;</code></td>
+<td>queues, sliding windows</td>
+<td><code>push_front/back</code>, <code>pop_front/back</code></td>
+</tr>
+<tr>
+<td><code>HashMap&lt;K, V&gt;</code></td>
+<td>lookup by key, O(1) on average</td>
+<td><code>entry(k).or_insert(v)</code>, <code>get</code>, <code>remove</code></td>
+</tr>
+<tr>
+<td><code>BTreeMap&lt;K, V&gt;</code></td>
+<td>sorted keys, range queries</td>
+<td><code>range(a..b)</code>, <code>first_key_value</code></td>
+</tr>
+<tr>
+<td><code>HashSet&lt;T&gt;</code>, <code>BTreeSet&lt;T&gt;</code></td>
+<td>membership, set algebra</td>
+<td><code>insert</code>, <code>contains</code>, <code>union</code>, <code>intersection</code></td>
+</tr>
+<tr>
+<td><code>BinaryHeap&lt;T&gt;</code></td>
+<td>priority queues (max-heap; <code>Reverse</code> for min)</td>
+<td><code>push</code>, <code>pop</code>, <code>peek</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Traits you meet everywhere (<a href="modules/13-generics-and-traits.html">Module 13</a>, <a href="modules/25-advanced-traits-and-types.html">Module 25</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Trait</th>
+<th>Means</th>
+<th>Usually</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Debug</code> / <code>Display</code></td>
+<td>printable with <code>{:?}</code> / <code>{}</code></td>
+<td>derive <code>Debug</code>; implement <code>Display</code></td>
+</tr>
+<tr>
+<td><code>Clone</code> / <code>Copy</code></td>
+<td>explicit / implicit duplication</td>
+<td>derive</td>
+</tr>
+<tr>
+<td><code>PartialEq</code>, <code>Eq</code>, <code>PartialOrd</code>, <code>Ord</code>, <code>Hash</code></td>
+<td>comparisons and hashing</td>
+<td>derive</td>
+</tr>
+<tr>
+<td><code>Default</code></td>
+<td>a sensible empty value</td>
+<td>derive or implement</td>
+</tr>
+<tr>
+<td><code>From</code> / <code>Into</code>, <code>TryFrom</code></td>
+<td>conversions</td>
+<td>implement <code>From</code>; get <code>Into</code> free</td>
+</tr>
+<tr>
+<td><code>AsRef</code>, <code>Borrow</code>, <code>Deref</code></td>
+<td>cheap views</td>
+<td>for wrapper and smart-pointer types</td>
+</tr>
+<tr>
+<td><code>Iterator</code>, <code>IntoIterator</code></td>
+<td>iteration and <code>for</code> loops</td>
+<td>implement <code>next</code></td>
+</tr>
+<tr>
+<td><code>Drop</code></td>
+<td>cleanup at end of scope</td>
+<td>rarely needed (RAII)</td>
+</tr>
+<tr>
+<td><code>Send</code> / <code>Sync</code></td>
+<td>safe to move / share across threads</td>
+<td>automatic</td>
+</tr>
+<tr>
+<td><code>Add</code>, <code>Mul</code>, <code>Index</code>, <code>Neg</code>, …</td>
+<td>operators</td>
+<td>implement for numeric types</td>
+</tr>
+</tbody>
+</table>
+<h2>Concurrency and async (<a href="modules/20-concurrency.html">Modules 20–21</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>thread::scope</code> with <code>s.spawn</code></td>
+<td>threads that borrow local data</td>
+</tr>
+<tr>
+<td><code>thread::spawn</code> with a <code>move</code> closure, then <code>join()</code></td>
+<td>independent threads that own their data</td>
+</tr>
+<tr>
+<td><code>mpsc::channel()</code></td>
+<td>message passing between threads</td>
+</tr>
+<tr>
+<td><code>Arc&lt;Mutex&lt;T&gt;&gt;</code></td>
+<td>shared mutable state</td>
+</tr>
+<tr>
+<td><code>AtomicUsize</code> etc.</td>
+<td>lock-free counters and flags</td>
+</tr>
+<tr>
+<td><code>rayon</code>: <code>par_iter()</code></td>
+<td>data parallelism in one line</td>
+</tr>
+<tr>
+<td><code>async fn</code> / <code>.await</code></td>
+<td>many concurrent I/O tasks on few threads (tokio)</td>
+</tr>
+</tbody>
+</table>
+<h2>Unsafe superpowers (<a href="modules/22-unsafe-rust.html">Module 22</a>)</h2>
+<p>Inside <code>unsafe { }</code> you may: dereference raw pointers, call <code>unsafe</code> functions (including FFI), access mutable statics, implement <code>unsafe</code> traits, and access union fields. Everything else is still checked. Write a <code>// SAFETY:</code> comment explaining why each block is sound, keep blocks small, wrap them in safe APIs, and test with Miri.</p></article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="assets/search-index.js" defer></script>
+<script src="assets/memviz.js" defer></script>
+<script src="assets/widgets.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

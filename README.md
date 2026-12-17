@@ -1,5 +1,145 @@
-# Rust Mastery
+# Rust Mastery: from first program to systems programming
 
-An exhaustive, interactive Rust course (work in progress).
+An exhaustive, interactive, open Rust course in **28 modules (~340 hours)**. It starts at `fn main()` and works up through:
+
+- how data sits in memory, and **ownership, borrowing and lifetimes** explained through stack-and-heap diagrams;
+- enums and pattern matching, error handling, collections, traits and generics, closures and iterators, and smart pointers;
+- data structures and algorithms written in idiomatic Rust, and performance engineering;
+- fearless concurrency, async, and unsafe Rust;
+- FFI, macros and advanced type-system techniques;
+- I/O and networking, and a complete bytecode language implementation;
+- professional practice: tooling, API design, testing, the ecosystem, `no_std` and WebAssembly.
 
 **▶ Open the course website: https://gokaran-shukla.github.io/rust-course/**
+
+## What makes it different
+
+- **Run and edit every example in your browser.** Code runs on the official Rust Playground (stable, edition 2024). The page shows the compiler's errors and warnings, the program's output and its exit status. A **🔬 Miri** switch runs code under Miri, which detects undefined behaviour in `unsafe` code. Examples that are *meant* not to compile are labelled with their error code, so you learn to read rustc's diagnostics.
+- **Heavy use of graphics:**
+  - **🧠 Step-through memory diagrams** show stack frames, heap blocks and pointer arrows line by line. Moved-from variables are struck through, and dropped values are marked as they're freed, so ownership becomes something you can *see*.
+  - **Diagrams of every key idea:**
+    - fat pointers and vtables, struct layout and niche optimisation;
+    - borrow scopes, `Rc`/`Weak` graphs and futures' state machines;
+    - cache hierarchies, parse trees and the interpreter pipeline.
+  - **Interactive widgets:**
+    - two's-complement integers, IEEE-754 floats, endianness and UTF-8 encoding;
+    - raw-pointer arithmetic and struct padding, with a `repr(C)` toggle;
+    - a sorting visualiser, binary search and growth rates;
+    - an edit-distance DP table, a cache simulator and Amdahl's law.
+- **A quiz after every concept**: 274 questions, single-answer and multiple-answer, each with an explanation.
+- **137 auto-graded coding exercises, one per concept.** Write Rust in the browser, press ▶ Run tests, and see exactly which checks pass. Every exercise is followed by a **full line-by-line explanation** of the solution.
+- **An ambitious project after every module**, with a complete solution explained line by line:
+  - Game of Life, a Sudoku solver, an ownership-tracing inventory, Gaussian elimination with `split_at_mut`;
+  - a symbolic differentiator, a zero-copy JSON parser and a limit order book;
+  - an ODE solver generic over integrators, a backtesting pipeline built from iterators, an `Rc`/`Weak` file-system tree;
+  - an arena-based LRU cache, Dijkstra versus A*, and four matrix-multiplication kernels benchmarked;
+  - a thread pool rendering the Mandelbrot set, an async runtime with virtual time, and `Vec` rebuilt from raw allocations;
+  - a C-compatible library, a `json!` macro, compile-time dimensional analysis and a crash-safe checkpoint store;
+  - **Ferrite**, a complete language with lexer, Pratt parser, bytecode compiler and VM;
+  - a production-style CLI tool.
+- **Practice Arena:** random exams drawn from the whole course, plus a personal review deck of the questions you got wrong.
+- **Usability:** progress tracking (stored locally), full-text search, dark mode, keyboard shortcuts (`/` to search, `n`/`p` for the next or previous module), a cheat sheet and print-friendly pages.
+- **Everything is verified.** `tools/check.py` checks the whole course with rustc:
+  - it compiles and runs every example;
+  - examples marked `error`, `warn` or `panic` must fail exactly as labelled;
+  - every exercise's solution must pass its tests, and every starter must compile and fail them;
+  - every line reference in the explanations must point to a real line of the solution.
+
+## Syllabus
+
+| # | Module | Part |
+|---|---|---|
+| 01 | How Rust Works: From Source Code to a Safe, Fast Program | I · Foundations |
+| 02 | Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays | I |
+| 03 | Expressions and Control Flow | I |
+| 04 | Functions and the Call Stack | I |
+| 05 | ★ Ownership: Stack, Heap, Moves, Copies and Drop | II · Ownership and Memory |
+| 06 | ★ Borrowing and References | II |
+| 07 | ★ Slices and Strings | II |
+| 08 | ★ Structs, Methods and Data Layout | II |
+| 09 | ★ Enums and Pattern Matching | II |
+| 10 | ★ Error Handling | II |
+| 11 | ★ Lifetimes | II |
+| 12 | ★ Collections | II |
+| 13 | ★ Generics and Traits | III · Abstraction and Real Programs |
+| 14 | ★ Closures and Iterators | III |
+| 15 | ★ Smart Pointers and Interior Mutability | III |
+| 16 | Modules, Crates, Cargo, Testing and Documentation | III |
+| 17 | ★ Data Structures in Rust | III |
+| 18 | ★ Algorithms and Complexity | III |
+| 19 | Performance Engineering | III |
+| 20 | ★ Fearless Concurrency | IV · Systems and Expert |
+| 21 | Async Rust: Futures, Executors and await | IV |
+| 22 | ★ Unsafe Rust | IV |
+| 23 | FFI and Interoperability | IV |
+| 24 | Macros | IV |
+| 25 | Advanced Traits and Types | IV |
+| 26 | I/O, Files, Processes and Networking | IV |
+| 27 | ★ Capstone: Building a Programming Language | V · Capstone and Practice |
+| 28 | Rust in Practice | V |
+
+## Repository layout
+
+```text
+content/        course source: one Markdown file per module (+ study plan, cheat sheet)
+assets/         front-end: app.js (runner, quizzes, exercises), memviz.js, widgets.js, harness.rs, style.css
+tools/build.py  static-site generator  ->  docs/  (served by GitHub Pages)
+tools/check.py  compiles and runs every example with rustc, validates exercises and line references
+tools/refs.py   prints each line reference next to the code line it points at
+docs/           the generated website (do not edit by hand)
+```
+
+### Authoring syntax
+
+````text
+```rust               compiled + run (must be warning-free and exit 0)
+```rust error E0382   must fail to compile (optionally with that error code)
+```rust warn          must compile with a warning
+```rust panic         must compile cleanly and exit with a non-zero status
+```rust miri          run with Miri ticked by default (unsafe-code examples)
+```rust noexec        compiled only (network servers, long-running code)
+```rust norun         display only (external crates, multi-file layouts)
+
+:::quiz single | multi            :::answer Optional title         :::note / warn / deep / tip
+Question                          markdown (hidden until clicked)  callout box
+- [ ] wrong                       :::                              :::
+- [x] right
+> explanation
+:::
+
+:::exercise Title
+prompt
+```rust starter    ```rust solution    ```rust tests
+...                ...                 fn main() { check_eq!(f(2), 4); cm::done(); }
+```                ```                 ```
+- **L3–L5** line-by-line explanation (references into the solution)
+:::
+
+:::mem Title          step-through memory diagram (optional ```rust block, then steps)
+@ LINE | caption
+stack main
+  s : String = ptr->#b1 | len=5 | cap=5
+  t : String = moved
+heap
+  #b1 : [u8; 5] = h | e | l | l | o
+:::
+
+:::figure caption + inline SVG     :::flow stage | description     :::cells
+:::widget intbits | floatbits | endian | utf8 | ptrarith | structpad | ascii | bitops | sortviz | bsearch | bigo | editdist | cachesim | amdahl
+````
+
+Exercise tests use the harness in `assets/harness.rs`: `check!(cond)`, `check_eq!(a, b)`, `check_approx!(a, b, tol)` and `check_panics!(expr)`, finishing with `cm::done()`.
+
+### Build locally
+
+```bash
+python3 -m pip install markdown pygments
+python3 tools/check.py          # compile and run every example (needs rustc 1.85+ for edition 2024)
+python3 tools/check.py "07-*"   # just one module
+python3 tools/build.py          # generate docs/
+python3 -m http.server -d docs 8000   # open http://localhost:8000
+```
+
+## License
+
+Course text: CC BY 4.0. Code: MIT. See `LICENSE`.

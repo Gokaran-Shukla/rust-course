@@ -511,6 +511,58 @@ Which statements about trait objects are true?
 > Generics need monomorphisation; a vtable can't hold infinitely many instantiations.
 :::
 
+:::exercise A heterogeneous property bag
+Implement `struct Bag { items: Vec<Box<dyn Any>> }` with `fn put<T: Any>(&mut self, v: T)`, `fn get<T: Any>(&self) -> Option<&T>` returning the **first** stored value of type `T`, and `fn count<T: Any>(&self) -> usize` counting values of type `T`. Use `downcast_ref` and `is::<T>()`.
+```rust starter
+use std::any::Any;
+
+struct Bag { items: Vec<Box<dyn Any>> }
+
+impl Bag {
+    fn put<T: Any>(&mut self, v: T) { self.items.push(Box::new(v)); }
+    fn get<T: Any>(&self) -> Option<&T> { None }
+    fn count<T: Any>(&self) -> usize { self.items.len() }
+}
+```
+```rust solution
+use std::any::Any;
+
+struct Bag { items: Vec<Box<dyn Any>> }
+
+impl Bag {
+    fn put<T: Any>(&mut self, v: T) {
+        self.items.push(Box::new(v));
+    }
+    fn get<T: Any>(&self) -> Option<&T> {
+        self.items.iter().find_map(|b| b.downcast_ref::<T>())
+    }
+    fn count<T: Any>(&self) -> usize {
+        self.items.iter().filter(|b| b.is::<T>()).count()
+    }
+}
+```
+```rust tests
+fn main() {
+    let mut bag = Bag { items: Vec::new() };
+    bag.put(42u32);
+    bag.put(String::from("hello"));
+    bag.put(7u32);
+    bag.put(2.5f64);
+    check_eq!(bag.get::<u32>(), Some(&42));
+    check_eq!(bag.get::<String>().map(|s| s.as_str()), Some("hello"));
+    check_eq!(bag.get::<i64>(), None);
+    check_eq!(bag.count::<u32>(), 2);
+    check_eq!(bag.count::<f64>(), 1);
+    check_eq!(bag.count::<&str>(), 0);
+    cm::done();
+}
+```
+- **L3** Each item is a boxed `dyn Any`: a fat pointer whose vtable includes `type_id`, so the concrete type can be recovered at run time.
+- **L6–L8** Any `'static` type can be boxed and coerced to `Box<dyn Any>`.
+- **L9–L11** `downcast_ref::<T>()` compares the stored `TypeId` with `T`'s and returns `Some(&T)` on a match; `find_map` returns the first success. The starter never looked.
+- **L12–L14** `is::<T>()` is the same test without the conversion. Note that `42u32` and `42i64` are different types: `Any` matches exact types only, with no conversions.
+:::
+
 ## 25.5 Supertraits, blanket impls and coherence
 
 - A **supertrait** bound `trait Pretty: Display` means every `Pretty` type must also implement `Display`, and `Pretty` methods may use `Display`'s.
