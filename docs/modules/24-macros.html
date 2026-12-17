@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macros · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="../modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="../modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class=""><a href="../modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li><li class=""><a href="../modules/12-collections.html" data-mod="12-collections"><span class="mnum">12</span><span class="mtitle">★ Collections</span><span class="mprog" data-mod="12-collections"></span></a></li><li class="side-part">Part III · Abstraction and Real Programs</li><li class=""><a href="../modules/13-generics-and-traits.html" data-mod="13-generics-and-traits"><span class="mnum">13</span><span class="mtitle">★ Generics and Traits</span><span class="mprog" data-mod="13-generics-and-traits"></span></a></li><li class=""><a href="../modules/14-closures-and-iterators.html" data-mod="14-closures-and-iterators"><span class="mnum">14</span><span class="mtitle">★ Closures and Iterators</span><span class="mprog" data-mod="14-closures-and-iterators"></span></a></li><li class=""><a href="../modules/15-smart-pointers.html" data-mod="15-smart-pointers"><span class="mnum">15</span><span class="mtitle">★ Smart Pointers and Interior Mutability</span><span class="mprog" data-mod="15-smart-pointers"></span></a></li><li class=""><a href="../modules/16-modules-cargo-testing.html" data-mod="16-modules-cargo-testing"><span class="mnum">16</span><span class="mtitle">Modules, Crates, Cargo, Testing and Documentation</span><span class="mprog" data-mod="16-modules-cargo-testing"></span></a></li><li class=""><a href="../modules/17-data-structures.html" data-mod="17-data-structures"><span class="mnum">17</span><span class="mtitle">★ Data Structures in Rust</span><span class="mprog" data-mod="17-data-structures"></span></a></li><li class=""><a href="../modules/18-algorithms.html" data-mod="18-algorithms"><span class="mnum">18</span><span class="mtitle">★ Algorithms and Complexity</span><span class="mprog" data-mod="18-algorithms"></span></a></li><li class=""><a href="../modules/19-performance.html" data-mod="19-performance"><span class="mnum">19</span><span class="mtitle">Performance Engineering</span><span class="mprog" data-mod="19-performance"></span></a></li><li class="side-part">Part IV · Systems and Expert</li><li class=""><a href="../modules/20-concurrency.html" data-mod="20-concurrency"><span class="mnum">20</span><span class="mtitle">★ Fearless Concurrency</span><span class="mprog" data-mod="20-concurrency"></span></a></li><li class=""><a href="../modules/21-async.html" data-mod="21-async"><span class="mnum">21</span><span class="mtitle">Async Rust: Futures, Executors and await</span><span class="mprog" data-mod="21-async"></span></a></li><li class=""><a href="../modules/22-unsafe-rust.html" data-mod="22-unsafe-rust"><span class="mnum">22</span><span class="mtitle">★ Unsafe Rust</span><span class="mprog" data-mod="22-unsafe-rust"></span></a></li><li class=""><a href="../modules/23-ffi-and-interop.html" data-mod="23-ffi-and-interop"><span class="mnum">23</span><span class="mtitle">FFI and Interoperability</span><span class="mprog" data-mod="23-ffi-and-interop"></span></a></li><li class="active"><a href="../modules/24-macros.html" data-mod="24-macros"><span class="mnum">24</span><span class="mtitle">Macros</span><span class="mprog" data-mod="24-macros"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="24-macros">
+  <div class="module-hero">
+    <div class="kicker">Module 24 <span class="pill focus">★★☆ Advanced</span><span class="pill">⏱ 10 h</span><span class="pill">8 quizzes</span><span class="pill">4 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>Macros</h1>
+    <p class="lede">Code that writes code. Declarative macros with macro_rules! - matchers, fragment specifiers and hygiene; repetitions and separators; recursion, internal rules, tt munchers and exporting macros with $crate; generating items such as structs and trait impls; and procedural macros - derive, attribute and function-like macros built with syn and quote - plus the builder pattern a derive would generate. Project: a json! macro that parses JSON-like syntax at compile time into a value tree.</p>
+    <div class="mod-score" data-mod="24-macros"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#24-1-macro_rules">24.1 macro_rules!</a></li><li><a href="#24-2-repetitions">24.2 Repetitions</a></li><li><a href="#24-3-recursive-macros-and-tt-munchers">24.3 Recursive macros and tt munchers</a></li><li><a href="#24-4-procedural-macros">24.4 Procedural macros</a></li><li><a href="#module-project-a-json-macro">Module project: a json! macro</a></li></ol></details>
+  <p>Macros run at compile time and expand into ordinary Rust code. You've used them since the first module: <code>println!</code>, <code>vec!</code>, <code>format!</code>, <code>assert_eq!</code>, <code>#[derive(Debug)]</code>. They exist because some things functions can't do: take a variable number of arguments, check a format string at compile time, define new items (structs, impls, functions), or provide a small domain-specific syntax. Rust's macros are <strong>hygienic</strong> and operate on syntax trees, not text, so they avoid most of the traps of C's preprocessor.</p>
+<h2 id="24-1-macro_rules"><a class="anchor" href="#24-1-macro_rules">#</a>24.1 macro_rules!</h2>
+<p>A declarative macro is a list of <strong>rules</strong>: a pattern (matcher) and the code to produce (transcriber). The macro is expanded at the call site by the first rule whose pattern matches.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">square</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$x</span><span class="p">:</span><span class="nc">expr</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="cp">$x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="cp">$x</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">point</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">};</span><span class="w">                                     </span><span class="c1">// rule 1: no arguments</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$x</span><span class="p">:</span><span class="nc">expr</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="cp">$x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">};</span><span class="w">                             </span><span class="c1">// rule 2: one</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$x</span><span class="p">:</span><span class="nc">expr</span><span class="p">,</span><span class="w"> </span><span class="cp">$y</span><span class="p">:</span><span class="nc">expr</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="cp">$x</span><span class="p">,</span><span class="w"> </span><span class="cp">$y</span><span class="p">)</span><span class="w"> </span><span class="p">};</span><span class="w">                   </span><span class="c1">// rule 3: two</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">make_adder</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$name</span><span class="p">:</span><span class="nc">ident</span><span class="p">,</span><span class="w"> </span><span class="cp">$amount</span><span class="p">:</span><span class="nc">expr</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">fn</span><span class="w"> </span><span class="cp">$name</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="cp">$amount</span><span class="w"> </span><span class="p">}</span><span class="w">           </span><span class="c1">// a macro can define items</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="n">make_adder</span><span class="o">!</span><span class="p">(</span><span class="n">add_ten</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">square</span><span class="o">!</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span><span class="w">                       </span><span class="c1">// 16, not 3 + 1 * 3 + 1 = 7</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?} {:?} {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">point</span><span class="o">!</span><span class="p">(),</span><span class="w"> </span><span class="n">point</span><span class="o">!</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="n">point</span><span class="o">!</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">add_ten</span><span class="p">(</span><span class="mi">5</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>macro_rules! square {
+    ($x:expr) =&gt; {
+        $x * $x
+    };
+}
+
+macro_rules! point {
+    () =&gt; { (0, 0) };                                     // rule 1: no arguments
+    ($x:expr) =&gt; { ($x, 0) };                             // rule 2: one
+    ($x:expr, $y:expr) =&gt; { ($x, $y) };                   // rule 3: two
+}
+
+macro_rules! make_adder {
+    ($name:ident, $amount:expr) =&gt; {
+        fn $name(v: i32) -&gt; i32 { v + $amount }           // a macro can define items
+    };
+}
+make_adder!(add_ten, 10);
+
+fn main() {
+    let a = 3;
+    println!(&quot;{}&quot;, square!(a + 1));                       // 16, not 3 + 1 * 3 + 1 = 7
+    println!(&quot;{:?} {:?} {:?}&quot;, point!(), point!(5), point!(1, 2));
+    println!(&quot;{}&quot;, add_ten(5));
+}</textarea></div>
+<p><strong>Fragment specifiers</strong> say what kind of syntax each <code>$name</code> captures:</p>
+<table>
+<thead>
+<tr>
+<th>Specifier</th>
+<th>Matches</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expr</code></td>
+<td>an expression</td>
+<td><code>a + 1</code>, <code>f(x)</code></td>
+</tr>
+<tr>
+<td><code>ident</code></td>
+<td>an identifier</td>
+<td><code>foo</code>, <code>Meters</code></td>
+</tr>
+<tr>
+<td><code>ty</code></td>
+<td>a type</td>
+<td><code>Vec&lt;u8&gt;</code>, <code>&amp;str</code></td>
+</tr>
+<tr>
+<td><code>pat</code></td>
+<td>a pattern</td>
+<td><code>Some(x)</code>, <code>1..=5</code></td>
+</tr>
+<tr>
+<td><code>literal</code></td>
+<td>a literal</td>
+<td><code>42</code>, <code>"text"</code></td>
+</tr>
+<tr>
+<td><code>block</code>, <code>stmt</code>, <code>item</code>, <code>path</code>, <code>lifetime</code>, <code>vis</code>, <code>meta</code></td>
+<td>what they say</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tt</code></td>
+<td>a single <strong>token tree</strong>: one token, or anything in matching <code>()</code>, <code>[]</code>, <code>{}</code></td>
+<td>the most flexible</td>
+</tr>
+</tbody>
+</table>
+<p>Captured <code>expr</code> fragments behave as a single parenthesised unit, which is why <code>square!(a + 1)</code> gives 16 — the classic C macro bug can't happen.</p>
+<p><strong>Hygiene</strong>: identifiers introduced inside a macro live in the macro's own scope, so a temporary named <code>tmp</code> in a macro never collides with a <code>tmp</code> at the call site, and the macro can't accidentally capture the caller's variables.</p>
+<div class="quiz" data-qid="24-macros-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why does <code>square!(a + 1)</code> with <code>$x:expr</code> and <code>$x * $x</code> evaluate to 16 when <code>a = 3</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="24-macros-q1"><span class="opt-text">Rust evaluates macro arguments once and caches them</span></label><label class="opt" data-correct="1"><input type="radio" name="24-macros-q1"><span class="opt-text">An <code>expr</code> fragment is substituted as one syntax node, as if parenthesised: <code>(a + 1) * (a + 1)</code></span></label><label class="opt" data-correct="0"><input type="radio" name="24-macros-q1"><span class="opt-text">Macros are run at run time</span></label><label class="opt" data-correct="0"><input type="radio" name="24-macros-q1"><span class="opt-text"><code>*</code> binds weaker than <code>+</code> in macros</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Note that the expression is still evaluated <strong>twice</strong>: <code>square!(f())</code> calls <code>f</code> twice. Bind it to a local inside the macro if that matters.</p></div></div>
+<div class="quiz" data-qid="24-macros-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about <code>macro_rules!</code> are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q2"><span class="opt-text">Rules are tried in order and the first match wins</span></label><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q2"><span class="opt-text">Macros can generate items such as functions and structs</span></label><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q2"><span class="opt-text">Macro hygiene prevents a macro's local variables from clashing with the caller's</span></label><label class="opt" data-correct="0"><input type="checkbox" name="24-macros-q2"><span class="opt-text">Macros operate on raw text like the C preprocessor</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Macros work on token trees, after lexing.</p></div></div>
+<div class="exercise" data-eid="24-macros-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A hygienic swap</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write a macro <code>swap!(a, b)</code> that swaps the values of two variables (of any type, including non-<code>Copy</code> types like <code>String</code>) using a temporary. Thanks to hygiene, it must work even when the caller has a variable called <code>tmp</code>. Use the <code>ident</code> fragment, so only plain variable names are accepted, and wrap the expansion in a block <code>{ … }</code> so it forms one statement.</p></div><textarea class="ex-starter" hidden>macro_rules! swap {
+    ($a:ident, $b:ident) =&gt; {{
+        let _ = (&amp;$a, &amp;$b); // TODO: swap them
+    }};
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let (mut x, mut y) = (1, 2);
+    swap!(x, y);
+    check_eq!((x, y), (2, 1));
+    let (mut s, mut t) = (String::from(&quot;left&quot;), String::from(&quot;right&quot;));
+    swap!(s, t);
+    check_eq!((s.as_str(), t.as_str()), (&quot;right&quot;, &quot;left&quot;));
+    let (mut tmp, mut other) = (&#x27;a&#x27;, &#x27;b&#x27;);
+    swap!(tmp, other);
+    check_eq!((tmp, other), (&#x27;b&#x27;, &#x27;a&#x27;));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 3 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!((x, y), (2, 1));</code></li><li><code>check_eq!((s.as_str(), t.as_str()), (&quot;right&quot;, &quot;left&quot;));</code></li><li><code>check_eq!((tmp, other), (&#x27;b&#x27;, &#x27;a&#x27;));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">swap</span><span class="o">!</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"left"</span><span class="p">),</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"right"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">swap</span><span class="o">!</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">s</span><span class="p">.</span><span class="n">as_str</span><span class="p">(),</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">as_str</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="s">"right"</span><span class="p">,</span><span class="w"> </span><span class="s">"left"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">tmp</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="sc">'a'</span><span class="p">,</span><span class="w"> </span><span class="sc">'b'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">swap</span><span class="o">!</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">tmp</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="sc">'b'</span><span class="p">,</span><span class="w"> </span><span class="sc">'a'</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let (mut x, mut y) = (1, 2);
+    swap!(x, y);
+    check_eq!((x, y), (2, 1));
+    let (mut s, mut t) = (String::from(&quot;left&quot;), String::from(&quot;right&quot;));
+    swap!(s, t);
+    check_eq!((s.as_str(), t.as_str()), (&quot;right&quot;, &quot;left&quot;));
+    let (mut tmp, mut other) = (&#x27;a&#x27;, &#x27;b&#x27;);
+    swap!(tmp, other);
+    check_eq!((tmp, other), (&#x27;b&#x27;, &#x27;a&#x27;));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">swap</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$a</span><span class="p">:</span><span class="nc">ident</span><span class="p">,</span><span class="w"> </span><span class="cp">$b</span><span class="p">:</span><span class="nc">ident</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">tmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cp">$a</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="cp">$a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cp">$b</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="cp">$b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tmp</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}};</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>macro_rules! swap {
+    ($a:ident, $b:ident) =&gt; {{
+        let tmp = $a;
+        $a = $b;
+        $b = tmp;
+    }};
+}</textarea></div><ul>
+<li><strong>L2</strong> <code>{{ … }}</code>: the outer braces delimit the transcriber, the inner ones become a block in the expanded code.</li>
+<li><strong>L3</strong> Move <code>a</code>'s value into a temporary. Hygiene makes this <code>tmp</code> a different identifier from any <code>tmp</code> the caller wrote — the last test swaps a variable that is itself called <code>tmp</code>.</li>
+<li><strong>L4</strong> Move <code>b</code> into the now-empty <code>a</code>. For a <code>String</code> this moves the heap pointer; nothing is copied.</li>
+<li><strong>L5</strong> Move the saved value into <code>b</code>. Every variable ends up initialised again, so the borrow checker is satisfied. A common wrong version, <code>$b = $a</code> on this line, doesn't even compile for <code>String</code>: it moves <code>a</code> out a second time, leaving <code>a</code> uninitialised.</li>
+</ul></div></details></div>
+<h2 id="24-2-repetitions"><a class="anchor" href="#24-2-repetitions">#</a>24.2 Repetitions</h2>
+<p><code>$( … ) sep rep</code> matches a repeated pattern: <code>*</code> (zero or more), <code>+</code> (one or more) or <code>?</code> (zero or one), with an optional separator token. The same syntax in the transcriber repeats the output once per match:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">collections</span><span class="p">::</span><span class="n">HashMap</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">hashmap</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$($key</span><span class="p">:</span><span class="nc">expr</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="cp">$value</span><span class="p">:</span><span class="nc">expr</span><span class="p">),</span><span class="o">*</span><span class="w"> </span><span class="cp">$(,</span><span class="p">)</span><span class="o">?</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{{</span><span class="w">          </span><span class="c1">// `$(,)?` allows a trailing comma</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HashMap</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="cp">$(</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="cp">$key</span><span class="p">,</span><span class="w"> </span><span class="cp">$value</span><span class="p">);</span><span class="w"> </span><span class="p">)</span><span class="o">*</span>
+</span><span class="ln"><span class="w">        </span><span class="n">m</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}};</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">make_struct</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$name</span><span class="p">:</span><span class="nc">ident</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cp">$($field</span><span class="p">:</span><span class="nc">ident</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="cp">$ty</span><span class="p">:</span><span class="nc">ty</span><span class="p">),</span><span class="o">*</span><span class="w"> </span><span class="cp">$(,</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="cp">#[derive(Debug, Default)]</span>
+</span><span class="ln"><span class="w">        </span><span class="k">struct</span><span class="w"> </span><span class="cp">$name</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cp">$($field</span><span class="p">:</span><span class="w"> </span><span class="cp">$ty</span><span class="p">),</span><span class="o">*</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">        </span><span class="k">impl</span><span class="w"> </span><span class="cp">$name</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">fn</span><span class="w"> </span><span class="nf">field_names</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="nb">static</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;'</span><span class="nb">static</span><span class="w"> </span><span class="kt">str</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="o">&amp;</span><span class="p">[</span><span class="cp">$(</span><span class="fm">stringify!</span><span class="p">(</span><span class="cp">$field</span><span class="p">)),</span><span class="o">*</span><span class="p">]</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">make_struct</span><span class="o">!</span><span class="p">(</span><span class="n">Config</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">host</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="n">port</span><span class="p">:</span><span class="w"> </span><span class="kt">u16</span><span class="p">,</span><span class="w"> </span><span class="n">verbose</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">ages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hashmap</span><span class="o">!</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"ana"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">34</span><span class="p">,</span><span class="w"> </span><span class="s">"bo"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">27</span><span class="p">,</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">keys</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ages</span><span class="p">.</span><span class="n">keys</span><span class="p">().</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">keys</span><span class="p">.</span><span class="n">sort</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{keys:?}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Config</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">port</span><span class="p">:</span><span class="w"> </span><span class="mi">8080</span><span class="p">,</span><span class="w"> </span><span class="o">..</span><span class="nb">Default</span><span class="p">::</span><span class="n">default</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?} -&gt; {:?} {} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">Config</span><span class="p">::</span><span class="n">field_names</span><span class="p">(),</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">verbose</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::collections::HashMap;
+
+macro_rules! hashmap {
+    ($($key:expr =&gt; $value:expr),* $(,)?) =&gt; {{          // `$(,)?` allows a trailing comma
+        let mut m = HashMap::new();
+        $( m.insert($key, $value); )*
+        m
+    }};
+}
+
+macro_rules! make_struct {
+    ($name:ident { $($field:ident : $ty:ty),* $(,)? }) =&gt; {
+        #[derive(Debug, Default)]
+        struct $name { $($field: $ty),* }
+
+        impl $name {
+            fn field_names() -&gt; &amp;&#x27;static [&amp;&#x27;static str] {
+                &amp;[$(stringify!($field)),*]
+            }
+        }
+    };
+}
+
+make_struct!(Config { host: String, port: u16, verbose: bool });
+
+fn main() {
+    let ages = hashmap! { &quot;ana&quot; =&gt; 34, &quot;bo&quot; =&gt; 27, };
+    let mut keys: Vec&lt;_&gt; = ages.keys().collect();
+    keys.sort();
+    println!(&quot;{keys:?}&quot;);
+    let c = Config { port: 8080, ..Default::default() };
+    println!(&quot;{:?} -&gt; {:?} {} {}&quot;, Config::field_names(), c.host, c.port, c.verbose);
+}</textarea></div>
+<p><code>stringify!</code> turns tokens into a string literal; <code>concat!</code> joins literals at compile time. Repetitions can be nested (<code>$( $( … ),* );*</code>), and every captured variable inside a repetition must be used inside the same level of repetition in the transcriber.</p>
+<div class="quiz" data-qid="24-macros-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What does <code>$(,)?</code> at the end of a matcher do?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="24-macros-q3"><span class="opt-text">Requires a trailing comma</span></label><label class="opt" data-correct="1"><input type="radio" name="24-macros-q3"><span class="opt-text">Optionally accepts one trailing comma</span></label><label class="opt" data-correct="0"><input type="radio" name="24-macros-q3"><span class="opt-text">Matches any number of commas</span></label><label class="opt" data-correct="0"><input type="radio" name="24-macros-q3"><span class="opt-text">Nothing</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Without it, <code>hashmap!{ "a" =&gt; 1, }</code> would fail to match.</p></div></div>
+<div class="quiz" data-qid="24-macros-q4" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about macro repetitions are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q4"><span class="opt-text"><code>*</code> matches zero or more repetitions</span></label><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q4"><span class="opt-text"><code>+</code> requires at least one</span></label><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q4"><span class="opt-text">A separator such as <code>,</code> goes between the parenthesised group and the repetition operator</span></label><label class="opt" data-correct="0"><input type="checkbox" name="24-macros-q4"><span class="opt-text">Variables captured in a repetition can be used outside it in the transcriber</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>They must be used inside a repetition at the same depth.</p></div></div>
+<div class="exercise" data-eid="24-macros-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Sum of squares</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write a macro <code>sum_squares!</code> that accepts zero or more expressions separated by commas, with an optional trailing comma, and expands to the sum of their squares (<code>0</code> for no arguments). It must work for integers <strong>and</strong> floats, so don't start the sum from a literal <code>0</code> when there are arguments (<code>0 + 2.25</code> doesn't type-check). Evaluate each expression <strong>once</strong>, even though it's used twice in its square.</p></div><textarea class="ex-starter" hidden>macro_rules! sum_squares {
+    () =&gt; { 0 };
+    ($first:expr $(, $rest:expr)* $(,)?) =&gt; {
+        $first $(+ $rest)*
+    };
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(sum_squares!(1, 2, 3), 14);
+    check_eq!(sum_squares!(), 0);
+    check_eq!(sum_squares!(4,), 16);
+    let mut calls = 0;
+    let mut next = || { calls += 1; 3 };
+    check_eq!(sum_squares!(next(), 1), 10);
+    check_eq!(calls, 1);
+    check_eq!(sum_squares!(1.5, 0.5), 2.5);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(sum_squares!(1, 2, 3), 14);</code></li><li><code>check_eq!(sum_squares!(), 0);</code></li><li><code>check_eq!(sum_squares!(4,), 16);</code></li><li><code>check_eq!(sum_squares!(next(), 1), 10);</code></li><li><code>check_eq!(calls, 1);</code></li><li><code>check_eq!(sum_squares!(1.5, 0.5), 2.5);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum_squares</span><span class="o">!</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="mi">14</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum_squares</span><span class="o">!</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum_squares</span><span class="o">!</span><span class="p">(</span><span class="mi">4</span><span class="p">,),</span><span class="w"> </span><span class="mi">16</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">calls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">calls</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum_squares</span><span class="o">!</span><span class="p">(</span><span class="n">next</span><span class="p">(),</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">calls</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum_squares</span><span class="o">!</span><span class="p">(</span><span class="mf">1.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">),</span><span class="w"> </span><span class="mf">2.5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(sum_squares!(1, 2, 3), 14);
+    check_eq!(sum_squares!(), 0);
+    check_eq!(sum_squares!(4,), 16);
+    let mut calls = 0;
+    let mut next = || { calls += 1; 3 };
+    check_eq!(sum_squares!(next(), 1), 10);
+    check_eq!(calls, 1);
+    check_eq!(sum_squares!(1.5, 0.5), 2.5);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">sum_squares</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$first</span><span class="p">:</span><span class="nc">expr</span><span class="w"> </span><span class="cp">$(,</span><span class="w"> </span><span class="cp">$rest</span><span class="p">:</span><span class="nc">expr</span><span class="p">)</span><span class="o">*</span><span class="w"> </span><span class="cp">$(,</span><span class="p">)</span><span class="o">?</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cp">$first</span><span class="p">;</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="cp">$(</span><span class="o">+</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cp">$rest</span><span class="p">;</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="p">})</span><span class="o">*</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>macro_rules! sum_squares {
+    () =&gt; { 0 };
+    ($first:expr $(, $rest:expr)* $(,)?) =&gt; {
+        { let v = $first; v * v } $(+ { let v = $rest; v * v })*
+    };
+}</textarea></div><ul>
+<li><strong>L2</strong> The empty case gets its own rule, producing the integer <code>0</code>.</li>
+<li><strong>L3</strong> One or more expressions: the first is captured separately, the rest as a repetition, then an optional trailing comma.</li>
+<li><strong>L4</strong> Start from the square of the first expression, so the sum has the arguments' own type (integer or float), and append <code>+ { … }</code> per remaining expression. Each block binds its expression to <code>v</code> <strong>once</strong> and squares it, so <code>next()</code> runs once; <code>$x * $x</code> would call it twice. The starter added the values without squaring them.</li>
+</ul></div></details></div>
+<h2 id="24-3-recursive-macros-and-tt-munchers"><a class="anchor" href="#24-3-recursive-macros-and-tt-munchers">#</a>24.3 Recursive macros and tt munchers</h2>
+<p>A macro may invoke itself, which lets it process input piece by piece. The most powerful pattern is the <strong>tt muncher</strong>: match the first few tokens, handle them, and recurse on the remaining <code>$($rest:tt)*</code>. <strong>Internal rules</strong> — conventionally starting with <code>@name</code> — keep helper states out of the public interface:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="k">usize</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$head</span><span class="p">:</span><span class="nc">tt</span><span class="w"> </span><span class="cp">$($tail</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="k">usize</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">count</span><span class="o">!</span><span class="p">(</span><span class="cp">$($tail</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$x</span><span class="p">:</span><span class="nc">expr</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cp">$x</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$x</span><span class="p">:</span><span class="nc">expr</span><span class="p">,</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">expr</span><span class="p">),</span><span class="o">+</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="cp">$x</span><span class="p">,</span><span class="w"> </span><span class="n">max</span><span class="o">!</span><span class="p">(</span><span class="cp">$($rest</span><span class="p">),</span><span class="o">+</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}};</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// A tiny RPN calculator, evaluated by the macro at compile time into nested expressions.</span>
+</span><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">rpn</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">go</span><span class="w"> </span><span class="p">[</span><span class="cp">$($stack</span><span class="p">:</span><span class="nc">expr</span><span class="p">),</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">[</span><span class="cp">$($stack</span><span class="p">),</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">go</span><span class="w"> </span><span class="p">[</span><span class="cp">$b</span><span class="p">:</span><span class="nc">expr</span><span class="p">,</span><span class="w"> </span><span class="cp">$a</span><span class="p">:</span><span class="nc">expr</span><span class="w"> </span><span class="cp">$(,</span><span class="w"> </span><span class="cp">$s</span><span class="p">:</span><span class="nc">expr</span><span class="p">)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rpn</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">go</span><span class="w"> </span><span class="p">[</span><span class="cp">$a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="cp">$b</span><span class="w"> </span><span class="cp">$(,</span><span class="w"> </span><span class="cp">$s</span><span class="p">)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">go</span><span class="w"> </span><span class="p">[</span><span class="cp">$b</span><span class="p">:</span><span class="nc">expr</span><span class="p">,</span><span class="w"> </span><span class="cp">$a</span><span class="p">:</span><span class="nc">expr</span><span class="w"> </span><span class="cp">$(,</span><span class="w"> </span><span class="cp">$s</span><span class="p">:</span><span class="nc">expr</span><span class="p">)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rpn</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">go</span><span class="w"> </span><span class="p">[</span><span class="cp">$a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="cp">$b</span><span class="w"> </span><span class="cp">$(,</span><span class="w"> </span><span class="cp">$s</span><span class="p">)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">go</span><span class="w"> </span><span class="p">[</span><span class="cp">$($s</span><span class="p">:</span><span class="nc">expr</span><span class="p">),</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="cp">$n</span><span class="p">:</span><span class="nc">literal</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rpn</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">go</span><span class="w"> </span><span class="p">[</span><span class="cp">$n</span><span class="w"> </span><span class="cp">$(,</span><span class="w"> </span><span class="cp">$s</span><span class="p">)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$($t</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rpn</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">go</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="cp">$($t</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"count = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="o">!</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="p">[</span><span class="n">e</span><span class="p">]</span><span class="w"> </span><span class="n">f</span><span class="p">));</span><span class="w">        </span><span class="c1">// 5 token trees</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"max = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">max</span><span class="o">!</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"rpn = {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">rpn</span><span class="o">!</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">*</span><span class="p">));</span><span class="w">                </span><span class="c1">// (2 + 3) * 4</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>macro_rules! count {
+    () =&gt; { 0usize };
+    ($head:tt $($tail:tt)*) =&gt; { 1usize + count!($($tail)*) };
+}
+
+macro_rules! max {
+    ($x:expr) =&gt; { $x };
+    ($x:expr, $($rest:expr),+) =&gt; {{
+        let (a, b) = ($x, max!($($rest),+));
+        if a &gt; b { a } else { b }
+    }};
+}
+
+// A tiny RPN calculator, evaluated by the macro at compile time into nested expressions.
+macro_rules! rpn {
+    (@go [$($stack:expr),*] ) =&gt; { [$($stack),*] };
+    (@go [$b:expr, $a:expr $(, $s:expr)*] + $($rest:tt)*) =&gt; { rpn!(@go [$a + $b $(, $s)*] $($rest)*) };
+    (@go [$b:expr, $a:expr $(, $s:expr)*] * $($rest:tt)*) =&gt; { rpn!(@go [$a * $b $(, $s)*] $($rest)*) };
+    (@go [$($s:expr),*] $n:literal $($rest:tt)*) =&gt; { rpn!(@go [$n $(, $s)*] $($rest)*) };
+    ($($t:tt)*) =&gt; { rpn!(@go [] $($t)*) };
+}
+
+fn main() {
+    println!(&quot;count = {}&quot;, count!(a b (c d) [e] f));        // 5 token trees
+    println!(&quot;max = {}&quot;, max!(3, 9, 4, 7));
+    println!(&quot;rpn = {:?}&quot;, rpn!(2 3 + 4 *));                // (2 + 3) * 4
+}</textarea></div>
+<p>The stack in <code>rpn!</code> is a token list with the top first; each rule pops operands and pushes the combined <em>expression</em>, and the final rule turns the stack into an array. Recursion depth is limited (default 128, raise with <code>#![recursion_limit = "256"]</code>), so very long inputs need care.</p>
+<p><strong>Exporting.</strong> <code>#[macro_export]</code> makes a macro available at the crate root (<code>mycrate::name!</code>). Inside an exported macro, refer to your crate's items as <code>$crate::path::Item</code>, so the expansion works no matter what the user's crate calls yours. Macros are textually scoped within a crate — defined before use — unless exported or imported with <code>use</code>.</p>
+<div class="quiz" data-qid="24-macros-q5" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What is a "tt muncher"?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="24-macros-q5"><span class="opt-text">A macro that deletes tokens</span></label><label class="opt" data-correct="1"><input type="radio" name="24-macros-q5"><span class="opt-text">A recursive macro that consumes a few tokens from the front of its input and recurses on the remaining <code>$($rest:tt)*</code></span></label><label class="opt" data-correct="0"><input type="radio" name="24-macros-q5"><span class="opt-text">A procedural macro</span></label><label class="opt" data-correct="0"><input type="radio" name="24-macros-q5"><span class="opt-text">A lint</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>It's the standard way to parse custom syntax with <code>macro_rules!</code>.</p></div></div>
+<div class="quiz" data-qid="24-macros-q6" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q6"><span class="opt-text"><code>$crate</code> refers to the crate that defines the macro, wherever it's expanded</span></label><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q6"><span class="opt-text">Rules beginning with <code>@name</code> are a convention for internal helper states</span></label><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q6"><span class="opt-text">Recursive expansion has a depth limit that <code>#![recursion_limit]</code> can raise</span></label><label class="opt" data-correct="0"><input type="checkbox" name="24-macros-q6"><span class="opt-text">A <code>tt</code> matches exactly one character</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A <code>tt</code> is one token or a whole bracketed group.</p></div></div>
+<div class="exercise" data-eid="24-macros-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Generating enum helpers</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write a macro <code>string_enum!</code> that takes a name and a list of variants (<code>string_enum!(Color { Red, Green, Blue })</code>) and generates: the enum (deriving <code>Debug, Clone, Copy, PartialEq</code>), a <code>fn name(self) -&gt; &amp;'static str</code> returning the variant's name, a <code>fn all() -&gt; &amp;'static [Self]</code> listing every variant, and a <code>fn parse(s: &amp;str) -&gt; Option&lt;Self&gt;</code> that's the inverse of <code>name</code>. Use <code>stringify!</code> for the names.</p></div><textarea class="ex-starter" hidden>macro_rules! string_enum {
+    ($name:ident { $($v:ident),* $(,)? }) =&gt; {
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        enum $name { $($v),* }
+        impl $name {
+            fn name(self) -&gt; &amp;&#x27;static str { &quot;?&quot; }
+            fn all() -&gt; &amp;&#x27;static [Self] { &amp;[] }
+            fn parse(_s: &amp;str) -&gt; Option&lt;Self&gt; { None }
+        }
+    };
+}</textarea><textarea class="ex-tests" hidden>string_enum!(Color { Red, Green, Blue });
+string_enum!(Mode { Fast, Safe, });
+
+fn main() {
+    check_eq!(Color::Green.name(), &quot;Green&quot;);
+    check_eq!(Color::all().len(), 3);
+    check_eq!(Color::all()[2], Color::Blue);
+    check_eq!(Color::parse(&quot;Red&quot;), Some(Color::Red));
+    check_eq!(Color::parse(&quot;red&quot;), None);
+    check!(Color::all().iter().all(|c| Color::parse(c.name()) == Some(*c)));
+    check_eq!(Mode::parse(Mode::Safe.name()), Some(Mode::Safe));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 7 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(Color::Green.name(), &quot;Green&quot;);</code></li><li><code>check_eq!(Color::all().len(), 3);</code></li><li><code>check_eq!(Color::all()[2], Color::Blue);</code></li><li><code>check_eq!(Color::parse(&quot;Red&quot;), Some(Color::Red));</code></li><li><code>check_eq!(Color::parse(&quot;red&quot;), None);</code></li><li><code>check!(Color::all().iter().all(|c| Color::parse(c.name()) == Some(*c)));</code></li><li><code>check_eq!(Mode::parse(Mode::Safe.name()), Some(Mode::Safe));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">string_enum</span><span class="o">!</span><span class="p">(</span><span class="n">Color</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Red</span><span class="p">,</span><span class="w"> </span><span class="n">Green</span><span class="p">,</span><span class="w"> </span><span class="n">Blue</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="n">string_enum</span><span class="o">!</span><span class="p">(</span><span class="n">Mode</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Fast</span><span class="p">,</span><span class="w"> </span><span class="n">Safe</span><span class="p">,</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">Color</span><span class="p">::</span><span class="n">Green</span><span class="p">.</span><span class="n">name</span><span class="p">(),</span><span class="w"> </span><span class="s">"Green"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">Color</span><span class="p">::</span><span class="n">all</span><span class="p">().</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">Color</span><span class="p">::</span><span class="n">all</span><span class="p">()[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="n">Color</span><span class="p">::</span><span class="n">Blue</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">Color</span><span class="p">::</span><span class="n">parse</span><span class="p">(</span><span class="s">"Red"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Color</span><span class="p">::</span><span class="n">Red</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">Color</span><span class="p">::</span><span class="n">parse</span><span class="p">(</span><span class="s">"red"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">Color</span><span class="p">::</span><span class="n">all</span><span class="p">().</span><span class="n">iter</span><span class="p">().</span><span class="n">all</span><span class="p">(</span><span class="o">|</span><span class="n">c</span><span class="o">|</span><span class="w"> </span><span class="n">Color</span><span class="p">::</span><span class="n">parse</span><span class="p">(</span><span class="n">c</span><span class="p">.</span><span class="n">name</span><span class="p">())</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="o">*</span><span class="n">c</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">Mode</span><span class="p">::</span><span class="n">parse</span><span class="p">(</span><span class="n">Mode</span><span class="p">::</span><span class="n">Safe</span><span class="p">.</span><span class="n">name</span><span class="p">()),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Mode</span><span class="p">::</span><span class="n">Safe</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>string_enum!(Color { Red, Green, Blue });
+string_enum!(Mode { Fast, Safe, });
+
+fn main() {
+    check_eq!(Color::Green.name(), &quot;Green&quot;);
+    check_eq!(Color::all().len(), 3);
+    check_eq!(Color::all()[2], Color::Blue);
+    check_eq!(Color::parse(&quot;Red&quot;), Some(Color::Red));
+    check_eq!(Color::parse(&quot;red&quot;), None);
+    check!(Color::all().iter().all(|c| Color::parse(c.name()) == Some(*c)));
+    check_eq!(Mode::parse(Mode::Safe.name()), Some(Mode::Safe));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">string_enum</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$name</span><span class="p">:</span><span class="nc">ident</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cp">$($v</span><span class="p">:</span><span class="nc">ident</span><span class="p">),</span><span class="o">*</span><span class="w"> </span><span class="cp">$(,</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="cp">#[derive(Debug, Clone, Copy, PartialEq)]</span>
+</span><span class="ln"><span class="w">        </span><span class="k">enum</span><span class="w"> </span><span class="cp">$name</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cp">$($v</span><span class="p">),</span><span class="o">*</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">        </span><span class="k">impl</span><span class="w"> </span><span class="cp">$name</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">fn</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="nb">static</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cp">$($name</span><span class="p">::</span><span class="cp">$v</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">stringify!</span><span class="p">(</span><span class="cp">$v</span><span class="p">)),</span><span class="o">*</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="k">fn</span><span class="w"> </span><span class="nf">all</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="nb">static</span><span class="w"> </span><span class="p">[</span><span class="bp">Self</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="o">&amp;</span><span class="p">[</span><span class="cp">$($name</span><span class="p">::</span><span class="cp">$v</span><span class="p">),</span><span class="o">*</span><span class="p">]</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="k">fn</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="bp">Self</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="k">match</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                    </span><span class="cp">$(</span><span class="fm">stringify!</span><span class="p">(</span><span class="cp">$v</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="cp">$name</span><span class="p">::</span><span class="cp">$v</span><span class="p">),)</span><span class="o">*</span>
+</span><span class="ln"><span class="w">                    </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">None</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>macro_rules! string_enum {
+    ($name:ident { $($v:ident),* $(,)? }) =&gt; {
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        enum $name { $($v),* }
+
+        impl $name {
+            fn name(self) -&gt; &amp;&#x27;static str {
+                match self { $($name::$v =&gt; stringify!($v)),* }
+            }
+            fn all() -&gt; &amp;&#x27;static [Self] {
+                &amp;[$($name::$v),*]
+            }
+            fn parse(s: &amp;str) -&gt; Option&lt;Self&gt; {
+                match s {
+                    $(stringify!($v) =&gt; Some($name::$v),)*
+                    _ =&gt; None,
+                }
+            }
+        }
+    };
+}</textarea></div><ul>
+<li><strong>L2</strong> The name, then a braced, comma-separated list of variant identifiers with an optional trailing comma.</li>
+<li><strong>L3–L4</strong> Emit the enum itself; the variants repeat with commas between them.</li>
+<li><strong>L7–L9</strong> One match arm per variant: <code>Color::Red =&gt; "Red"</code>. <code>stringify!</code> converts the identifier tokens into a string literal at compile time, and the match is exhaustive because every variant gets an arm.</li>
+<li><strong>L10–L12</strong> A static slice of all variants; a constant expression, so <code>&amp;[…]</code> is promoted to <code>'static</code>.</li>
+<li><strong>L13–L18</strong> The inverse: string literal patterns, one per variant, plus a fallback. The repetition <code>$( … ,)*</code> puts a comma after each arm.</li>
+</ul></div></details></div>
+<h2 id="24-4-procedural-macros"><a class="anchor" href="#24-4-procedural-macros">#</a>24.4 Procedural macros</h2>
+<p>When pattern matching isn't enough, a <strong>procedural macro</strong> is a Rust function that runs inside the compiler, takes a <code>TokenStream</code> and returns one. They live in their own crate with <code>proc-macro = true</code>, and come in three kinds:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Used as</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>derive</td>
+<td><code>#[derive(MyTrait)]</code> on a struct or enum</td>
+<td><code>serde::Serialize</code>, <code>thiserror::Error</code>, <code>clap::Parser</code></td>
+</tr>
+<tr>
+<td>attribute</td>
+<td><code>#[my_attr(args)]</code> on an item</td>
+<td><code>#[tokio::main]</code>, <code>#[test]</code>, web route attributes</td>
+</tr>
+<tr>
+<td>function-like</td>
+<td><code>my_macro!(…)</code></td>
+<td><code>sqlx::query!</code> (checks SQL against a database at compile time)</td>
+</tr>
+</tbody>
+</table>
+<p>Two crates do most of the work: <strong>syn</strong> parses tokens into a syntax tree (<code>DeriveInput</code>, <code>ItemFn</code>…), and <strong>quote</strong> turns code templates back into tokens, with <code>#name</code> interpolation:</p>
+<div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c1">// in a crate with [lib] proc-macro = true</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">proc_macro</span><span class="p">::</span><span class="n">TokenStream</span><span class="p">;</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">quote</span><span class="p">::{</span><span class="n">format_ident</span><span class="p">,</span><span class="w"> </span><span class="n">quote</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">syn</span><span class="p">::{</span><span class="n">parse_macro_input</span><span class="p">,</span><span class="w"> </span><span class="n">Data</span><span class="p">,</span><span class="w"> </span><span class="n">DeriveInput</span><span class="p">,</span><span class="w"> </span><span class="n">Fields</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[proc_macro_derive(Builder)]</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">derive_builder</span><span class="p">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">TokenStream</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">TokenStream</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">ast</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse_macro_input</span><span class="o">!</span><span class="p">(</span><span class="n">input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">DeriveInput</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ast</span><span class="p">.</span><span class="n">ident</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">builder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">format_ident</span><span class="o">!</span><span class="p">(</span><span class="s">"{}Builder"</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">Data</span><span class="p">::</span><span class="n">Struct</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ast</span><span class="p">.</span><span class="n">data</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">panic!</span><span class="p">(</span><span class="s">"Builder only supports structs"</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">Fields</span><span class="p">::</span><span class="n">Named</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">data</span><span class="p">.</span><span class="n">fields</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">panic!</span><span class="p">(</span><span class="s">"named fields required"</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">names</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fields</span><span class="p">.</span><span class="n">named</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">f</span><span class="o">|</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">ident</span><span class="p">.</span><span class="n">as_ref</span><span class="p">().</span><span class="n">unwrap</span><span class="p">()).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">types</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fields</span><span class="p">.</span><span class="n">named</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">f</span><span class="o">|</span><span class="w"> </span><span class="o">&amp;</span><span class="n">f</span><span class="p">.</span><span class="n">ty</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">quote</span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="cp">#[derive(Default)]</span>
+</span><span class="ln"><span class="w">        </span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">#</span><span class="n">builder</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">#(</span><span class="w"> </span><span class="p">#</span><span class="n">names</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="p">#</span><span class="n">types</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="p">)</span><span class="o">*</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">impl</span><span class="w"> </span><span class="p">#</span><span class="n">builder</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="p">#(</span><span class="w"> </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="p">#</span><span class="n">names</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="p">#</span><span class="n">types</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.#</span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">)</span><span class="o">*</span>
+</span><span class="ln"><span class="w">            </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">#</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="nb">Ok</span><span class="p">(#</span><span class="n">name</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">#(</span><span class="w"> </span><span class="p">#</span><span class="n">names</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.#</span><span class="n">names</span><span class="p">.</span><span class="n">ok_or</span><span class="p">(</span><span class="fm">concat!</span><span class="p">(</span><span class="s">"missing "</span><span class="p">,</span><span class="w"> </span><span class="fm">stringify!</span><span class="p">(#</span><span class="n">names</span><span class="p">)))</span><span class="o">?</span><span class="p">,</span><span class="w"> </span><span class="p">)</span><span class="o">*</span><span class="w"> </span><span class="p">})</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">impl</span><span class="w"> </span><span class="p">#</span><span class="n">name</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">builder</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">#</span><span class="n">builder</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">#</span><span class="n">builder</span><span class="p">::</span><span class="n">default</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">.</span><span class="n">into</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>// in a crate with [lib] proc-macro = true
+use proc_macro::TokenStream;
+use quote::{format_ident, quote};
+use syn::{parse_macro_input, Data, DeriveInput, Fields};
+
+#[proc_macro_derive(Builder)]
+pub fn derive_builder(input: TokenStream) -&gt; TokenStream {
+    let ast = parse_macro_input!(input as DeriveInput);
+    let name = &amp;ast.ident;
+    let builder = format_ident!(&quot;{}Builder&quot;, name);
+    let Data::Struct(data) = &amp;ast.data else { panic!(&quot;Builder only supports structs&quot;) };
+    let Fields::Named(fields) = &amp;data.fields else { panic!(&quot;named fields required&quot;) };
+    let names: Vec&lt;_&gt; = fields.named.iter().map(|f| f.ident.as_ref().unwrap()).collect();
+    let types: Vec&lt;_&gt; = fields.named.iter().map(|f| &amp;f.ty).collect();
+
+    quote! {
+        #[derive(Default)]
+        pub struct #builder { #( #names: Option&lt;#types&gt;, )* }
+        impl #builder {
+            #( pub fn #names(mut self, v: #types) -&gt; Self { self.#names = Some(v); self } )*
+            pub fn build(self) -&gt; Result&lt;#name, String&gt; {
+                Ok(#name { #( #names: self.#names.ok_or(concat!(&quot;missing &quot;, stringify!(#names)))?, )* })
+            }
+        }
+        impl #name { pub fn builder() -&gt; #builder { #builder::default() } }
+    }
+    .into()
+}</textarea></div>
+<p>What that derive generates for <code>struct Request { url: String, retries: u32 }</code> is ordinary code — exactly what you'd write by hand, which is the point:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#[derive(Debug)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Request</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">url</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="n">retries</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Default)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">RequestBuilder</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">url</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">retries</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">RequestBuilder</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">url</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">retries</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">retries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Request</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(</span><span class="n">Request</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">url</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.</span><span class="n">url</span><span class="p">.</span><span class="n">ok_or</span><span class="p">(</span><span class="s">"missing url"</span><span class="p">)</span><span class="o">?</span><span class="p">,</span>
+</span><span class="ln"><span class="w">            </span><span class="n">retries</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.</span><span class="n">retries</span><span class="p">.</span><span class="n">ok_or</span><span class="p">(</span><span class="s">"missing retries"</span><span class="p">)</span><span class="o">?</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Request</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">builder</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">RequestBuilder</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">RequestBuilder</span><span class="p">::</span><span class="n">default</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Request</span><span class="p">::</span><span class="n">builder</span><span class="p">().</span><span class="n">url</span><span class="p">(</span><span class="s">"https://example.org"</span><span class="p">.</span><span class="n">into</span><span class="p">()).</span><span class="n">retries</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="n">build</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} with {} retries"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">url</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">retries</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">Request</span><span class="p">::</span><span class="n">builder</span><span class="p">().</span><span class="n">retries</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="n">build</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#[derive(Debug)]
+struct Request { url: String, retries: u32 }
+
+#[derive(Default)]
+struct RequestBuilder { url: Option&lt;String&gt;, retries: Option&lt;u32&gt; }
+
+impl RequestBuilder {
+    fn url(mut self, v: String) -&gt; Self { self.url = Some(v); self }
+    fn retries(mut self, v: u32) -&gt; Self { self.retries = Some(v); self }
+    fn build(self) -&gt; Result&lt;Request, String&gt; {
+        Ok(Request {
+            url: self.url.ok_or(&quot;missing url&quot;)?,
+            retries: self.retries.ok_or(&quot;missing retries&quot;)?,
+        })
+    }
+}
+impl Request { fn builder() -&gt; RequestBuilder { RequestBuilder::default() } }
+
+fn main() {
+    let r = Request::builder().url(&quot;https://example.org&quot;.into()).retries(3).build().unwrap();
+    println!(&quot;{} with {} retries&quot;, r.url, r.retries);
+    println!(&quot;{:?}&quot;, Request::builder().retries(3).build());
+}</textarea></div>
+<p><strong>Tools.</strong> <code>cargo expand</code> (a cargo plugin) prints the code after macro expansion — the first thing to reach for when a macro misbehaves. <code>trybuild</code> tests that macro misuse produces the compile errors you intended. Prefer functions and generics when they suffice: macros are harder to read, to debug and to give good error messages for.</p>
+<div class="quiz" data-qid="24-macros-q7" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>In which kind of crate must procedural macros be defined?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="24-macros-q7"><span class="opt-text">Any library crate</span></label><label class="opt" data-correct="1"><input type="radio" name="24-macros-q7"><span class="opt-text">A dedicated crate with <code>proc-macro = true</code> in <code>[lib]</code></span></label><label class="opt" data-correct="0"><input type="radio" name="24-macros-q7"><span class="opt-text">The binary crate that uses them</span></label><label class="opt" data-correct="0"><input type="radio" name="24-macros-q7"><span class="opt-text">A build script</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The compiler loads that crate as a plugin and runs it during compilation.</p></div></div>
+<div class="quiz" data-qid="24-macros-q8" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about procedural macros are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q8"><span class="opt-text"><code>syn</code> parses a token stream into a syntax tree</span></label><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q8"><span class="opt-text"><code>quote!</code> builds output tokens with <code>#var</code> interpolation and <code>#( … )*</code> repetition</span></label><label class="opt" data-correct="1"><input type="checkbox" name="24-macros-q8"><span class="opt-text"><code>#[derive(…)]</code> macros add new items but can't modify the item they're applied to</span></label><label class="opt" data-correct="0"><input type="checkbox" name="24-macros-q8"><span class="opt-text">Procedural macros run when the program starts</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>They run at compile time; attribute macros (unlike derives) can replace the item they're applied to.</p></div></div>
+<div class="exercise" data-eid="24-macros-ex4"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A tiny test-table macro</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write a macro <code>table_tests!</code> that takes a function name and rows of <code>input =&gt; expected</code> and generates a function <code>fn run_table() -&gt; (usize, usize)</code> returning <code>(passed, total)</code> by calling the function on each input and comparing with <code>==</code>. Example: <code>table_tests!(double; 1 =&gt; 2, 5 =&gt; 10, 0 =&gt; 1);</code> gives <code>run_table() == (2, 3)</code>.</p></div><textarea class="ex-starter" hidden>macro_rules! table_tests {
+    ($f:ident; $($input:expr =&gt; $expected:expr),* $(,)?) =&gt; {
+        fn run_table() -&gt; (usize, usize) {
+            (0, 0)
+        }
+    };
+}</textarea><textarea class="ex-tests" hidden>fn double(x: i32) -&gt; i32 { x * 2 }
+table_tests!(double; 1 =&gt; 2, 5 =&gt; 10, 0 =&gt; 1, -4 =&gt; -8,);
+
+fn main() {
+    check_eq!(run_table(), (3, 4));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 1 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(run_table(), (3, 4));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">double</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="n">table_tests</span><span class="o">!</span><span class="p">(</span><span class="n">double</span><span class="p">;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">4</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">-</span><span class="mi">8</span><span class="p">,);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">run_table</span><span class="p">(),</span><span class="w"> </span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn double(x: i32) -&gt; i32 { x * 2 }
+table_tests!(double; 1 =&gt; 2, 5 =&gt; 10, 0 =&gt; 1, -4 =&gt; -8,);
+
+fn main() {
+    check_eq!(run_table(), (3, 4));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">table_tests</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$f</span><span class="p">:</span><span class="nc">ident</span><span class="p">;</span><span class="w"> </span><span class="cp">$($input</span><span class="p">:</span><span class="nc">expr</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="cp">$expected</span><span class="p">:</span><span class="nc">expr</span><span class="p">),</span><span class="o">*</span><span class="w"> </span><span class="cp">$(,</span><span class="p">)</span><span class="o">?</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">fn</span><span class="w"> </span><span class="nf">run_table</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">passed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="cp">$(</span>
+</span><span class="ln"><span class="w">                </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="cp">$f</span><span class="p">(</span><span class="cp">$input</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="cp">$expected</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">passed</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="p">)</span><span class="o">*</span>
+</span><span class="ln"><span class="w">            </span><span class="p">(</span><span class="n">passed</span><span class="p">,</span><span class="w"> </span><span class="n">total</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>macro_rules! table_tests {
+    ($f:ident; $($input:expr =&gt; $expected:expr),* $(,)?) =&gt; {
+        fn run_table() -&gt; (usize, usize) {
+            let mut passed = 0;
+            let mut total = 0;
+            $(
+                total += 1;
+                if $f($input) == $expected { passed += 1; }
+            )*
+            (passed, total)
+        }
+    };
+}</textarea></div><ul>
+<li><strong>L2</strong> A function identifier, a semicolon, then comma-separated <code>input =&gt; expected</code> pairs. <code>=&gt;</code> is allowed after an <code>expr</code> fragment, which is why the syntax is unambiguous.</li>
+<li><strong>L3</strong> The macro generates a whole function item at the call site.</li>
+<li><strong>L6–L9</strong> One copy of the block per row: count it and compare. Both <code>$input</code> and <code>$expected</code> are used inside the same repetition, as required.</li>
+<li><strong>L10</strong> Return the tally. The starter generated a function that always reported <code>(0, 0)</code>.</li>
+</ul></div></details></div>
+<h2 id="module-project-a-json-macro"><a class="anchor" href="#module-project-a-json-macro">#</a>Module project: a json! macro</h2>
+<p><strong>Goal.</strong> Write a macro that lets you write JSON-like literals directly in Rust — <code>json!({ "name": "Ada", "tags": ["math", 1843], "active": true, "spouse": null })</code> — and builds a <code>Value</code> tree, like <code>serde_json::json!</code>. Objects and arrays nest arbitrarily; values may be any Rust expression (<code>"temp": 21.5 + offset</code>). The tricky part is that an expression value can span many tokens, so the macro has to munch tokens until it reaches a comma, which is exactly what tt munchers are for. Finish with a serializer that prints the tree as compact JSON with proper string escaping.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">collections</span><span class="p">::</span><span class="n">BTreeMap</span><span class="p">;</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">fmt</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Debug, Clone, PartialEq)]</span>
+</span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="nc">Value</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Null</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Bool</span><span class="p">(</span><span class="kt">bool</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Number</span><span class="p">(</span><span class="kt">f64</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Str</span><span class="p">(</span><span class="nb">String</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Array</span><span class="p">(</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Value</span><span class="o">&gt;</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Object</span><span class="p">(</span><span class="n">BTreeMap</span><span class="o">&lt;</span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="n">Value</span><span class="o">&gt;</span><span class="p">),</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Bool</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Number</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Number</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Number</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Str</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">to_string</span><span class="p">())</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Str</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="p">:</span><span class="w"> </span><span class="nb">Into</span><span class="o">&lt;</span><span class="n">Value</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Array</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">into_iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="nb">Into</span><span class="p">::</span><span class="n">into</span><span class="p">).</span><span class="n">collect</span><span class="p">())</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="fm">macro_rules!</span><span class="w"> </span><span class="n">json</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="n">null</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Null</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">([</span><span class="w"> </span><span class="cp">$($tt</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="w"> </span><span class="p">])</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Array</span><span class="p">(</span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="cp">$($tt</span><span class="p">)</span><span class="o">*</span><span class="p">))</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">({</span><span class="w"> </span><span class="cp">$($tt</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{{</span>
+</span><span class="ln"><span class="w">        </span><span class="cp">#[allow(unused_mut)]</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">map</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BTreeMap</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">object</span><span class="w"> </span><span class="n">map</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="cp">$($tt</span><span class="p">)</span><span class="o">*</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Value</span><span class="p">::</span><span class="n">Object</span><span class="p">(</span><span class="n">map</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="cp">$e</span><span class="p">:</span><span class="nc">expr</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="cp">$e</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">:</span><span class="nc">expr</span><span class="p">,)</span><span class="o">*</span><span class="p">])</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="cp">$($done</span><span class="p">,)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">:</span><span class="nc">expr</span><span class="p">,)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="p">,</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">,)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">:</span><span class="nc">expr</span><span class="p">,)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="n">null</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">,)</span><span class="o">*</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="n">null</span><span class="p">),]</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">:</span><span class="nc">expr</span><span class="p">,)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="cp">$($inner</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">,)</span><span class="o">*</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">([</span><span class="cp">$($inner</span><span class="p">)</span><span class="o">*</span><span class="p">]),]</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">:</span><span class="nc">expr</span><span class="p">,)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="cp">$($inner</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">}</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">,)</span><span class="o">*</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">({</span><span class="cp">$($inner</span><span class="p">)</span><span class="o">*</span><span class="p">}),]</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">:</span><span class="nc">expr</span><span class="p">,)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="cp">$e</span><span class="p">:</span><span class="nc">expr</span><span class="w"> </span><span class="p">,</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">,)</span><span class="o">*</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="cp">$e</span><span class="p">),]</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">:</span><span class="nc">expr</span><span class="p">,)</span><span class="o">*</span><span class="p">]</span><span class="w"> </span><span class="cp">$e</span><span class="p">:</span><span class="nc">expr</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">array</span><span class="w"> </span><span class="p">[</span><span class="cp">$($done</span><span class="p">,)</span><span class="o">*</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="cp">$e</span><span class="p">),])</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">object</span><span class="w"> </span><span class="cp">$m</span><span class="p">:</span><span class="nc">ident</span><span class="w"> </span><span class="p">())</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">object</span><span class="w"> </span><span class="cp">$m</span><span class="p">:</span><span class="nc">ident</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">,</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">object</span><span class="w"> </span><span class="cp">$m</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">object</span><span class="w"> </span><span class="cp">$m</span><span class="p">:</span><span class="nc">ident</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="cp">$key</span><span class="p">:</span><span class="nc">literal</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">value</span><span class="w"> </span><span class="cp">$m</span><span class="w"> </span><span class="p">(</span><span class="cp">$key</span><span class="p">)</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">value</span><span class="w"> </span><span class="cp">$m</span><span class="p">:</span><span class="nc">ident</span><span class="w"> </span><span class="p">(</span><span class="cp">$key</span><span class="p">:</span><span class="nc">literal</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="cp">$($val</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">,</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="cp">$m</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="cp">$key</span><span class="p">),</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="cp">$($val</span><span class="p">)</span><span class="o">*</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">object</span><span class="w"> </span><span class="cp">$m</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">value</span><span class="w"> </span><span class="cp">$m</span><span class="p">:</span><span class="nc">ident</span><span class="w"> </span><span class="p">(</span><span class="cp">$key</span><span class="p">:</span><span class="nc">literal</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="cp">$($val</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">))</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="cp">$m</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="cp">$key</span><span class="p">),</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="cp">$($val</span><span class="p">)</span><span class="o">*</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="o">@</span><span class="n">value</span><span class="w"> </span><span class="cp">$m</span><span class="p">:</span><span class="nc">ident</span><span class="w"> </span><span class="p">(</span><span class="cp">$key</span><span class="p">:</span><span class="nc">literal</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="cp">$($val</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="cp">$next</span><span class="p">:</span><span class="nc">tt</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">:</span><span class="nc">tt</span><span class="p">)</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="o">@</span><span class="n">value</span><span class="w"> </span><span class="cp">$m</span><span class="w"> </span><span class="p">(</span><span class="cp">$key</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="cp">$($val</span><span class="p">)</span><span class="o">*</span><span class="w"> </span><span class="cp">$next</span><span class="p">)</span><span class="w"> </span><span class="cp">$($rest</span><span class="p">)</span><span class="o">*</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">escape</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="sc">'"'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">chars</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="sc">'"'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="s">"</span><span class="se">\\\"</span><span class="s">"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="sc">'\\'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="s">"</span><span class="se">\\\\</span><span class="s">"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="sc">'\n'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="s">"</span><span class="se">\\</span><span class="s">n"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="sc">'\t'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="s">"</span><span class="se">\\</span><span class="s">t"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">c</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x20</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="o">&amp;</span><span class="fm">format!</span><span class="p">(</span><span class="s">"</span><span class="se">\\</span><span class="s">u{:04x}"</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">c</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">c</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="sc">'"'</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">fmt</span><span class="p">::</span><span class="n">Display</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">fmt</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">fmt</span><span class="p">::</span><span class="n">Formatter</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">fmt</span><span class="p">::</span><span class="nb">Result</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Value</span><span class="p">::</span><span class="n">Null</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"null"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Value</span><span class="p">::</span><span class="n">Bool</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"{b}"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Value</span><span class="p">::</span><span class="n">Number</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">fract</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">abs</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e15</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">i64</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Value</span><span class="p">::</span><span class="n">Number</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"{x}"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Value</span><span class="p">::</span><span class="n">Str</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">();</span><span class="w"> </span><span class="n">escape</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">o</span><span class="p">);</span><span class="w"> </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"{o}"</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Value</span><span class="p">::</span><span class="n">Array</span><span class="p">(</span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"["</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">enumerate</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">","</span><span class="p">)</span><span class="o">?</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                    </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"{v}"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"]"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Value</span><span class="p">::</span><span class="n">Object</span><span class="p">(</span><span class="n">map</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"{{"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">))</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">map</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">enumerate</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">","</span><span class="p">)</span><span class="o">?</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">                    </span><span class="n">escape</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">o</span><span class="p">);</span>
+</span><span class="ln"><span class="w">                    </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"{o}:{v}"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"}}"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.25</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">readings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mf">20.5</span><span class="p">,</span><span class="w"> </span><span class="mf">21.0</span><span class="p">,</span><span class="w"> </span><span class="mf">19.75</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Ada </span><span class="se">\"</span><span class="s">Countess</span><span class="se">\"</span><span class="s"> Lovelace"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">doc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">({</span>
+</span><span class="ln"><span class="w">        </span><span class="s">"name"</span><span class="p">:</span><span class="w"> </span><span class="nc">name</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="s">"born"</span><span class="p">:</span><span class="w"> </span><span class="mi">1815</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="s">"temp"</span><span class="p">:</span><span class="w"> </span><span class="mf">21.5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="s">"active"</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="s">"spouse"</span><span class="p">:</span><span class="w"> </span><span class="nc">null</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="s">"tags"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s">"math"</span><span class="p">,</span><span class="w"> </span><span class="mi">1843</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"nested"</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="w"> </span><span class="p">}],</span>
+</span><span class="ln"><span class="w">        </span><span class="s">"readings"</span><span class="p">:</span><span class="w"> </span><span class="nc">readings</span><span class="p">.</span><span class="n">clone</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">        </span><span class="s">"count"</span><span class="p">:</span><span class="w"> </span><span class="nc">readings</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">        </span><span class="s">"notes"</span><span class="p">:</span><span class="w"> </span><span class="s">"line one</span><span class="se">\n</span><span class="s">line two"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="s">"empty"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+</span><span class="ln"><span class="w">    </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{doc}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Object</span><span class="p">(</span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">doc</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"keys: {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">keys</span><span class="p">().</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"tags: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">[</span><span class="s">"tags"</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">([]));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">(</span><span class="n">null</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"equal: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">json</span><span class="o">!</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"a"</span><span class="p">])</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Array</span><span class="p">(</span><span class="fm">vec!</span><span class="p">[</span><span class="n">Value</span><span class="p">::</span><span class="n">Number</span><span class="p">(</span><span class="mf">1.0</span><span class="p">),</span><span class="w"> </span><span class="n">Value</span><span class="p">::</span><span class="n">Str</span><span class="p">(</span><span class="s">"a"</span><span class="p">.</span><span class="n">into</span><span class="p">())]));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::collections::BTreeMap;
+use std::fmt;
+
+#[derive(Debug, Clone, PartialEq)]
+enum Value {
+    Null,
+    Bool(bool),
+    Number(f64),
+    Str(String),
+    Array(Vec&lt;Value&gt;),
+    Object(BTreeMap&lt;String, Value&gt;),
+}
+
+impl From&lt;bool&gt; for Value { fn from(b: bool) -&gt; Self { Value::Bool(b) } }
+impl From&lt;f64&gt; for Value { fn from(x: f64) -&gt; Self { Value::Number(x) } }
+impl From&lt;i32&gt; for Value { fn from(x: i32) -&gt; Self { Value::Number(x as f64) } }
+impl From&lt;usize&gt; for Value { fn from(x: usize) -&gt; Self { Value::Number(x as f64) } }
+impl From&lt;&amp;str&gt; for Value { fn from(s: &amp;str) -&gt; Self { Value::Str(s.to_string()) } }
+impl From&lt;String&gt; for Value { fn from(s: String) -&gt; Self { Value::Str(s) } }
+impl&lt;T: Into&lt;Value&gt;&gt; From&lt;Vec&lt;T&gt;&gt; for Value {
+    fn from(v: Vec&lt;T&gt;) -&gt; Self { Value::Array(v.into_iter().map(Into::into).collect()) }
+}
+
+macro_rules! json {
+    (null) =&gt; { Value::Null };
+    ([ $($tt:tt)* ]) =&gt; { Value::Array(json!(@array [] $($tt)*)) };
+    ({ $($tt:tt)* }) =&gt; {{
+        #[allow(unused_mut)]
+        let mut map = BTreeMap::new();
+        json!(@object map () $($tt)*);
+        Value::Object(map)
+    }};
+    ($e:expr) =&gt; { Value::from($e) };
+
+    (@array [$($done:expr,)*]) =&gt; { vec![$($done,)*] };
+    (@array [$($done:expr,)*] , $($rest:tt)*) =&gt; { json!(@array [$($done,)*] $($rest)*) };
+    (@array [$($done:expr,)*] null $($rest:tt)*) =&gt; { json!(@array [$($done,)* json!(null),] $($rest)*) };
+    (@array [$($done:expr,)*] [$($inner:tt)*] $($rest:tt)*) =&gt; { json!(@array [$($done,)* json!([$($inner)*]),] $($rest)*) };
+    (@array [$($done:expr,)*] {$($inner:tt)*} $($rest:tt)*) =&gt; { json!(@array [$($done,)* json!({$($inner)*}),] $($rest)*) };
+    (@array [$($done:expr,)*] $e:expr , $($rest:tt)*) =&gt; { json!(@array [$($done,)* json!($e),] $($rest)*) };
+    (@array [$($done:expr,)*] $e:expr) =&gt; { json!(@array [$($done,)* json!($e),]) };
+
+    (@object $m:ident ()) =&gt; {};
+    (@object $m:ident () , $($rest:tt)*) =&gt; { json!(@object $m () $($rest)*) };
+    (@object $m:ident () $key:literal : $($rest:tt)*) =&gt; { json!(@value $m ($key) () $($rest)*) };
+    (@value $m:ident ($key:literal) ($($val:tt)*) , $($rest:tt)*) =&gt; {
+        $m.insert(String::from($key), json!($($val)*));
+        json!(@object $m () $($rest)*);
+    };
+    (@value $m:ident ($key:literal) ($($val:tt)*)) =&gt; {
+        $m.insert(String::from($key), json!($($val)*));
+    };
+    (@value $m:ident ($key:literal) ($($val:tt)*) $next:tt $($rest:tt)*) =&gt; {
+        json!(@value $m ($key) ($($val)* $next) $($rest)*)
+    };
+}
+
+fn escape(s: &amp;str, out: &amp;mut String) {
+    out.push(&#x27;&quot;&#x27;);
+    for c in s.chars() {
+        match c {
+            &#x27;&quot;&#x27; =&gt; out.push_str(&quot;\\\&quot;&quot;),
+            &#x27;\\&#x27; =&gt; out.push_str(&quot;\\\\&quot;),
+            &#x27;\n&#x27; =&gt; out.push_str(&quot;\\n&quot;),
+            &#x27;\t&#x27; =&gt; out.push_str(&quot;\\t&quot;),
+            c if (c as u32) &lt; 0x20 =&gt; out.push_str(&amp;format!(&quot;\\u{:04x}&quot;, c as u32)),
+            c =&gt; out.push(c),
+        }
+    }
+    out.push(&#x27;&quot;&#x27;);
+}
+
+impl fmt::Display for Value {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        match self {
+            Value::Null =&gt; write!(f, &quot;null&quot;),
+            Value::Bool(b) =&gt; write!(f, &quot;{b}&quot;),
+            Value::Number(x) if x.fract() == 0.0 &amp;&amp; x.abs() &lt; 1e15 =&gt; write!(f, &quot;{}&quot;, *x as i64),
+            Value::Number(x) =&gt; write!(f, &quot;{x}&quot;),
+            Value::Str(s) =&gt; { let mut o = String::new(); escape(s, &amp;mut o); write!(f, &quot;{o}&quot;) }
+            Value::Array(items) =&gt; {
+                write!(f, &quot;[&quot;)?;
+                for (i, v) in items.iter().enumerate() {
+                    if i &gt; 0 { write!(f, &quot;,&quot;)?; }
+                    write!(f, &quot;{v}&quot;)?;
+                }
+                write!(f, &quot;]&quot;)
+            }
+            Value::Object(map) =&gt; {
+                write!(f, &quot;{{&quot;)?;
+                for (i, (k, v)) in map.iter().enumerate() {
+                    if i &gt; 0 { write!(f, &quot;,&quot;)?; }
+                    let mut o = String::new();
+                    escape(k, &amp;mut o);
+                    write!(f, &quot;{o}:{v}&quot;)?;
+                }
+                write!(f, &quot;}}&quot;)
+            }
+        }
+    }
+}
+
+fn main() {
+    let offset = 0.25;
+    let readings = vec![20.5, 21.0, 19.75];
+    let name = String::from(&quot;Ada \&quot;Countess\&quot; Lovelace&quot;);
+    let doc = json!({
+        &quot;name&quot;: name,
+        &quot;born&quot;: 1815,
+        &quot;temp&quot;: 21.5 + offset,
+        &quot;active&quot;: true,
+        &quot;spouse&quot;: null,
+        &quot;tags&quot;: [&quot;math&quot;, 1843, [1, 2], { &quot;nested&quot;: false }],
+        &quot;readings&quot;: readings.clone(),
+        &quot;count&quot;: readings.len(),
+        &quot;notes&quot;: &quot;line one\nline two&quot;,
+        &quot;empty&quot;: {},
+    });
+    println!(&quot;{doc}&quot;);
+    if let Value::Object(m) = &amp;doc {
+        println!(&quot;keys: {:?}&quot;, m.keys().collect::&lt;Vec&lt;_&gt;&gt;());
+        println!(&quot;tags: {}&quot;, m[&quot;tags&quot;]);
+    }
+    println!(&quot;{}&quot;, json!([]));
+    println!(&quot;{}&quot;, json!(null));
+    println!(&quot;equal: {}&quot;, json!([1, &quot;a&quot;]) == Value::Array(vec![Value::Number(1.0), Value::Str(&quot;a&quot;.into())]));
+}</textarea></div>
+<ul>
+<li><strong>L4–L12</strong> The value tree. <code>BTreeMap</code> keeps object keys sorted, so the output is deterministic.</li>
+<li><strong>L14–L22</strong> <code>From</code> conversions let any ordinary Rust value become a <code>Value</code> via <code>Value::from</code>, including vectors of convertible items.</li>
+<li><strong>L24–L33</strong> The entry rules: <code>null</code>, an array in brackets, an object in braces (filled in by a helper that inserts into a local map), and finally any expression. Order matters: <code>[…]</code> and <code>{…}</code> must be tried before the generic <code>expr</code> rule.</li>
+<li><strong>L35–L41</strong> Array muncher. The accumulator <code>[$($done:expr,)*]</code> collects finished element expressions; each rule consumes one element from the front — a comma, <code>null</code>, a nested array, a nested object, or an expression followed by a comma (or ending the input) — and recurses. With no input left, it emits a <code>vec!</code>.</li>
+<li><strong>L43–L45</strong> Object muncher, state 1: expect a string-literal key and a colon, then switch to collecting the value.</li>
+<li><strong>L46–L55</strong> Object muncher, state 2: collect the value's tokens one tt at a time into <code>($($val)*)</code> until a top-level comma (or the end) — this is what lets <code>21.5 + offset</code> span several tokens. Then insert <code>json!(value tokens)</code> and go back to state 1. Because the map is passed in as an identifier from the caller's block, the macro can insert into it across recursive expansions.</li>
+<li><strong>L58–L71</strong> JSON string escaping: quotes, backslashes, newlines, tabs, and other control characters as <code>\u00XX</code>.</li>
+<li><strong>L73–L101</strong> A compact serializer via <code>Display</code>: whole numbers print without <code>.0</code>, arrays and objects recurse.</li>
+<li><strong>L103–L127</strong> Mixed nesting, Rust expressions as values, a moved <code>String</code> with quotes, an empty object, a trailing comma, and an equality check against a hand-built tree.</li>
+</ul>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">{"active":true,"born":1815,"count":3,"empty":{},"name":"Ada \"Countess\" Lovelace","notes":"line one\nline two","readings":[20.5,21,19.75],"spouse":null,"tags":["math",1843,[1,2],{"nested":false}],"temp":21.75}
+</span><span class="ln">keys: ["active", "born", "count", "empty", "name", "notes", "readings", "spouse", "tags", "temp"]
+</span><span class="ln">tags: ["math",1843,[1,2],{"nested":false}]
+</span><span class="ln">[]
+</span><span class="ln">null
+</span><span class="ln">equal: true
+</span></code></pre><textarea class="raw" hidden>{&quot;active&quot;:true,&quot;born&quot;:1815,&quot;count&quot;:3,&quot;empty&quot;:{},&quot;name&quot;:&quot;Ada \&quot;Countess\&quot; Lovelace&quot;,&quot;notes&quot;:&quot;line one\nline two&quot;,&quot;readings&quot;:[20.5,21,19.75],&quot;spouse&quot;:null,&quot;tags&quot;:[&quot;math&quot;,1843,[1,2],{&quot;nested&quot;:false}],&quot;temp&quot;:21.75}
+keys: [&quot;active&quot;, &quot;born&quot;, &quot;count&quot;, &quot;empty&quot;, &quot;name&quot;, &quot;notes&quot;, &quot;readings&quot;, &quot;spouse&quot;, &quot;tags&quot;, &quot;temp&quot;]
+tags: [&quot;math&quot;,1843,[1,2],{&quot;nested&quot;:false}]
+[]
+null
+equal: true</textarea></div></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="24-macros">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="23-ffi-and-interop.html">← 23. FFI and Interoperability</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
