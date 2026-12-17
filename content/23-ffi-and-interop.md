@@ -332,6 +332,60 @@ fn main() {
 - **L23–L28** `Box::from_raw` reclaims ownership, and dropping the box frees it. Calling `counter_free` twice on the same handle would be a double free; that's the C caller's responsibility, documented in the header.
 :::
 
+:::exercise Callbacks with a context pointer
+C libraries that take callbacks usually pass a `void *` "user data" pointer back to each call, since C has no closures. The tests define such a function, `extern "C" fn visit(data: *const i32, n: usize, cb: extern "C" fn(*mut c_void, i32), ctx: *mut c_void)`, which calls `cb(ctx, x)` for every element. Write `fn collect_evens(data: &[i32]) -> Vec<i32>` that uses `visit` to collect the even elements into a `Vec`: pass a pointer to the `Vec` as `ctx`, and write a **trampoline** `extern "C" fn` that casts `ctx` back to `&mut Vec<i32>` and pushes.
+```rust starter
+use std::ffi::c_void;
+
+extern "C" fn push_even(_ctx: *mut c_void, x: i32) {
+    let _ = x % 2 == 0;
+}
+
+fn collect_evens(data: &[i32]) -> Vec<i32> {
+    let mut out: Vec<i32> = Vec::new();
+    visit(data.as_ptr(), data.len(), push_even, std::ptr::null_mut());
+    out
+}
+```
+```rust solution
+use std::ffi::c_void;
+
+extern "C" fn push_even(ctx: *mut c_void, x: i32) {
+    // SAFETY: ctx is the &mut Vec<i32> passed by collect_evens, alive for the whole visit call.
+    let out = unsafe { &mut *ctx.cast::<Vec<i32>>() };
+    if x % 2 == 0 {
+        out.push(x);
+    }
+}
+
+fn collect_evens(data: &[i32]) -> Vec<i32> {
+    let mut out: Vec<i32> = Vec::new();
+    let ctx = (&mut out as *mut Vec<i32>).cast::<c_void>();
+    visit(data.as_ptr(), data.len(), push_even, ctx);
+    out
+}
+```
+```rust tests
+extern "C" fn visit(data: *const i32, n: usize, cb: extern "C" fn(*mut c_void, i32), ctx: *mut c_void) {
+    for i in 0..n {
+        cb(ctx, unsafe { *data.add(i) });
+    }
+}
+
+fn main() {
+    check_eq!(collect_evens(&[1, 2, 3, 4, 5, 6]), vec![2, 4, 6]);
+    check_eq!(collect_evens(&[7, 9]), Vec::<i32>::new());
+    check_eq!(collect_evens(&[]), Vec::<i32>::new());
+    check_eq!(collect_evens(&[-2, 0, 11, 8]), vec![-2, 0, 8]);
+    cm::done();
+}
+```
+- **L3** The trampoline has a C-compatible signature, so its address can be passed to C. It's the bridge from C's world (an opaque pointer) back into Rust's.
+- **L4–L5** Cast the opaque pointer back to the type it really points to. This is only sound because we control both ends: `collect_evens` passes exactly a `*mut Vec<i32>`, and the `Vec` outlives the `visit` call.
+- **L6–L8** Ordinary Rust from here on. A panic here would try to unwind through C frames; since Rust 1.81 that aborts the process instead, so keep trampolines panic-free.
+- **L11–L16** Create the context pointer from a mutable borrow of the local `Vec`, pass it with the trampoline, and return the filled `Vec`. The starter passed a null context and never pushed anything. The same pattern carries a closure through C: make the context a pointer to the closure, and make the trampoline generic over the closure type.
+:::
+
 ## 23.4 Rust in other ecosystems
 
 | Interop target | Tool | What it does |

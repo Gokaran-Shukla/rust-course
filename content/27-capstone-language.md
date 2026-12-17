@@ -489,6 +489,87 @@ fn main() {
 - **L22–L23** Unconditional and conditional jumps simply set the instruction pointer.
 :::
 
+:::exercise Compile an expression tree to stack code
+Write `fn compile(e: &Expr, code: &mut Vec<Op>)` that appends stack-machine instructions for an expression tree, so that executing them leaves the expression's value on the stack. Literals become `Push(n)`; variables become `Load(slot)` with the slot found in `vars` (the position of the name in the slice; unknown names give `Err("unknown variable x")`); binary operations compile their **left operand, then their right operand, then the operator**. The signature is `fn compile(e: &Expr, vars: &[&str], code: &mut Vec<Op>) -> Result<(), String>`.
+```rust starter
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Op { Push(i64), Load(usize), Add, Sub, Mul }
+
+enum Expr { Num(i64), Var(&'static str), Bin(Box<Expr>, char, Box<Expr>) }
+
+fn compile(e: &Expr, vars: &[&str], code: &mut Vec<Op>) -> Result<(), String> {
+    match e {
+        Expr::Num(n) => code.push(Op::Push(*n)),
+        Expr::Var(_) => code.push(Op::Load(0)),
+        Expr::Bin(a, op, b) => {
+            code.push(match op { '+' => Op::Add, '-' => Op::Sub, _ => Op::Mul });
+            compile(a, vars, code)?;
+            compile(b, vars, code)?;
+        }
+    }
+    Ok(())
+}
+```
+```rust solution
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Op { Push(i64), Load(usize), Add, Sub, Mul }
+
+enum Expr { Num(i64), Var(&'static str), Bin(Box<Expr>, char, Box<Expr>) }
+
+fn compile(e: &Expr, vars: &[&str], code: &mut Vec<Op>) -> Result<(), String> {
+    match e {
+        Expr::Num(n) => code.push(Op::Push(*n)),
+        Expr::Var(name) => {
+            let slot = vars.iter().position(|v| v == name).ok_or(format!("unknown variable {name}"))?;
+            code.push(Op::Load(slot));
+        }
+        Expr::Bin(a, op, b) => {
+            compile(a, vars, code)?;
+            compile(b, vars, code)?;
+            code.push(match op {
+                '+' => Op::Add,
+                '-' => Op::Sub,
+                '*' => Op::Mul,
+                other => return Err(format!("unknown operator {other}")),
+            });
+        }
+    }
+    Ok(())
+}
+```
+```rust tests
+fn run(code: &[Op], env: &[i64]) -> i64 {
+    let mut st = Vec::new();
+    for op in code {
+        match *op {
+            Op::Push(n) => st.push(n),
+            Op::Load(s) => st.push(env[s]),
+            _ => { let b = st.pop().unwrap(); let a = st.pop().unwrap();
+                   st.push(match *op { Op::Add => a + b, Op::Sub => a - b, _ => a * b }); }
+        }
+    }
+    st.pop().unwrap()
+}
+fn bin(a: Expr, op: char, b: Expr) -> Expr { Expr::Bin(Box::new(a), op, Box::new(b)) }
+
+fn main() {
+    use Expr::*;
+    let e = bin(bin(Num(2), '+', Var("x")), '*', bin(Var("y"), '-', Num(1)));   // (2 + x) * (y - 1)
+    let mut code = Vec::new();
+    check!(compile(&e, &["x", "y"], &mut code).is_ok());
+    check_eq!(code, vec![Op::Push(2), Op::Load(0), Op::Add, Op::Load(1), Op::Push(1), Op::Sub, Op::Mul]);
+    check_eq!(run(&code, &[3, 10]), 45);
+    let mut c2 = Vec::new();
+    check_eq!(compile(&bin(Num(8), '-', Num(3)), &[], &mut c2).map(|_| run(&c2, &[])), Ok(5));
+    check_eq!(compile(&Var("z"), &["x"], &mut Vec::new()), Err("unknown variable z".to_string()));
+    cm::done();
+}
+```
+- **L6–L8** A post-order walk of the tree produces postfix (reverse Polish) code. A literal is a leaf: push it.
+- **L9–L12** Variables were resolved to slots by name, at compile time; the virtual machine only ever sees numbers. The starter loaded slot 0 for every variable.
+- **L13–L22** Operands first, then the operator. When the operator runs, its two inputs are the top two values on the stack, left below right; that is why `-` computes `a - b` correctly. The starter emitted the operator **before** its operands (prefix order), which a stack machine can't execute. Unknown operators become errors rather than silently compiling to `Mul`.
+:::
+
 ## Module project: Ferrite, a complete small language
 
 **Goal.** Put the pieces together into a working language called Ferrite with numbers, booleans, strings, `let` variables with block scoping, assignment, `if`/`else if`/`else`, `while`, functions with parameters, recursion and early `return` (callable before their definition), `print`, and `~` for string concatenation. Lex with line numbers; parse statements by recursive descent and expressions with Pratt binding powers; resolve every variable to a slot at compile time; compile to bytecode with backpatched jumps; run on a VM with call frames, a recursion limit and runtime errors that name the function and line. Print the disassembly of a small program, run a demo with primes, Fibonacci and Newton's method, and show the error messages for six broken programs.
