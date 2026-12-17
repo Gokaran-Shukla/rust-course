@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>★ Closures and Iterators · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="../modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="../modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class=""><a href="../modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li><li class=""><a href="../modules/12-collections.html" data-mod="12-collections"><span class="mnum">12</span><span class="mtitle">★ Collections</span><span class="mprog" data-mod="12-collections"></span></a></li><li class="side-part">Part III · Abstraction and Real Programs</li><li class=""><a href="../modules/13-generics-and-traits.html" data-mod="13-generics-and-traits"><span class="mnum">13</span><span class="mtitle">★ Generics and Traits</span><span class="mprog" data-mod="13-generics-and-traits"></span></a></li><li class="active"><a href="../modules/14-closures-and-iterators.html" data-mod="14-closures-and-iterators"><span class="mnum">14</span><span class="mtitle">★ Closures and Iterators</span><span class="mprog" data-mod="14-closures-and-iterators"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="14-closures-and-iterators">
+  <div class="module-hero">
+    <div class="kicker">Module 14 <span class="pill focus">★★★ Essential</span><span class="pill">⏱ 14 h</span><span class="pill">10 quizzes</span><span class="pill">5 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>★ Closures and Iterators</h1>
+    <p class="lede">Functional programming in Rust, at zero cost. Closures and how they capture their environment (by reference, by mutable reference, by move), and what a closure is in memory; the Fn, FnMut and FnOnce traits, accepting and returning closures; the Iterator trait and writing your own iterators; the adapter and consumer toolkit (map, filter, flat_map, zip, scan, fold, collect...); laziness, infinite iterators and why iterator chains compile to plain loops. Project: a stock-price analysis pipeline and a moving-average strategy backtest.</p>
+    <div class="mod-score" data-mod="14-closures-and-iterators"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#14-1-closures-and-capturing">14.1 Closures and capturing</a></li><li><a href="#14-2-fn-fnmut-and-fnonce">14.2 Fn, FnMut and FnOnce</a></li><li><a href="#14-3-the-iterator-trait">14.3 The Iterator trait</a></li><li><a href="#14-4-adapters-and-consumers">14.4 Adapters and consumers</a></li><li><a href="#14-5-zero-cost-iterators-and-infinite-sequences">14.5 Zero-cost iterators and infinite sequences</a></li><li><a href="#module-project-a-stock-analysis-pipeline">Module project: a stock-analysis pipeline</a></li></ol></details>
+  <p>Closures are anonymous functions that can <strong>capture</strong> variables from where they're defined. Iterators are values that produce a sequence of items one at a time. Combined, they let you write data processing as a pipeline of small steps — and, unlike in most languages, that style costs nothing: the compiler turns an iterator chain into the same machine code as a hand-written loop.</p>
+<h2 id="14-1-closures-and-capturing"><a class="anchor" href="#14-1-closures-and-capturing">#</a>14.1 Closures and capturing</h2>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">add_one</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">                 </span><span class="c1">// parameters between pipes</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">square</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w">                       </span><span class="c1">// types inferred from the first use</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">greet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span><span class="w">             </span><span class="c1">// no parameters</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">add_one</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="n">square</span><span class="p">(</span><span class="mi">7</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">greet</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">above</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">i32</span><span class="o">|</span><span class="w"> </span><span class="o">*</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">threshold</span><span class="p">;</span><span class="w">         </span><span class="c1">// captures `threshold` by shared reference</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">big</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">above</span><span class="p">(</span><span class="n">x</span><span class="p">)).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{big:?} (threshold still usable: {threshold})"</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">tick</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">                 </span><span class="c1">// captures `count` by mutable reference</span>
+</span><span class="ln"><span class="w">    </span><span class="n">tick</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">tick</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"count = {count}"</span><span class="p">);</span><span class="w">                  </span><span class="c1">// the borrow ended after the last call</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Ferris"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">owned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{name} owns this"</span><span class="p">);</span><span class="w">   </span><span class="c1">// `move` captures by value</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">owned</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// println!("{name}");                        // error: `name` was moved into the closure</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let add_one = |x: i32| x + 1;                 // parameters between pipes
+    let square = |x| x * x;                       // types inferred from the first use
+    let greet = || println!(&quot;hello&quot;);             // no parameters
+    println!(&quot;{} {}&quot;, add_one(5), square(7));
+    greet();
+
+    let threshold = 10;
+    let above = |x: &amp;i32| *x &gt; threshold;         // captures `threshold` by shared reference
+    let v = [3, 12, 7, 25];
+    let big: Vec&lt;&amp;i32&gt; = v.iter().filter(|x| above(x)).collect();
+    println!(&quot;{big:?} (threshold still usable: {threshold})&quot;);
+
+    let mut count = 0;
+    let mut tick = || count += 1;                 // captures `count` by mutable reference
+    tick();
+    tick();
+    println!(&quot;count = {count}&quot;);                  // the borrow ended after the last call
+
+    let name = String::from(&quot;Ferris&quot;);
+    let owned = move || format!(&quot;{name} owns this&quot;);   // `move` captures by value
+    println!(&quot;{}&quot;, owned());
+    // println!(&quot;{name}&quot;);                        // error: `name` was moved into the closure
+}</textarea></div>
+<p>A closure captures each variable in the <strong>least demanding</strong> way its body allows: by shared reference if it only reads, by mutable reference if it modifies, by value if it consumes (or if the closure is marked <code>move</code>). Under the hood, a closure is a struct holding its captures, plus a method that runs the body:</p>
+<figure class="diagram custom"><div class="svgbox"><svg class="dg" viewBox="0 0 680 170" width="680" role="img">
+<defs><marker id="ah141" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fA"/></marker></defs>
+<g class="mono sm">
+<text x="20" y="22" class="b">let above = |x: &amp;i32| *x &gt; threshold;</text>
+<rect class="boxa" x="20" y="34" width="220" height="32" rx="4"/><text x="130" y="55" text-anchor="middle">closure { threshold: &amp;i32 }</text>
+<rect class="boxg" x="330" y="34" width="150" height="32" rx="4"/><text x="405" y="55" text-anchor="middle">threshold = 10</text>
+<text x="20" y="106" class="b">let owned = move || format!("{name} …");</text>
+<rect class="boxa" x="20" y="118" width="300" height="32" rx="4"/><text x="170" y="139" text-anchor="middle">closure { name: String (ptr,len,cap) }</text>
+<rect class="boxg" x="420" y="118" width="150" height="32" rx="4"/><text x="495" y="139" text-anchor="middle">heap: "Ferris"</text>
+</g>
+<line class="lnA" x1="240" y1="50" x2="326" y2="50" marker-end="url(#ah141)"/>
+<line class="lnA" x1="320" y1="134" x2="416" y2="134" marker-end="url(#ah141)"/>
+<text x="500" y="56" class="sm t-mut">main's variable</text>
+<text x="20" y="166" class="sm t-mut">8 bytes and 24 bytes respectively; a closure that captures nothing is zero-sized</text>
+</svg></div><figcaption>A closure is an anonymous struct of its captures. |x| x &gt; threshold holds one reference; a move closure holds the values themselves</figcaption></figure>
+<p>Each closure has its own unique, unnameable type. That's why closures are passed with generics or <code>impl Fn</code>, and why a closure that captures nothing can also be coerced to a plain function pointer <code>fn(…)</code>.</p>
+<div class="quiz" data-qid="14-closures-and-iterators-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>How does <code>let f = |x| x + offset;</code> capture <code>offset</code> (an <code>i32</code>) if <code>f</code> is not marked <code>move</code>?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="radio" name="14-closures-and-iterators-q1"><span class="opt-text">By shared reference</span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q1"><span class="opt-text">By mutable reference</span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q1"><span class="opt-text">By value (a copy)</span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q1"><span class="opt-text">It doesn't capture it</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>It only reads <code>offset</code>, so a shared borrow suffices. With <code>move</code>, it would copy the <code>i32</code> into the closure.</p></div></div>
+<div class="quiz" data-qid="14-closures-and-iterators-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about closures are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q2"><span class="opt-text">A closure that modifies a captured variable captures it by mutable reference</span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q2"><span class="opt-text"><code>move</code> makes a closure take ownership of everything it captures</span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q2"><span class="opt-text">Each closure has its own unique type</span></label><label class="opt" data-correct="0"><input type="checkbox" name="14-closures-and-iterators-q2"><span class="opt-text">Closures always allocate on the heap</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A closure lives wherever you put it, usually on the stack. Only <code>Box&lt;dyn Fn…&gt;</code> allocates.</p></div></div>
+<div class="exercise" data-eid="14-closures-and-iterators-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A counter factory</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn make_counter(start: u32, step: u32) -&gt; impl FnMut() -&gt; u32</code> returning a closure that yields <code>start</code>, then <code>start + step</code>, <code>start + 2·step</code>, … on successive calls. Each counter must have its own independent state, which means the closure must <strong>own</strong> it (<code>move</code>).</p></div><textarea class="ex-starter" hidden>fn make_counter(start: u32, step: u32) -&gt; impl FnMut() -&gt; u32 {
+    move || {
+        let mut n = start;
+        n += step;
+        n
+    }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let mut a = make_counter(1, 1);
+    let mut b = make_counter(10, 5);
+    check_eq!((a(), a(), a()), (1, 2, 3));
+    check_eq!((b(), b()), (10, 15));
+    check_eq!(a(), 4);
+    let mut z = make_counter(0, 0);
+    check_eq!((z(), z()), (0, 0));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!((a(), a(), a()), (1, 2, 3));</code></li><li><code>check_eq!((b(), b()), (10, 15));</code></li><li><code>check_eq!(a(), 4);</code></li><li><code>check_eq!((z(), z()), (0, 0));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_counter</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_counter</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">a</span><span class="p">(),</span><span class="w"> </span><span class="n">a</span><span class="p">(),</span><span class="w"> </span><span class="n">a</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">b</span><span class="p">(),</span><span class="w"> </span><span class="n">b</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">a</span><span class="p">(),</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_counter</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">z</span><span class="p">(),</span><span class="w"> </span><span class="n">z</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut a = make_counter(1, 1);
+    let mut b = make_counter(10, 5);
+    check_eq!((a(), a(), a()), (1, 2, 3));
+    check_eq!((b(), b()), (10, 15));
+    check_eq!(a(), 4);
+    let mut z = make_counter(0, 0);
+    check_eq!((z(), z()), (0, 0));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">make_counter</span><span class="p">(</span><span class="n">start</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">step</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">FnMut</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">start</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">next</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">step</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">current</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn make_counter(start: u32, step: u32) -&gt; impl FnMut() -&gt; u32 {
+    let mut next = start;
+    move || {
+        let current = next;
+        next += step;
+        current
+    }
+}</textarea></div><ul>
+<li><strong>L2</strong> The state lives <strong>outside</strong> the closure body, so it persists between calls.</li>
+<li><strong>L3</strong> <code>move</code> puts <code>next</code> and <code>step</code> inside the closure value itself; the closure then owns its own counter, and the function can return it (a borrowed local wouldn't survive the return). The return type <code>impl FnMut() -&gt; u32</code> says "some closure that may mutate its state".</li>
+<li><strong>L4–L6</strong> Return the current value, then advance. The starter declared <code>n</code> <strong>inside</strong> the body, so every call started over and always returned <code>start + step</code>.</li>
+</ul></div></details></div>
+<h2 id="14-2-fn-fnmut-and-fnonce"><a class="anchor" href="#14-2-fn-fnmut-and-fnonce">#</a>14.2 Fn, FnMut and FnOnce</h2>
+<p>Every closure implements one or more of three traits, depending on what it does with its captures:</p>
+<table>
+<thead>
+<tr>
+<th>Trait</th>
+<th>The closure…</th>
+<th>Can be called</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FnOnce</code></td>
+<td>may consume captured values</td>
+<td>once</td>
+<td><code>move \|\| drop(s)</code></td>
+</tr>
+<tr>
+<td><code>FnMut</code></td>
+<td>may modify captured values</td>
+<td>many times, needs <code>&amp;mut</code> access</td>
+<td><code>\|\| count += 1</code></td>
+</tr>
+<tr>
+<td><code>Fn</code></td>
+<td>only reads captured values</td>
+<td>many times, even concurrently</td>
+<td><code>\|x\| x &gt; threshold</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every <code>Fn</code> is also <code>FnMut</code>, and every <code>FnMut</code> is also <code>FnOnce</code>. A function that accepts a closure should ask for the <strong>least</strong> it needs: <code>FnOnce</code> if it calls it once (more closures qualify), <code>Fn</code> if it needs to call it many times through a shared reference.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">call_twice</span><span class="o">&lt;</span><span class="n">F</span><span class="p">:</span><span class="w"> </span><span class="nb">FnMut</span><span class="p">()</span><span class="o">&gt;</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">F</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">f</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">f</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">run_once</span><span class="o">&lt;</span><span class="n">F</span><span class="p">:</span><span class="w"> </span><span class="nb">FnOnce</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="o">&gt;</span><span class="p">(</span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">F</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">f</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">apply_all</span><span class="p">(</span><span class="n">fs</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="nb">Box</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="nb">Fn</span><span class="p">(</span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">],</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// a list of different closures</span>
+</span><span class="ln"><span class="w">    </span><span class="n">fs</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">f</span><span class="o">|</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">)).</span><span class="n">collect</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">make_scaler</span><span class="p">(</span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">Fn</span><span class="p">(</span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="p">{</span><span class="w">           </span><span class="c1">// returning a closure</span>
+</span><span class="ln"><span class="w">    </span><span class="k">move</span><span class="w"> </span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">call_twice</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="n">log</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="s">"tick"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{log:?}"</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"consumed"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">run_once</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"!"</span><span class="p">));</span><span class="w">           </span><span class="c1">// takes `s` by value: FnOnce only</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">fs</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="nb">Fn</span><span class="p">(</span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1.0</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">make_scaler</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">offset</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="kt">f64</span><span class="p">::</span><span class="n">sqrt</span><span class="p">),</span><span class="w">                              </span><span class="c1">// plain functions work too</span>
+</span><span class="ln"><span class="w">    </span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">apply_all</span><span class="p">(</span><span class="o">&amp;</span><span class="n">fs</span><span class="p">,</span><span class="w"> </span><span class="mf">16.0</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn call_twice&lt;F: FnMut()&gt;(mut f: F) {
+    f();
+    f();
+}
+
+fn run_once&lt;F: FnOnce() -&gt; String&gt;(f: F) -&gt; String {
+    f()
+}
+
+fn apply_all(fs: &amp;[Box&lt;dyn Fn(f64) -&gt; f64&gt;], x: f64) -&gt; Vec&lt;f64&gt; {   // a list of different closures
+    fs.iter().map(|f| f(x)).collect()
+}
+
+fn make_scaler(k: f64) -&gt; impl Fn(f64) -&gt; f64 {           // returning a closure
+    move |x| x * k
+}
+
+fn main() {
+    let mut log = Vec::new();
+    call_twice(|| log.push(&quot;tick&quot;));
+    println!(&quot;{log:?}&quot;);
+
+    let s = String::from(&quot;consumed&quot;);
+    println!(&quot;{}&quot;, run_once(move || s + &quot;!&quot;));           // takes `s` by value: FnOnce only
+
+    let offset = 3.0;
+    let fs: Vec&lt;Box&lt;dyn Fn(f64) -&gt; f64&gt;&gt; = vec![
+        Box::new(|x| x + 1.0),
+        Box::new(make_scaler(10.0)),
+        Box::new(move |x| x - offset),
+        Box::new(f64::sqrt),                              // plain functions work too
+    ];
+    println!(&quot;{:?}&quot;, apply_all(&amp;fs, 16.0));
+}</textarea></div>
+<div class="quiz" data-qid="14-closures-and-iterators-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Which trait bound accepts the most closures?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q3"><span class="opt-text"><code>Fn</code></span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q3"><span class="opt-text"><code>FnMut</code></span></label><label class="opt" data-correct="1"><input type="radio" name="14-closures-and-iterators-q3"><span class="opt-text"><code>FnOnce</code></span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q3"><span class="opt-text">They all accept the same closures</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Every closure can be called at least once, so every closure implements <code>FnOnce</code>.</p></div></div>
+<div class="quiz" data-qid="14-closures-and-iterators-q4" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which closures implement <code>Fn</code>?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q4"><span class="opt-text"><code>|x: i32| x * 2</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q4"><span class="opt-text"><code>|| println!("{}", name)</code> (reads <code>name</code>)</span></label><label class="opt" data-correct="0"><input type="checkbox" name="14-closures-and-iterators-q4"><span class="opt-text"><code>|| counter += 1</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="14-closures-and-iterators-q4"><span class="opt-text"><code>move || drop(buffer)</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Modifying a capture requires <code>FnMut</code>; consuming one allows only <code>FnOnce</code>.</p></div></div>
+<div class="exercise" data-eid="14-closures-and-iterators-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A pipeline of functions</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn pipeline(steps: Vec&lt;Box&lt;dyn Fn(i64) -&gt; i64&gt;&gt;) -&gt; impl Fn(i64) -&gt; i64</code> returning a single function that applies the steps <strong>in order</strong>, left to right: <code>pipeline(vec![f, g, h])(x)</code> = <code>h(g(f(x)))</code>. An empty pipeline is the identity function.</p></div><textarea class="ex-starter" hidden>fn pipeline(steps: Vec&lt;Box&lt;dyn Fn(i64) -&gt; i64&gt;&gt;) -&gt; impl Fn(i64) -&gt; i64 {
+    move |x| steps.iter().rev().fold(x, |acc, f| f(acc))
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let p = pipeline(vec![Box::new(|x| x + 1), Box::new(|x| x * 10), Box::new(|x| x - 3)]);
+    check_eq!(p(4), 47);
+    check_eq!(p(0), 7);
+    let id = pipeline(vec![]);
+    check_eq!(id(42), 42);
+    let k = 5;
+    let q = pipeline(vec![Box::new(move |x| x * k), Box::new(|x: i64| x.pow(2))]);
+    check_eq!(q(2), 100);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(p(4), 47);</code></li><li><code>check_eq!(p(0), 7);</code></li><li><code>check_eq!(id(42), 42);</code></li><li><code>check_eq!(q(2), 100);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pipeline</span><span class="p">(</span><span class="fm">vec!</span><span class="p">[</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10</span><span class="p">),</span><span class="w"> </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">3</span><span class="p">)]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">p</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="mi">47</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">p</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">7</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pipeline</span><span class="p">(</span><span class="fm">vec!</span><span class="p">[]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">id</span><span class="p">(</span><span class="mi">42</span><span class="p">),</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pipeline</span><span class="p">(</span><span class="fm">vec!</span><span class="p">[</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="p">),</span><span class="w"> </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">i64</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">))]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">q</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let p = pipeline(vec![Box::new(|x| x + 1), Box::new(|x| x * 10), Box::new(|x| x - 3)]);
+    check_eq!(p(4), 47);
+    check_eq!(p(0), 7);
+    let id = pipeline(vec![]);
+    check_eq!(id(42), 42);
+    let k = 5;
+    let q = pipeline(vec![Box::new(move |x| x * k), Box::new(|x: i64| x.pow(2))]);
+    check_eq!(q(2), 100);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">pipeline</span><span class="p">(</span><span class="n">steps</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="nb">Fn</span><span class="p">(</span><span class="kt">i64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i64</span><span class="o">&gt;&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">Fn</span><span class="p">(</span><span class="kt">i64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">move</span><span class="w"> </span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">steps</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">fold</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">acc</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="o">|</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">acc</span><span class="p">))</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn pipeline(steps: Vec&lt;Box&lt;dyn Fn(i64) -&gt; i64&gt;&gt;) -&gt; impl Fn(i64) -&gt; i64 {
+    move |x| steps.iter().fold(x, |acc, f| f(acc))
+}</textarea></div><ul>
+<li><strong>L2</strong> <code>move</code> transfers ownership of the vector of boxed closures into the returned closure, which can then outlive the function. <code>fold</code> starts from <code>x</code> and feeds each result into the next step; an empty vector returns <code>x</code> unchanged. The starter folded over <code>.rev()</code>, applying the steps backwards: <code>(4 − 3) × 10 + 1 = 11</code> instead of <code>(4 + 1) × 10 − 3 = 47</code>.</li>
+</ul></div></details></div>
+<h2 id="14-3-the-iterator-trait"><a class="anchor" href="#14-3-the-iterator-trait">#</a>14.3 The Iterator trait</h2>
+<p>An iterator is any value implementing this trait (simplified):</p>
+<div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">trait</span><span class="w"> </span><span class="nb">Iterator</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Item</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">next</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="bp">Self</span><span class="p">::</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// ... plus about 75 provided methods (map, filter, sum, collect…) built on next()</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>trait Iterator {
+    type Item;
+    fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt;;
+    // ... plus about 75 provided methods (map, filter, sum, collect…) built on next()
+}</textarea></div>
+<p><code>next</code> returns <code>Some(item)</code> until the sequence is exhausted, then <code>None</code>. A <code>for</code> loop calls <code>next</code> until <code>None</code>. Implementing <code>next</code> gives your type every adapter for free:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Countdown</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">Iterator</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Countdown</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">u32</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">next</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">None</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">n</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="n">Countdown</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">print!</span><span class="p">(</span><span class="s">"{x} "</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"liftoff!"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">total</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Countdown</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">}.</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">7</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">sum</span><span class="p">();</span><span class="w">   </span><span class="c1">// free adapters</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{total}"</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"a"</span><span class="p">),</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"b"</span><span class="p">)];</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">iter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">print!</span><span class="p">(</span><span class="s">"{s} "</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">        </span><span class="c1">// iter(): yields &amp;String, v still usable</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">iter_mut</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="sc">'!'</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">       </span><span class="c1">// iter_mut(): yields &amp;mut String</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">into_iter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">print!</span><span class="p">(</span><span class="s">"{s} "</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// into_iter(): yields String, consumes w</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Countdown {
+    n: u32,
+}
+
+impl Iterator for Countdown {
+    type Item = u32;
+    fn next(&amp;mut self) -&gt; Option&lt;u32&gt; {
+        if self.n == 0 {
+            None
+        } else {
+            self.n -= 1;
+            Some(self.n + 1)
+        }
+    }
+}
+
+fn main() {
+    for x in (Countdown { n: 3 }) {
+        print!(&quot;{x} &quot;);
+    }
+    println!(&quot;liftoff!&quot;);
+    let total: u32 = Countdown { n: 100 }.filter(|x| x % 7 == 0).sum();   // free adapters
+    println!(&quot;{total}&quot;);
+
+    let v = vec![String::from(&quot;a&quot;), String::from(&quot;b&quot;)];
+    for s in v.iter() { print!(&quot;{s} &quot;); }        // iter(): yields &amp;String, v still usable
+    let mut w = v.clone();
+    for s in w.iter_mut() { s.push(&#x27;!&#x27;); }       // iter_mut(): yields &amp;mut String
+    for s in w.into_iter() { print!(&quot;{s} &quot;); }   // into_iter(): yields String, consumes w
+    println!();
+}</textarea></div>
+<p>The three ways to iterate a collection mirror ownership:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Yields</th>
+<th>The collection afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c.iter()</code>, <code>for x in &amp;c</code></td>
+<td><code>&amp;T</code></td>
+<td>unchanged, still usable</td>
+</tr>
+<tr>
+<td><code>c.iter_mut()</code>, <code>for x in &amp;mut c</code></td>
+<td><code>&amp;mut T</code></td>
+<td>modified in place</td>
+</tr>
+<tr>
+<td><code>c.into_iter()</code>, <code>for x in c</code></td>
+<td><code>T</code></td>
+<td>consumed (moved)</td>
+</tr>
+</tbody>
+</table>
+<div class="quiz" data-qid="14-closures-and-iterators-q5" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What does <code>for s in v</code> do to a <code>Vec&lt;String&gt;</code> named <code>v</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q5"><span class="opt-text">Borrows it</span></label><label class="opt" data-correct="1"><input type="radio" name="14-closures-and-iterators-q5"><span class="opt-text">Consumes it: each <code>String</code> is moved out, and <code>v</code> can't be used afterwards</span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q5"><span class="opt-text">Clones each string</span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q5"><span class="opt-text">Mutates it in place</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>for s in &amp;v</code> borrows instead.</p></div></div>
+<div class="quiz" data-qid="14-closures-and-iterators-q6" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about the <code>Iterator</code> trait are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q6"><span class="opt-text">Implementing <code>next</code> is enough to get <code>map</code>, <code>filter</code>, <code>sum</code> and the rest</span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q6"><span class="opt-text"><code>next</code> takes <code>&amp;mut self</code> because it advances the iterator's state</span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q6"><span class="opt-text">After <code>next</code> returns <code>None</code>, a well-behaved iterator keeps returning <code>None</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="14-closures-and-iterators-q6"><span class="opt-text">An iterator must know its length in advance</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Iterators can even be infinite; only consumers like <code>count</code> or <code>collect</code> need them to end. (Strictly, only <code>FusedIterator</code> guarantees <code>None</code> forever; most iterators provide it.)</p></div></div>
+<div class="exercise" data-eid="14-closures-and-iterators-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Fibonacci until overflow</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Implement <code>struct Fib { a: u64, b: u64 }</code> with <code>fn new() -&gt; Self</code> and <code>Iterator&lt;Item = u64&gt;</code> yielding 0, 1, 1, 2, 3, 5, … and <strong>stopping</strong> (returning <code>None</code>) once the next number would overflow <code>u64</code>, instead of panicking. Track whether you're done with an <code>Option</code>, or use <code>checked_add</code>.</p></div><textarea class="ex-starter" hidden>struct Fib { a: u64, b: u64 }
+
+impl Fib {
+    fn new() -&gt; Self { Fib { a: 0, b: 1 } }
+}
+
+impl Iterator for Fib {
+    type Item = u64;
+    fn next(&amp;mut self) -&gt; Option&lt;u64&gt; {
+        let r = self.a;
+        let next = self.a + self.b;
+        self.a = self.b;
+        self.b = next;
+        Some(r)
+    }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(Fib::new().take(10).collect::&lt;Vec&lt;_&gt;&gt;(), vec![0, 1, 1, 2, 3, 5, 8, 13, 21, 34]);
+    check_eq!(Fib::new().count(), 93);
+    check_eq!(Fib::new().last(), Some(7540113804746346429));
+    check_eq!(Fib::new().filter(|x| x % 2 == 0).take(4).collect::&lt;Vec&lt;_&gt;&gt;(), vec![0, 2, 8, 34]);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(Fib::new().take(10).collect::&lt;Vec&lt;_&gt;&gt;(), vec![0, 1, 1, 2, 3, 5, 8, 13, 21, 34]);</code></li><li><code>check_eq!(Fib::new().count(), 93);</code></li><li><code>check_eq!(Fib::new().last(), Some(7540113804746346429));</code></li><li><code>check_eq!(Fib::new().filter(|x| x % 2 == 0).take(4).collect::&lt;Vec&lt;_&gt;&gt;(), vec![0, 2, 8, 34]);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">Fib</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">take</span><span class="p">(</span><span class="mi">10</span><span class="p">).</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;&gt;</span><span class="p">(),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">13</span><span class="p">,</span><span class="w"> </span><span class="mi">21</span><span class="p">,</span><span class="w"> </span><span class="mi">34</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">Fib</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">count</span><span class="p">(),</span><span class="w"> </span><span class="mi">93</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">Fib</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">last</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="mi">7540113804746346429</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">Fib</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">take</span><span class="p">(</span><span class="mi">4</span><span class="p">).</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;&gt;</span><span class="p">(),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">34</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(Fib::new().take(10).collect::&lt;Vec&lt;_&gt;&gt;(), vec![0, 1, 1, 2, 3, 5, 8, 13, 21, 34]);
+    check_eq!(Fib::new().count(), 93);
+    check_eq!(Fib::new().last(), Some(7540113804746346429));
+    check_eq!(Fib::new().filter(|x| x % 2 == 0).take(4).collect::&lt;Vec&lt;_&gt;&gt;(), vec![0, 2, 8, 34]);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Fib</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Fib</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Fib</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="nb">Iterator</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Fib</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">u64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">next</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">b</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">a</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">a</span><span class="p">.</span><span class="n">checked_add</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Fib { a: u64, b: Option&lt;u64&gt; }
+
+impl Fib {
+    fn new() -&gt; Self {
+        Fib { a: 0, b: Some(1) }
+    }
+}
+
+impl Iterator for Fib {
+    type Item = u64;
+    fn next(&amp;mut self) -&gt; Option&lt;u64&gt; {
+        let b = self.b?;
+        let r = self.a;
+        self.b = self.a.checked_add(b);
+        self.a = b;
+        Some(r)
+    }
+}</textarea></div><ul>
+<li><strong>L1</strong> The second number is an <code>Option</code>: <code>None</code> means "the next number didn't fit", which marks the end. Changing a private representation is fine as long as the behaviour is right.</li>
+<li><strong>L11</strong> Once <code>b</code> is <code>None</code>, <code>?</code> returns <code>None</code> forever.</li>
+<li><strong>L12–L15</strong> Yield <code>a</code>, and shift: the new pair is <code>(b, a + b)</code>, with <code>checked_add</code> turning overflow into <code>None</code>. The starter computed <code>a + b</code> eagerly and <strong>panicked</strong> in a debug build one step before the end of the representable sequence, so <code>count()</code> crashed.</li>
+</ul></div></details></div>
+<h2 id="14-4-adapters-and-consumers"><a class="anchor" href="#14-4-adapters-and-consumers">#</a>14.4 Adapters and consumers</h2>
+<p>Iterator methods come in two kinds. <strong>Adapters</strong> take an iterator and return a new one — they're <strong>lazy</strong> and do nothing until consumed. <strong>Consumers</strong> drive the iteration and produce a result.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">collections</span><span class="p">::</span><span class="n">HashMap</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">words</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s">"apple"</span><span class="p">,</span><span class="w"> </span><span class="s">"Bob"</span><span class="p">,</span><span class="w"> </span><span class="s">"kiwi"</span><span class="p">,</span><span class="w"> </span><span class="s">"banana"</span><span class="p">,</span><span class="w"> </span><span class="s">"level"</span><span class="p">,</span><span class="w"> </span><span class="s">"Rust"</span><span class="p">,</span><span class="w"> </span><span class="s">"radar"</span><span class="p">];</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">lens</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">len</span><span class="p">()).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">palins</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">copied</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">l</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">to_lowercase</span><span class="p">();</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">eq</span><span class="p">(</span><span class="n">l</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">rev</span><span class="p">())</span><span class="w"> </span><span class="p">})</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">by_first</span><span class="p">:</span><span class="w"> </span><span class="nc">HashMap</span><span class="o">&lt;</span><span class="kt">char</span><span class="p">,</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">fold</span><span class="p">(</span><span class="n">HashMap</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span><span class="w"> </span><span class="o">|</span><span class="k">mut</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">m</span><span class="p">.</span><span class="n">entry</span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">next</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">to_ascii_lowercase</span><span class="p">()).</span><span class="n">or_insert_with</span><span class="p">(</span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">).</span><span class="n">push</span><span class="p">(</span><span class="o">*</span><span class="n">w</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">m</span>
+</span><span class="ln"><span class="w">    </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">longest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">max_by_key</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">total</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lens</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">sum</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">has_k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">any</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">starts_with</span><span class="p">(</span><span class="sc">'k'</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">position</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"level"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">letters</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">flat_map</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">take</span><span class="p">(</span><span class="mi">1</span><span class="p">)).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">running</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lens</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">scan</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">acc</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">l</span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="n">acc</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">l</span><span class="p">;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="o">*</span><span class="n">acc</span><span class="p">)</span><span class="w"> </span><span class="p">}).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pairs</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">copied</span><span class="p">().</span><span class="n">enumerate</span><span class="p">().</span><span class="n">skip</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">step_by</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">short</span><span class="p">,</span><span class="w"> </span><span class="n">long</span><span class="p">):</span><span class="w"> </span><span class="p">(</span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">partition</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">keys</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">by_first</span><span class="p">.</span><span class="n">keys</span><span class="p">().</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">keys</span><span class="p">.</span><span class="n">sort</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{lens:?}</span><span class="se">\n</span><span class="s">{palins:?}</span><span class="se">\n</span><span class="s">{keys:?}</span><span class="se">\n</span><span class="s">{longest:?} {total} {has_k} {pos:?}</span><span class="se">\n</span><span class="s">{letters}</span><span class="se">\n</span><span class="s">{running:?}</span><span class="se">\n</span><span class="s">{pairs:?}</span><span class="se">\n</span><span class="s">{short:?} {long:?}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">evens_squared</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="o">..=</span><span class="mi">20</span><span class="p">).</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">n</span><span class="o">|</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">n</span><span class="o">|</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="p">).</span><span class="n">take_while</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">sq</span><span class="o">|</span><span class="w"> </span><span class="n">sq</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">200</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{evens_squared:?}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::collections::HashMap;
+
+fn main() {
+    let words = [&quot;apple&quot;, &quot;Bob&quot;, &quot;kiwi&quot;, &quot;banana&quot;, &quot;level&quot;, &quot;Rust&quot;, &quot;radar&quot;];
+
+    let lens: Vec&lt;usize&gt; = words.iter().map(|w| w.len()).collect();
+    let palins: Vec&lt;&amp;str&gt; = words.iter().copied()
+        .filter(|w| { let l = w.to_lowercase(); l.chars().eq(l.chars().rev()) })
+        .collect();
+    let by_first: HashMap&lt;char, Vec&lt;&amp;str&gt;&gt; = words.iter().fold(HashMap::new(), |mut m, w| {
+        m.entry(w.chars().next().unwrap().to_ascii_lowercase()).or_insert_with(Vec::new).push(*w);
+        m
+    });
+    let longest = words.iter().max_by_key(|w| w.len());
+    let total: usize = lens.iter().sum();
+    let has_k = words.iter().any(|w| w.starts_with(&#x27;k&#x27;));
+    let pos = words.iter().position(|&amp;w| w == &quot;level&quot;);
+    let letters: String = words.iter().flat_map(|w| w.chars().take(1)).collect();
+    let running: Vec&lt;usize&gt; = lens.iter().scan(0, |acc, &amp;l| { *acc += l; Some(*acc) }).collect();
+    let pairs: Vec&lt;(usize, &amp;str)&gt; = words.iter().copied().enumerate().skip(1).step_by(2).collect();
+    let (short, long): (Vec&lt;&amp;str&gt;, Vec&lt;&amp;str&gt;) = words.iter().partition(|w| w.len() &lt;= 4);
+    let mut keys: Vec&lt;_&gt; = by_first.keys().collect();
+    keys.sort();
+
+    println!(&quot;{lens:?}\n{palins:?}\n{keys:?}\n{longest:?} {total} {has_k} {pos:?}\n{letters}\n{running:?}\n{pairs:?}\n{short:?} {long:?}&quot;);
+    let evens_squared: Vec&lt;u64&gt; = (1..=20).filter(|n| n % 2 == 0).map(|n| n * n).take_while(|&amp;sq| sq &lt; 200).collect();
+    println!(&quot;{evens_squared:?}&quot;);
+}</textarea></div>
+<table>
+<thead>
+<tr>
+<th>Adapters (lazy)</th>
+<th>Consumers (run the iterator)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>map</code>, <code>filter</code>, <code>filter_map</code>, <code>flat_map</code>, <code>flatten</code></td>
+<td><code>collect</code> (into <code>Vec</code>, <code>String</code>, <code>HashMap</code>, <code>Result&lt;Vec&lt;_&gt;,_&gt;</code>…)</td>
+</tr>
+<tr>
+<td><code>enumerate</code>, <code>zip</code>, <code>chain</code>, <code>rev</code>, <code>cycle</code></td>
+<td><code>sum</code>, <code>product</code>, <code>count</code>, <code>min</code>, <code>max</code>, <code>min_by_key</code>, <code>max_by</code></td>
+</tr>
+<tr>
+<td><code>take</code>, <code>skip</code>, <code>take_while</code>, <code>skip_while</code>, <code>step_by</code></td>
+<td><code>fold</code>, <code>reduce</code>, <code>for_each</code></td>
+</tr>
+<tr>
+<td><code>peekable</code>, <code>scan</code>, <code>inspect</code>, <code>copied</code>, <code>cloned</code></td>
+<td><code>any</code>, <code>all</code>, <code>find</code>, <code>position</code>, <code>last</code>, <code>nth</code></td>
+</tr>
+<tr>
+<td><code>windows</code>/<code>chunks</code> (on slices)</td>
+<td><code>partition</code>, <code>unzip</code>, <code>eq</code>, <code>cmp</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Laziness</strong> means nothing happens until a consumer pulls: <code>v.iter().map(|x| expensive(x))</code> on its own computes nothing (and the compiler warns that the result is unused). It also means work stops as soon as possible: <code>find</code> and <code>any</code> stop at the first match, <code>take(5)</code> stops after five items, even on an infinite iterator.</p>
+<div class="quiz" data-qid="14-closures-and-iterators-q7" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What does <code>(1..).map(|x| x * x).filter(|x| x % 3 == 1).take(3).collect::&lt;Vec&lt;_&gt;&gt;()</code> return?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q7"><span class="opt-text">It never finishes, because <code>1..</code> is infinite</span></label><label class="opt" data-correct="1"><input type="radio" name="14-closures-and-iterators-q7"><span class="opt-text"><code>[1, 4, 16]</code></span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q7"><span class="opt-text"><code>[1, 4, 7]</code></span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q7"><span class="opt-text"><code>[1, 2, 4]</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Squares are 1, 4, 9, 16, …; those ≡ 1 (mod 3) are 1, 4, 16, …; <code>take(3)</code> stops after three, so the infinite range is never exhausted.</p></div></div>
+<div class="quiz" data-qid="14-closures-and-iterators-q8" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which expressions compute the sum of the even numbers in <code>v: Vec&lt;i32&gt;</code>?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q8"><span class="opt-text"><code>v.iter().filter(|x| *x % 2 == 0).sum::&lt;i32&gt;()</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q8"><span class="opt-text"><code>v.iter().fold(0, |acc, &amp;x| if x % 2 == 0 { acc + x } else { acc })</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q8"><span class="opt-text"><code>v.iter().copied().filter(|x| x % 2 == 0).sum::&lt;i32&gt;()</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="14-closures-and-iterators-q8"><span class="opt-text"><code>v.iter().map(|x| x % 2 == 0).sum::&lt;i32&gt;()</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The last one maps to booleans, which can't be summed into an <code>i32</code>.</p></div></div>
+<div class="exercise" data-eid="14-closures-and-iterators-ex4"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A class report with iterator chains</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn report&lt;'a&gt;(scores: &amp;[(&amp;'a str, u32)]) -&gt; (f64, Vec&lt;&amp;'a str&gt;, Option&lt;&amp;'a str&gt;)</code> returning the mean score (0.0 for an empty class), the names of students scoring <strong>strictly above</strong> the mean, sorted alphabetically, and the name of the top scorer (the first one, if several tie). Use iterator chains, not index loops.</p></div><textarea class="ex-starter" hidden>fn report&lt;&#x27;a&gt;(scores: &amp;[(&amp;&#x27;a str, u32)]) -&gt; (f64, Vec&lt;&amp;&#x27;a str&gt;, Option&lt;&amp;&#x27;a str&gt;) {
+    let mean = scores.iter().map(|&amp;(_, s)| s as f64).sum::&lt;f64&gt;() / scores.len() as f64;
+    let above: Vec&lt;&amp;str&gt; = scores.iter().filter(|&amp;&amp;(_, s)| s as f64 &gt;= mean).map(|&amp;(n, _)| n).collect();
+    let top = scores.iter().max_by_key(|&amp;&amp;(_, s)| s).map(|&amp;(n, _)| n);
+    (mean, above, top)
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let class = [(&quot;zed&quot;, 70), (&quot;amy&quot;, 90), (&quot;bob&quot;, 90), (&quot;cal&quot;, 50)];
+    let (mean, above, top) = report(&amp;class);
+    check_approx!(mean, 75.0, 1e-12);
+    check_eq!(above, vec![&quot;amy&quot;, &quot;bob&quot;]);
+    check_eq!(top, Some(&quot;amy&quot;));
+    check_eq!(report(&amp;[]), (0.0, vec![], None));
+    let (_, above, top) = report(&amp;[(&quot;solo&quot;, 60)]);
+    check_eq!((above, top), (vec![], Some(&quot;solo&quot;)));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_approx!(mean, 75.0, 1e-12);</code></li><li><code>check_eq!(above, vec![&quot;amy&quot;, &quot;bob&quot;]);</code></li><li><code>check_eq!(top, Some(&quot;amy&quot;));</code></li><li><code>check_eq!(report(&amp;[]), (0.0, vec![], None));</code></li><li><code>check_eq!((above, top), (vec![], Some(&quot;solo&quot;)));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">class</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[(</span><span class="s">"zed"</span><span class="p">,</span><span class="w"> </span><span class="mi">70</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"amy"</span><span class="p">,</span><span class="w"> </span><span class="mi">90</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"bob"</span><span class="p">,</span><span class="w"> </span><span class="mi">90</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"cal"</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">)];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">mean</span><span class="p">,</span><span class="w"> </span><span class="n">above</span><span class="p">,</span><span class="w"> </span><span class="n">top</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">report</span><span class="p">(</span><span class="o">&amp;</span><span class="n">class</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_approx</span><span class="o">!</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span><span class="w"> </span><span class="mf">75.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">above</span><span class="p">,</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="s">"amy"</span><span class="p">,</span><span class="w"> </span><span class="s">"bob"</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">top</span><span class="p">,</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"amy"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">report</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[]),</span><span class="w"> </span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[],</span><span class="w"> </span><span class="nb">None</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">above</span><span class="p">,</span><span class="w"> </span><span class="n">top</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">report</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[(</span><span class="s">"solo"</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">)]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">above</span><span class="p">,</span><span class="w"> </span><span class="n">top</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="fm">vec!</span><span class="p">[],</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"solo"</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let class = [(&quot;zed&quot;, 70), (&quot;amy&quot;, 90), (&quot;bob&quot;, 90), (&quot;cal&quot;, 50)];
+    let (mean, above, top) = report(&amp;class);
+    check_approx!(mean, 75.0, 1e-12);
+    check_eq!(above, vec![&quot;amy&quot;, &quot;bob&quot;]);
+    check_eq!(top, Some(&quot;amy&quot;));
+    check_eq!(report(&amp;[]), (0.0, vec![], None));
+    let (_, above, top) = report(&amp;[(&quot;solo&quot;, 60)]);
+    check_eq!((above, top), (vec![], Some(&quot;solo&quot;)));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">report</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">scores</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[(</span><span class="o">&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="kt">u32</span><span class="p">)])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">scores</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">mean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scores</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|&amp;</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">).</span><span class="n">sum</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">scores</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">above</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scores</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">filter</span><span class="p">(</span><span class="o">|&amp;&amp;</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">mean</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|&amp;</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">above</span><span class="p">.</span><span class="n">sort_unstable</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">top</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scores</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">fold</span><span class="p">(</span><span class="nb">None</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">best</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="p">(</span><span class="o">&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">((</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">))</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">,</span>
+</span><span class="ln"><span class="w">            </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">})</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="n">mean</span><span class="p">,</span><span class="w"> </span><span class="n">above</span><span class="p">,</span><span class="w"> </span><span class="n">top</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn report&lt;&#x27;a&gt;(scores: &amp;[(&amp;&#x27;a str, u32)]) -&gt; (f64, Vec&lt;&amp;&#x27;a str&gt;, Option&lt;&amp;&#x27;a str&gt;) {
+    if scores.is_empty() {
+        return (0.0, Vec::new(), None);
+    }
+    let mean = scores.iter().map(|&amp;(_, s)| s as f64).sum::&lt;f64&gt;() / scores.len() as f64;
+    let mut above: Vec&lt;&amp;&#x27;a str&gt; = scores
+        .iter()
+        .filter(|&amp;&amp;(_, s)| s as f64 &gt; mean)
+        .map(|&amp;(n, _)| n)
+        .collect();
+    above.sort_unstable();
+    let top = scores
+        .iter()
+        .fold(None, |best: Option&lt;(&amp;&#x27;a str, u32)&gt;, &amp;(n, s)| match best {
+            Some((_, b)) if b &gt;= s =&gt; best,
+            _ =&gt; Some((n, s)),
+        })
+        .map(|(n, _)| n);
+    (mean, above, top)
+}</textarea></div><ul>
+<li><strong>L2–L4</strong> An empty class would divide 0.0 by 0 (NaN): handle it first. The starter returned a NaN mean.</li>
+<li><strong>L5</strong> Sum the scores as <code>f64</code>. The pattern <code>|&amp;(_, s)|</code> destructures each <code>&amp;(&amp;str, u32)</code>.</li>
+<li><strong>L6–L11</strong> Strictly above the mean (the starter used <code>&gt;=</code>), then sort alphabetically.</li>
+<li><strong>L12–L18</strong> The first top scorer. <code>max_by_key</code> returns the <strong>last</strong> maximum among equals, so the starter picked <code>"bob"</code>; a <code>fold</code> that only replaces the best on a strictly higher score keeps the first.</li>
+</ul></div></details></div>
+<h2 id="14-5-zero-cost-iterators-and-infinite-sequences"><a class="anchor" href="#14-5-zero-cost-iterators-and-infinite-sequences">#</a>14.5 Zero-cost iterators and infinite sequences</h2>
+<p>Iterator chains look like they create intermediate collections, but they don't: each adapter is a small struct wrapping the previous one, and the whole chain is inlined into one loop. These two functions compile to essentially the same machine code (in release mode, often vectorised with SIMD instructions):</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">sum_sq_loop</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">i64</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="n">v</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">sum_sq_iter</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">i64</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">filter</span><span class="p">(</span><span class="o">|&amp;&amp;</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">).</span><span class="n">sum</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">i64</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="o">..=</span><span class="mi">1000</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">sum_sq_loop</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">),</span><span class="w"> </span><span class="n">sum_sq_iter</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// The iterator version can even be faster: it has no bounds checks to elide.</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// Infinite iterators, made finite by a consumer:</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">powers</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">iter</span><span class="p">::</span><span class="n">successors</span><span class="p">(</span><span class="nb">Some</span><span class="p">(</span><span class="mi">1</span><span class="k">u64</span><span class="p">),</span><span class="w"> </span><span class="o">|&amp;</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">checked_mul</span><span class="p">(</span><span class="mi">3</span><span class="p">)).</span><span class="n">take</span><span class="p">(</span><span class="mi">6</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">cycle</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ab"</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">cycle</span><span class="p">().</span><span class="n">take</span><span class="p">(</span><span class="mi">7</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">rng</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12345</span><span class="k">u64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">randoms</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">iter</span><span class="p">::</span><span class="n">repeat_with</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rng</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rng</span><span class="p">.</span><span class="n">wrapping_mul</span><span class="p">(</span><span class="mi">6364136223846793005</span><span class="p">).</span><span class="n">wrapping_add</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="n">rng</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="p">}).</span><span class="n">take</span><span class="p">(</span><span class="mi">8</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{powers:?} {cycle} {randoms:?}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn sum_sq_loop(v: &amp;[i64]) -&gt; i64 {
+    let mut s = 0;
+    for i in 0..v.len() {
+        if v[i] % 2 == 1 {
+            s += v[i] * v[i];
+        }
+    }
+    s
+}
+
+fn sum_sq_iter(v: &amp;[i64]) -&gt; i64 {
+    v.iter().filter(|&amp;&amp;x| x % 2 == 1).map(|&amp;x| x * x).sum()
+}
+
+fn main() {
+    let v: Vec&lt;i64&gt; = (1..=1000).collect();
+    println!(&quot;{} {}&quot;, sum_sq_loop(&amp;v), sum_sq_iter(&amp;v));
+    // The iterator version can even be faster: it has no bounds checks to elide.
+
+    // Infinite iterators, made finite by a consumer:
+    let powers: Vec&lt;u64&gt; = std::iter::successors(Some(1u64), |&amp;x| x.checked_mul(3)).take(6).collect();
+    let cycle: String = &quot;ab&quot;.chars().cycle().take(7).collect();
+    let mut rng = 12345u64;
+    let randoms: Vec&lt;u64&gt; = std::iter::repeat_with(|| { rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1); rng &gt;&gt; 60 }).take(8).collect();
+    println!(&quot;{powers:?} {cycle} {randoms:?}&quot;);
+}</textarea></div>
+<p>Useful constructors: <code>std::iter::once(x)</code>, <code>repeat(x)</code>, <code>repeat_with(f)</code>, <code>successors(first, f)</code>, <code>from_fn(f)</code>, <code>empty()</code>, and <code>(a..)</code> ranges. When a chain gets long and hard to read, a plain <code>for</code> loop is fine; clarity wins. The <code>itertools</code> crate adds many more adapters (<code>sorted</code>, <code>group_by</code>, <code>tuple_windows</code>, <code>join</code>…).</p>
+<div class="quiz" data-qid="14-closures-and-iterators-q9" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why are iterator chains "zero-cost"?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q9"><span class="opt-text">They run in parallel</span></label><label class="opt" data-correct="1"><input type="radio" name="14-closures-and-iterators-q9"><span class="opt-text">Each adapter is a small struct, and after inlining the whole chain becomes one loop with no intermediate collections</span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q9"><span class="opt-text">They're cached</span></label><label class="opt" data-correct="0"><input type="radio" name="14-closures-and-iterators-q9"><span class="opt-text">The compiler converts them to SQL</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>No heap allocation happens unless a consumer like <code>collect</code> asks for it.</p></div></div>
+<div class="quiz" data-qid="14-closures-and-iterators-q10" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which of these produce finite results?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q10"><span class="opt-text"><code>(0..).take(5).count()</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q10"><span class="opt-text"><code>std::iter::repeat(1).take(3).collect::&lt;Vec&lt;_&gt;&gt;()</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="14-closures-and-iterators-q10"><span class="opt-text"><code>(0..).filter(|x| *x &lt; 0).next()</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-closures-and-iterators-q10"><span class="opt-text"><code>(1..).find(|x| x * x &gt; 50)</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The third one searches forever for a negative number in <code>0..</code>.</p></div></div>
+<div class="exercise" data-eid="14-closures-and-iterators-ex5"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">An infinite prime iterator</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>fn primes() -&gt; impl Iterator&lt;Item = u64&gt;</code> yielding 2, 3, 5, 7, 11, … forever. Build it from <code>(2..)</code> and <code>filter</code>, with a helper <code>fn is_prime(n: u64) -&gt; bool</code> that tries divisors up to √n (stop when <code>d * d &gt; n</code>).</p></div><textarea class="ex-starter" hidden>fn is_prime(n: u64) -&gt; bool {
+    (2..n / 2).all(|d| n % d != 0)
+}
+
+fn primes() -&gt; impl Iterator&lt;Item = u64&gt; {
+    (1..).filter(|&amp;n| is_prime(n))
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(primes().take(10).collect::&lt;Vec&lt;_&gt;&gt;(), vec![2, 3, 5, 7, 11, 13, 17, 19, 23, 29]);
+    check_eq!(primes().nth(999), Some(7919));
+    check_eq!(primes().take_while(|&amp;p| p &lt; 100).count(), 25);
+    check!(!is_prime(1));
+    check!(!is_prime(4));
+    check!(is_prime(97));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(primes().take(10).collect::&lt;Vec&lt;_&gt;&gt;(), vec![2, 3, 5, 7, 11, 13, 17, 19, 23, 29]);</code></li><li><code>check_eq!(primes().nth(999), Some(7919));</code></li><li><code>check_eq!(primes().take_while(|&amp;p| p &lt; 100).count(), 25);</code></li><li><code>check!(!is_prime(1));</code></li><li><code>check!(!is_prime(4));</code></li><li><code>check!(is_prime(97));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">primes</span><span class="p">().</span><span class="n">take</span><span class="p">(</span><span class="mi">10</span><span class="p">).</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;&gt;</span><span class="p">(),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="w"> </span><span class="mi">13</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="mi">19</span><span class="p">,</span><span class="w"> </span><span class="mi">23</span><span class="p">,</span><span class="w"> </span><span class="mi">29</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">primes</span><span class="p">().</span><span class="n">nth</span><span class="p">(</span><span class="mi">999</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="mi">7919</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">primes</span><span class="p">().</span><span class="n">take_while</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">p</span><span class="o">|</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">100</span><span class="p">).</span><span class="n">count</span><span class="p">(),</span><span class="w"> </span><span class="mi">25</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="o">!</span><span class="n">is_prime</span><span class="p">(</span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="o">!</span><span class="n">is_prime</span><span class="p">(</span><span class="mi">4</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">is_prime</span><span class="p">(</span><span class="mi">97</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(primes().take(10).collect::&lt;Vec&lt;_&gt;&gt;(), vec![2, 3, 5, 7, 11, 13, 17, 19, 23, 29]);
+    check_eq!(primes().nth(999), Some(7919));
+    check_eq!(primes().take_while(|&amp;p| p &lt; 100).count(), 25);
+    check!(!is_prime(1));
+    check!(!is_prime(4));
+    check!(is_prime(97));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">is_prime</span><span class="p">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="mi">2</span><span class="o">..</span><span class="p">).</span><span class="n">take_while</span><span class="p">(</span><span class="o">|</span><span class="n">d</span><span class="o">|</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">n</span><span class="p">).</span><span class="n">all</span><span class="p">(</span><span class="o">|</span><span class="n">d</span><span class="o">|</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">primes</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">Iterator</span><span class="o">&lt;</span><span class="n">Item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">u64</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="mi">2</span><span class="o">..</span><span class="p">).</span><span class="n">filter</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">n</span><span class="o">|</span><span class="w"> </span><span class="n">is_prime</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn is_prime(n: u64) -&gt; bool {
+    if n &lt; 2 {
+        return false;
+    }
+    (2..).take_while(|d| d * d &lt;= n).all(|d| n % d != 0)
+}
+
+fn primes() -&gt; impl Iterator&lt;Item = u64&gt; {
+    (2..).filter(|&amp;n| is_prime(n))
+}</textarea></div><ul>
+<li><strong>L2–L4</strong> 0 and 1 aren't prime.</li>
+<li><strong>L5</strong> An infinite range of candidate divisors, cut off lazily at √n: O(√n) work instead of O(n). The starter's <code>2..n / 2</code> is an <strong>empty</strong> range for n = 4 (<code>2..2</code>), so it declared 4 prime, and it started counting from 1, which it also treated as prime.</li>
+<li><strong>L9</strong> <code>impl Iterator</code> hides the closure-carrying type. Because the range is infinite and adapters are lazy, <code>primes()</code> costs nothing until a consumer pulls values.</li>
+</ul></div></details></div>
+<h2 id="module-project-a-stock-analysis-pipeline"><a class="anchor" href="#module-project-a-stock-analysis-pipeline">#</a>Module project: a stock-analysis pipeline</h2>
+<p><strong>Goal.</strong> Analyse a daily price series using only closures and iterator chains: generate a reproducible random-walk series with a stateful closure; compute daily returns, volatility, the best and worst days, and the <strong>maximum drawdown</strong> (the largest peak-to-trough fall); then backtest a <strong>moving-average crossover</strong> strategy (hold the stock while the 5-day average is above the 20-day average, stay in cash otherwise) and compare it with buy-and-hold. Every computation is a pipeline: <code>windows</code>, <code>zip</code>, <code>scan</code>, <code>fold</code>, <code>max_by</code>, <code>filter</code>, <code>sum</code>.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">price_series</span><span class="p">(</span><span class="n">days</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">seed</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">seed</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">uniform</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">state</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">13</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">state</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">state</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">17</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="n">state</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">11</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="k">u64</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">53</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="p">::</span><span class="n">iter</span><span class="p">::</span><span class="n">successors</span><span class="p">(</span><span class="nb">Some</span><span class="p">(</span><span class="mf">100.0</span><span class="p">),</span><span class="w"> </span><span class="o">|&amp;</span><span class="n">p</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">shock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">uniform</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">uniform</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">uniform</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1.5</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.03</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mf">1.0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.0004</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">shock</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="p">.</span><span class="n">take</span><span class="p">(</span><span class="n">days</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">.</span><span class="n">collect</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">sma</span><span class="p">(</span><span class="n">prices</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f64</span><span class="p">],</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Option</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="n">prices</span><span class="p">.</span><span class="n">len</span><span class="p">())</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">i</span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">n</span><span class="p">).</span><span class="n">then</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="n">prices</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">n</span><span class="o">..=</span><span class="n">i</span><span class="p">].</span><span class="n">iter</span><span class="p">().</span><span class="n">sum</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">collect</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">max_drawdown</span><span class="p">(</span><span class="n">prices</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f64</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">prices</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">enumerate</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">scan</span><span class="p">((</span><span class="kt">f64</span><span class="p">::</span><span class="n">MIN</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="o">|</span><span class="n">peak</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">p</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">peak</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="o">*</span><span class="n">peak</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Some</span><span class="p">((</span><span class="mf">1.0</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">peak</span><span class="p">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">peak</span><span class="p">.</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="p">})</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">fold</span><span class="p">((</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="o">|</span><span class="n">best</span><span class="p">,</span><span class="w"> </span><span class="n">cur</span><span class="o">|</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">cur</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">cur</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="p">})</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price_series</span><span class="p">(</span><span class="mi">250</span><span class="p">,</span><span class="w"> </span><span class="mi">2026</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">returns</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prices</span><span class="p">.</span><span class="n">windows</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1.0</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">mean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">returns</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">sum</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">returns</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">var</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">returns</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">r</span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">mean</span><span class="p">).</span><span class="n">powi</span><span class="p">(</span><span class="mi">2</span><span class="p">)).</span><span class="n">sum</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">returns</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">vol_annual</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">var</span><span class="p">.</span><span class="n">sqrt</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">252</span><span class="k">f64</span><span class="p">.</span><span class="n">sqrt</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">best_day</span><span class="p">,</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">returns</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">enumerate</span><span class="p">().</span><span class="n">max_by</span><span class="p">(</span><span class="o">|</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">|</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="mf">1.</span><span class="n">total_cmp</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="mi">1</span><span class="p">)).</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">worst_day</span><span class="p">,</span><span class="w"> </span><span class="n">worst</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">returns</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">enumerate</span><span class="p">().</span><span class="n">min_by</span><span class="p">(</span><span class="o">|</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">|</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="mf">1.</span><span class="n">total_cmp</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="mi">1</span><span class="p">)).</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">up_days</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">returns</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">filter</span><span class="p">(</span><span class="o">|&amp;&amp;</span><span class="n">r</span><span class="o">|</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.0</span><span class="p">).</span><span class="n">count</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">dd</span><span class="p">,</span><span class="w"> </span><span class="n">peak_day</span><span class="p">,</span><span class="w"> </span><span class="n">trough_day</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">max_drawdown</span><span class="p">(</span><span class="o">&amp;</span><span class="n">prices</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} trading days: {:.2} -&gt; {:.2}"</span><span class="p">,</span><span class="w"> </span><span class="n">prices</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">prices</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">prices</span><span class="p">[</span><span class="n">prices</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"mean daily return {:+.3}%, annualised volatility {:.1}%"</span><span class="p">,</span><span class="w"> </span><span class="n">mean</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">100.0</span><span class="p">,</span><span class="w"> </span><span class="n">vol_annual</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">100.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"up days {up_days}/{}; best day #{} {:+.2}%, worst day #{} {:+.2}%"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">             </span><span class="n">returns</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">best_day</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">100.0</span><span class="p">,</span><span class="w"> </span><span class="n">worst_day</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">worst</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">100.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"max drawdown {:.1}% (peak on day {peak_day}, trough on day {trough_day})"</span><span class="p">,</span><span class="w"> </span><span class="n">dd</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">100.0</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">fast</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sma</span><span class="p">(</span><span class="o">&amp;</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">slow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sma</span><span class="p">(</span><span class="o">&amp;</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">in_market</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fast</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">zip</span><span class="p">(</span><span class="o">&amp;</span><span class="n">slow</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="fm">matches!</span><span class="p">((</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="nb">Some</span><span class="p">(</span><span class="n">f</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">))</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">)).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">in_market</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">zip</span><span class="p">(</span><span class="o">&amp;</span><span class="n">returns</span><span class="p">).</span><span class="n">fold</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">equity</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="o">&amp;</span><span class="n">holding</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">r</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">holding</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">equity</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mf">1.0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">equity</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">trades</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">in_market</span><span class="p">.</span><span class="n">windows</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]).</span><span class="n">count</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">buy_hold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prices</span><span class="p">[</span><span class="n">prices</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">prices</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"SMA(5/20) crossover: {:+.1}% with {trades} switches; buy-and-hold: {:+.1}%"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">             </span><span class="p">(</span><span class="n">strategy</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1.0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">100.0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">buy_hold</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1.0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">100.0</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prices</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">fold</span><span class="p">((</span><span class="kt">f64</span><span class="p">::</span><span class="n">MAX</span><span class="p">,</span><span class="w"> </span><span class="kt">f64</span><span class="p">::</span><span class="n">MIN</span><span class="p">),</span><span class="w"> </span><span class="o">|</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">lo</span><span class="p">.</span><span class="n">min</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">hi</span><span class="p">.</span><span class="n">max</span><span class="p">(</span><span class="n">x</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="sc">'▁'</span><span class="p">,</span><span class="w"> </span><span class="sc">'▂'</span><span class="p">,</span><span class="w"> </span><span class="sc">'▃'</span><span class="p">,</span><span class="w"> </span><span class="sc">'▄'</span><span class="p">,</span><span class="w"> </span><span class="sc">'▅'</span><span class="p">,</span><span class="w"> </span><span class="sc">'▆'</span><span class="p">,</span><span class="w"> </span><span class="sc">'▇'</span><span class="p">,</span><span class="w"> </span><span class="sc">'█'</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">spark</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prices</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">step_by</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">p</span><span class="o">|</span><span class="w"> </span><span class="n">bars</span><span class="p">[(((</span><span class="n">p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lo</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">hi</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lo</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">7.0</span><span class="p">).</span><span class="n">round</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">])</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{spark}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn price_series(days: usize, seed: u64) -&gt; Vec&lt;f64&gt; {
+    let mut state = seed;
+    let mut uniform = move || {
+        state ^= state &lt;&lt; 13;
+        state ^= state &gt;&gt; 7;
+        state ^= state &lt;&lt; 17;
+        (state &gt;&gt; 11) as f64 / (1u64 &lt;&lt; 53) as f64
+    };
+    std::iter::successors(Some(100.0), |&amp;p| {
+        let shock = (uniform() + uniform() + uniform() - 1.5) * 0.03;
+        Some(p * (1.0 + 0.0004 + shock))
+    })
+    .take(days)
+    .collect()
+}
+
+fn sma(prices: &amp;[f64], n: usize) -&gt; Vec&lt;Option&lt;f64&gt;&gt; {
+    (0..prices.len())
+        .map(|i| (i + 1 &gt;= n).then(|| prices[i + 1 - n..=i].iter().sum::&lt;f64&gt;() / n as f64))
+        .collect()
+}
+
+fn max_drawdown(prices: &amp;[f64]) -&gt; (f64, usize, usize) {
+    prices
+        .iter()
+        .enumerate()
+        .scan((f64::MIN, 0), |peak, (i, &amp;p)| {
+            if p &gt; peak.0 {
+                *peak = (p, i);
+            }
+            Some((1.0 - p / peak.0, peak.1, i))
+        })
+        .fold((0.0, 0, 0), |best, cur| if cur.0 &gt; best.0 { cur } else { best })
+}
+
+fn main() {
+    let prices = price_series(250, 2026);
+    let returns: Vec&lt;f64&gt; = prices.windows(2).map(|w| w[1] / w[0] - 1.0).collect();
+
+    let mean = returns.iter().sum::&lt;f64&gt;() / returns.len() as f64;
+    let var = returns.iter().map(|r| (r - mean).powi(2)).sum::&lt;f64&gt;() / (returns.len() - 1) as f64;
+    let vol_annual = var.sqrt() * 252f64.sqrt();
+    let (best_day, best) = returns.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).unwrap();
+    let (worst_day, worst) = returns.iter().enumerate().min_by(|a, b| a.1.total_cmp(b.1)).unwrap();
+    let up_days = returns.iter().filter(|&amp;&amp;r| r &gt; 0.0).count();
+    let (dd, peak_day, trough_day) = max_drawdown(&amp;prices);
+
+    println!(&quot;{} trading days: {:.2} -&gt; {:.2}&quot;, prices.len(), prices[0], prices[prices.len() - 1]);
+    println!(&quot;mean daily return {:+.3}%, annualised volatility {:.1}%&quot;, mean * 100.0, vol_annual * 100.0);
+    println!(&quot;up days {up_days}/{}; best day #{} {:+.2}%, worst day #{} {:+.2}%&quot;,
+             returns.len(), best_day + 1, best * 100.0, worst_day + 1, worst * 100.0);
+    println!(&quot;max drawdown {:.1}% (peak on day {peak_day}, trough on day {trough_day})&quot;, dd * 100.0);
+
+    let fast = sma(&amp;prices, 5);
+    let slow = sma(&amp;prices, 20);
+    let in_market: Vec&lt;bool&gt; = fast.iter().zip(&amp;slow).map(|(f, s)| matches!((f, s), (Some(f), Some(s)) if f &gt; s)).collect();
+    let strategy = in_market.iter().zip(&amp;returns).fold(1.0, |equity, (&amp;holding, &amp;r)| if holding { equity * (1.0 + r) } else { equity });
+    let trades = in_market.windows(2).filter(|w| w[0] != w[1]).count();
+    let buy_hold = prices[prices.len() - 1] / prices[0];
+    println!(&quot;SMA(5/20) crossover: {:+.1}% with {trades} switches; buy-and-hold: {:+.1}%&quot;,
+             (strategy - 1.0) * 100.0, (buy_hold - 1.0) * 100.0);
+
+    let (lo, hi) = prices.iter().fold((f64::MAX, f64::MIN), |(lo, hi), &amp;x| (lo.min(x), hi.max(x)));
+    let bars = [&#x27;▁&#x27;, &#x27;▂&#x27;, &#x27;▃&#x27;, &#x27;▄&#x27;, &#x27;▅&#x27;, &#x27;▆&#x27;, &#x27;▇&#x27;, &#x27;█&#x27;];
+    let spark: String = prices.iter().step_by(5)
+        .map(|&amp;p| bars[(((p - lo) / (hi - lo)) * 7.0).round() as usize])
+        .collect();
+    println!(&quot;{spark}&quot;);
+}</textarea></div>
+<ul>
+<li><strong>L1–L8</strong> A random-number generator as a <strong>stateful closure</strong>: <code>move</code> gives it ownership of <code>state</code>, and each call updates it (an <code>FnMut</code>). The xorshift steps scramble the bits; the top 53 bits become a uniform number in [0, 1).</li>
+<li><strong>L9–L15</strong> <code>successors</code> builds the series lazily: each price is the previous one times (1 + drift + shock), where the sum of three uniforms gives a roughly bell-shaped shock. <code>take(days)</code> makes it finite, and only then does <code>collect</code> run the closures.</li>
+<li><strong>L17–L21</strong> A simple moving average for every day: <code>bool::then</code> returns <code>Some(average)</code> once a full window is available, <code>None</code> before. Each average is a slice sum.</li>
+<li><strong>L23–L34</strong> Maximum drawdown in one pass: <code>scan</code> carries the running peak (value and day) as its state, and emits the drawdown from that peak for every day; <code>fold</code> keeps the largest.</li>
+<li><strong>L38</strong> Daily returns from consecutive pairs with <code>windows(2)</code>.</li>
+<li><strong>L40–L42</strong> Mean, sample variance and annualised volatility (daily standard deviation × √252 trading days).</li>
+<li><strong>L43–L44</strong> Best and worst days: floats aren't <code>Ord</code>, so <code>max_by</code> with <code>total_cmp</code>.</li>
+<li><strong>L45–L46</strong> Counting up days, and the drawdown.</li>
+<li><strong>L54–L56</strong> Strategy signal per day: in the market only when both averages exist and the fast one is above the slow one — a <code>matches!</code> with a guard. <code>zip</code> pairs each day's signal with the next day's return (the decision is made at the close, the return is earned the following day).</li>
+<li><strong>L57</strong> Compound the equity only on days in the market.</li>
+<li><strong>L58</strong> Count switches between in and out: adjacent pairs that differ.</li>
+<li><strong>L63–L68</strong> A sparkline of every fifth price: one <code>fold</code> finds the lowest and highest prices, then each price is scaled into one of eight bar heights.</li>
+</ul>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">250 trading days: 100.00 -&gt; 94.63
+</span><span class="ln">mean daily return -0.012%, annualised volatility 23.2%
+</span><span class="ln">up days 116/249; best day #155 +3.78%, worst day #163 -3.30%
+</span><span class="ln">max drawdown 16.1% (peak on day 12, trough on day 192)
+</span><span class="ln">SMA(5/20) crossover: -14.4% with 15 switches; buy-and-hold: -5.4%
+</span><span class="ln">▆▆▇▆▆▅▄▃▄▅▆▅▆▆▆█▆▅▅▅▄▆▇▅▄▄▃▄▃▃▃▄▅▄▄▃▃▁▁▁▂▂▁▃▂▃▂▃▃▃
+</span></code></pre><textarea class="raw" hidden>250 trading days: 100.00 -&gt; 94.63
+mean daily return -0.012%, annualised volatility 23.2%
+up days 116/249; best day #155 +3.78%, worst day #163 -3.30%
+max drawdown 16.1% (peak on day 12, trough on day 192)
+SMA(5/20) crossover: -14.4% with 15 switches; buy-and-hold: -5.4%
+▆▆▇▆▆▅▄▃▄▅▆▅▆▆▆█▆▅▅▅▄▆▇▅▄▄▃▄▃▃▃▄▅▄▄▃▃▁▁▁▂▂▁▃▂▃▂▃▃▃</textarea></div>
+<p>With this seed, the market drifts sideways and down, and the crossover strategy does <strong>worse</strong> than simply holding: in a choppy market, moving averages cross back and forth (15 switches) and the strategy keeps buying after rises and selling after falls. Change the seed or the window lengths and the ranking changes — which is exactly why one backtest proves nothing about a strategy.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="14-closures-and-iterators">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="13-generics-and-traits.html">← 13. ★ Generics and Traits</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
