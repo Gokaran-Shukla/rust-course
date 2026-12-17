@@ -12,6 +12,7 @@ Code fences
     ```rust warn         runnable; compiles WITH a warning on purpose
     ```rust miri         runnable with 🔬 Miri pre-ticked: undefined behaviour in unsafe code
     ```rust noexec       runnable; compiles, but runs forever / needs a network (servers)
+    ```rust crates       runnable; uses popular crates.io crates the Rust Playground provides
     ```rust norun        display only (fragments, external crates)
 
 Blocks
@@ -459,13 +460,13 @@ class Renderer:
         hl = highlight(code, lexer, HtmlFormatter(nowrap=True))
         lines = hl.rstrip("\n").split("\n")
         body = "".join(f'<span class="ln">{l}\n</span>' for l in lines)
-        runnable = lang == "rust" and mode in ("", "error", "warn", "panic", "miri", "noexec")
+        runnable = lang == "rust" and mode in ("", "error", "warn", "panic", "miri", "noexec", "crates")
         cls = "code" + (" runnable" if runnable else "")
         label = {"rust": "Rust", "text": "Output", "bash": "Shell", "toml": "Cargo.toml", "asm": "Assembly",
                  "c": "C", "python": "Python"}.get(lang, lang)
         label += {"norun": " · display only", "error": " · does not compile, on purpose",
                   "warn": " · triggers a warning on purpose", "panic": " · panics on purpose",
-                  "miri": " · undefined behaviour: run it under 🔬 Miri", "noexec": " · runs forever / needs a network: try it locally"}.get(mode, "")
+                  "miri": " · undefined behaviour: run it under 🔬 Miri", "noexec": " · runs forever / needs a network: try it locally", "crates": " · uses crates.io crates (available on the Playground)"}.get(mode, "")
         stdin_html = f'<textarea class="stdin-default" hidden>{esc(stdin)}</textarea>' if stdin is not None else ""
         return (f'<div class="{cls}" data-lang="{lang}" data-mode="{mode}">'
                 f'<div class="code-head"><span class="code-label">{label}</span><span class="code-actions"></span></div>'
