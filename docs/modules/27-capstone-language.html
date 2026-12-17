@@ -225,7 +225,7 @@ fn main() {
 <text x="460" y="168">operand with power 9</text>
 </g>
 </svg>
-Higher binding power binds tighter, so `*` ends up deeper in the tree than `+`; equal-precedence operators associate left because each right operand is parsed with a slightly higher minimum.</div></figure>
+Higher binding power binds tighter, so * ends up deeper in the tree than +; equal-precedence operators associate left because each right operand is parsed with a slightly higher minimum.</div></figure>
 <div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#[derive(Debug)]</span>
 </span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="nc">Expr</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Num</span><span class="p">(</span><span class="kt">f64</span><span class="p">),</span><span class="w"> </span><span class="n">Neg</span><span class="p">(</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">Expr</span><span class="o">&gt;</span><span class="p">),</span><span class="w"> </span><span class="n">Bin</span><span class="p">(</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">Expr</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="p">,</span><span class="w"> </span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">Expr</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
 </span><span class="ln">

@@ -187,7 +187,7 @@ Expressions are harder because of **precedence** (`*` binds tighter than `+`) an
 <text x="460" y="168">operand with power 9</text>
 </g>
 </svg>
-Higher binding power binds tighter, so `*` ends up deeper in the tree than `+`; equal-precedence operators associate left because each right operand is parsed with a slightly higher minimum.
+Higher binding power binds tighter, so * ends up deeper in the tree than +; equal-precedence operators associate left because each right operand is parsed with a slightly higher minimum.
 :::
 
 ```rust
