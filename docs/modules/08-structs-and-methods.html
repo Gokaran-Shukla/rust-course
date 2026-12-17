@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>★ Structs, Methods and Data Layout · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class="active"><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="08-structs-and-methods">
+  <div class="module-hero">
+    <div class="kicker">Module 08 <span class="pill focus">★★★ Essential</span><span class="pill">⏱ 12 h</span><span class="pill">10 quizzes</span><span class="pill">5 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>★ Structs, Methods and Data Layout</h1>
+    <p class="lede">Building your own types. Named-field structs, tuple structs, unit structs and the newtype pattern; struct update syntax and how it moves fields; memory layout, alignment, padding and #[repr(C)]; methods and associated functions with self, &amp;self and &amp;mut self; the derivable traits (Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default) and exactly what they generate; and encapsulation - keeping invariants with private fields. Project: a particle physics simulation with energy conservation checks.</p>
+    <div class="mod-score" data-mod="08-structs-and-methods"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#8-1-defining-and-using-structs">8.1 Defining and using structs</a></li><li><a href="#8-2-memory-layout-and-padding">8.2 Memory layout and padding</a></li><li><a href="#8-3-methods-and-associated-functions">8.3 Methods and associated functions</a></li><li><a href="#8-4-deriving-traits">8.4 Deriving traits</a></li><li><a href="#8-5-encapsulation-and-invariants">8.5 Encapsulation and invariants</a></li><li><a href="#module-project-a-particle-simulation">Module project: a particle simulation</a></li></ol></details>
+  <p>A <strong>struct</strong> groups related values into one named type. With <strong>methods</strong> attached, it becomes the basic building block of Rust programs: there are no classes and no inheritance, but structs, <code>impl</code> blocks and traits (Module 13) cover the same ground with less machinery.</p>
+<h2 id="8-1-defining-and-using-structs"><a class="anchor" href="#8-1-defining-and-using-structs">#</a>8.1 Defining and using structs</h2>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#[derive(Debug)]</span><span class="w">                       </span><span class="c1">// lets us print it with {:?}</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">User</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w">                      </span><span class="c1">// the struct OWNS its String</span>
+</span><span class="ln"><span class="w">    </span><span class="n">email</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">login_count</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">active</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Point</span><span class="p">(</span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="kt">f64</span><span class="p">);</span><span class="w">                </span><span class="c1">// a tuple struct: fields are .0 and .1</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Meters</span><span class="p">(</span><span class="kt">f64</span><span class="p">);</span><span class="w">                    </span><span class="c1">// a newtype: a distinct type wrapping one value</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Marker</span><span class="p">;</span><span class="w">                         </span><span class="c1">// a unit struct: no fields, zero bytes</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">new_user</span><span class="p">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">User</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">User</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">name</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">        </span><span class="n">email</span><span class="p">:</span><span class="w"> </span><span class="nc">email</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">        </span><span class="n">login_count</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="n">active</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">ada</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">new_user</span><span class="p">(</span><span class="s">"Ada"</span><span class="p">,</span><span class="w"> </span><span class="s">"ada@example.com"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ada</span><span class="p">.</span><span class="n">login_count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">              </span><span class="c1">// the whole instance must be `mut` to change a field</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Grace"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">grace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">User</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">name</span><span class="p">,</span><span class="w">                          </span><span class="c1">// field init shorthand: same as `name: name`</span>
+</span><span class="ln"><span class="w">        </span><span class="n">email</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"grace@example.com"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="o">..</span><span class="n">new_user</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">)</span><span class="w">             </span><span class="c1">// struct update syntax: remaining fields from another value</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} &lt;{}&gt; logged in {} times, active: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">ada</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">ada</span><span class="p">.</span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">ada</span><span class="p">.</span><span class="n">login_count</span><span class="p">,</span><span class="w"> </span><span class="n">ada</span><span class="p">.</span><span class="n">active</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{grace:#?}"</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Point</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">4.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Meters</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="mf">0.</span><span class="n">hypot</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"distance {} m, Marker is {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="n">Marker</span><span class="o">&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#[derive(Debug)]                       // lets us print it with {:?}
+struct User {
+    name: String,                      // the struct OWNS its String
+    email: String,
+    login_count: u64,
+    active: bool,
+}
+
+struct Point(f64, f64);                // a tuple struct: fields are .0 and .1
+struct Meters(f64);                    // a newtype: a distinct type wrapping one value
+struct Marker;                         // a unit struct: no fields, zero bytes
+
+fn new_user(name: &amp;str, email: &amp;str) -&gt; User {
+    User {
+        name: name.to_string(),
+        email: email.to_string(),
+        login_count: 0,
+        active: true,
+    }
+}
+
+fn main() {
+    let mut ada = new_user(&quot;Ada&quot;, &quot;ada@example.com&quot;);
+    ada.login_count += 1;              // the whole instance must be `mut` to change a field
+
+    let name = String::from(&quot;Grace&quot;);
+    let grace = User {
+        name,                          // field init shorthand: same as `name: name`
+        email: String::from(&quot;grace@example.com&quot;),
+        ..new_user(&quot;&quot;, &quot;&quot;)             // struct update syntax: remaining fields from another value
+    };
+    println!(&quot;{} &lt;{}&gt; logged in {} times, active: {}&quot;, ada.name, ada.email, ada.login_count, ada.active);
+    println!(&quot;{grace:#?}&quot;);
+
+    let p = Point(3.0, 4.0);
+    let d = Meters(p.0.hypot(p.1));
+    println!(&quot;distance {} m, Marker is {} bytes&quot;, d.0, std::mem::size_of::&lt;Marker&gt;());
+}</textarea></div>
+<ul>
+<li>Mutability belongs to the <strong>binding</strong>, not to individual fields: either the whole <code>ada</code> is <code>mut</code>, or nothing in it can change. (Interior mutability, Module 15, is the controlled exception.)</li>
+<li><strong>Struct update syntax</strong> <code>..other</code> <strong>moves</strong> the remaining fields out of <code>other</code>. If any of those fields isn't <code>Copy</code> (a <code>String</code>, say), <code>other</code> can't be used as a whole afterwards — only its fields that weren't moved.</li>
+<li>A <strong>newtype</strong> like <code>Meters(f64)</code> costs nothing at run time but is a different type from <code>f64</code> and from <code>Feet(f64)</code>: the compiler won't let you add meters to feet by accident.</li>
+</ul>
+<div class="quiz" data-qid="08-structs-and-methods-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>After <code>let b = User { name: String::from("B"), ..a };</code>, can you still use <code>a.email</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q1"><span class="opt-text">Yes: struct update syntax copies</span></label><label class="opt" data-correct="1"><input type="radio" name="08-structs-and-methods-q1"><span class="opt-text">No: <code>email</code> was moved from <code>a</code> into <code>b</code></span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q1"><span class="opt-text">Only if <code>a</code> was declared <code>mut</code></span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q1"><span class="opt-text">Yes, because <code>name</code> was specified explicitly</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>a.name</code> is still usable (it wasn't taken), and so are any <code>Copy</code> fields such as <code>a.login_count</code>.</p></div></div>
+<div class="quiz" data-qid="08-structs-and-methods-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q2"><span class="opt-text">Tuple structs access fields by position: <code>.0</code>, <code>.1</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q2"><span class="opt-text">A unit struct occupies zero bytes</span></label><label class="opt" data-correct="0"><input type="checkbox" name="08-structs-and-methods-q2"><span class="opt-text">Individual fields can be declared <code>mut</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q2"><span class="opt-text">Two newtypes wrapping <code>f64</code> are different, incompatible types</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Zero-sized types are common in Rust: markers, states and the like cost nothing at run time.</p></div></div>
+<div class="exercise" data-eid="08-structs-and-methods-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Override a few settings</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>The tests define <code>#[derive(Debug, Clone, PartialEq)] struct Config { title: String, width: u32, height: u32, fullscreen: bool, vsync: bool }</code>. Write <code>fn fullscreen_variant(base: Config, title: &amp;str) -&gt; Config</code> that returns a config with the given title and <code>fullscreen: true</code>, and <strong>every other field from <code>base</code></strong>, using struct update syntax.</p></div><textarea class="ex-starter" hidden>fn fullscreen_variant(base: Config, title: &amp;str) -&gt; Config {
+    Config {
+        title: title.to_string(),
+        fullscreen: true,
+        width: 800,
+        height: 600,
+        vsync: false,
+    }
+}</textarea><textarea class="ex-tests" hidden>#[derive(Debug, Clone, PartialEq)]
+struct Config { title: String, width: u32, height: u32, fullscreen: bool, vsync: bool }
+
+fn main() {
+    let base = Config { title: &quot;Game&quot;.into(), width: 1920, height: 1080, fullscreen: false, vsync: true };
+    let f = fullscreen_variant(base.clone(), &quot;Game (full)&quot;);
+    check_eq!(f, Config { title: &quot;Game (full)&quot;.into(), width: 1920, height: 1080, fullscreen: true, vsync: true });
+    let small = Config { title: &quot;x&quot;.into(), width: 320, height: 200, fullscreen: true, vsync: false };
+    check_eq!(fullscreen_variant(small, &quot;y&quot;).width, 320);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 2 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(f, Config { title: &quot;Game (full)&quot;.into(), width: 1920, height: 1080, fullscreen: true, vsync: true });</code></li><li><code>check_eq!(fullscreen_variant(small, &quot;y&quot;).width, 320);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#[derive(Debug, Clone, PartialEq)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Config</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">title</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">fullscreen</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="n">vsync</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Config</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">title</span><span class="p">:</span><span class="w"> </span><span class="s">"Game"</span><span class="p">.</span><span class="n">into</span><span class="p">(),</span><span class="w"> </span><span class="n">width</span><span class="p">:</span><span class="w"> </span><span class="mi">1920</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">:</span><span class="w"> </span><span class="mi">1080</span><span class="p">,</span><span class="w"> </span><span class="n">fullscreen</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="p">,</span><span class="w"> </span><span class="n">vsync</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fullscreen_variant</span><span class="p">(</span><span class="n">base</span><span class="p">.</span><span class="n">clone</span><span class="p">(),</span><span class="w"> </span><span class="s">"Game (full)"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">Config</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">title</span><span class="p">:</span><span class="w"> </span><span class="s">"Game (full)"</span><span class="p">.</span><span class="n">into</span><span class="p">(),</span><span class="w"> </span><span class="n">width</span><span class="p">:</span><span class="w"> </span><span class="mi">1920</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">:</span><span class="w"> </span><span class="mi">1080</span><span class="p">,</span><span class="w"> </span><span class="n">fullscreen</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="p">,</span><span class="w"> </span><span class="n">vsync</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Config</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">title</span><span class="p">:</span><span class="w"> </span><span class="s">"x"</span><span class="p">.</span><span class="n">into</span><span class="p">(),</span><span class="w"> </span><span class="n">width</span><span class="p">:</span><span class="w"> </span><span class="mi">320</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="n">fullscreen</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="p">,</span><span class="w"> </span><span class="n">vsync</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">fullscreen_variant</span><span class="p">(</span><span class="n">small</span><span class="p">,</span><span class="w"> </span><span class="s">"y"</span><span class="p">).</span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="mi">320</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#[derive(Debug, Clone, PartialEq)]
+struct Config { title: String, width: u32, height: u32, fullscreen: bool, vsync: bool }
+
+fn main() {
+    let base = Config { title: &quot;Game&quot;.into(), width: 1920, height: 1080, fullscreen: false, vsync: true };
+    let f = fullscreen_variant(base.clone(), &quot;Game (full)&quot;);
+    check_eq!(f, Config { title: &quot;Game (full)&quot;.into(), width: 1920, height: 1080, fullscreen: true, vsync: true });
+    let small = Config { title: &quot;x&quot;.into(), width: 320, height: 200, fullscreen: true, vsync: false };
+    check_eq!(fullscreen_variant(small, &quot;y&quot;).width, 320);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">fullscreen_variant</span><span class="p">(</span><span class="n">base</span><span class="p">:</span><span class="w"> </span><span class="nc">Config</span><span class="p">,</span><span class="w"> </span><span class="n">title</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Config</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Config</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">title</span><span class="p">:</span><span class="w"> </span><span class="nc">title</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">        </span><span class="n">fullscreen</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="o">..</span><span class="n">base</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn fullscreen_variant(base: Config, title: &amp;str) -&gt; Config {
+    Config {
+        title: title.to_string(),
+        fullscreen: true,
+        ..base
+    }
+}</textarea></div><ul>
+<li><strong>L3–L4</strong> The fields that change.</li>
+<li><strong>L5</strong> <code>..base</code> fills in <code>width</code>, <code>height</code> and <code>vsync</code> from <code>base</code>. It must come last. The function owns <code>base</code>, so moving its fields is fine; <code>base.title</code> is simply dropped, since it was replaced. The starter hard-coded the other fields, silently discarding the caller's settings.</li>
+</ul></div></details></div>
+<h2 id="8-2-memory-layout-and-padding"><a class="anchor" href="#8-2-memory-layout-and-padding">#</a>8.2 Memory layout and padding</h2>
+<p>A struct's fields are stored together in one block. Every type has an <strong>alignment</strong>: a <code>u32</code> must start at an address divisible by 4, a <code>u64</code> at one divisible by 8. To satisfy alignment, the compiler may insert unused <strong>padding</strong> bytes between fields and at the end.</p>
+<p>Unlike C, <strong>Rust may reorder fields</strong> in the default layout to minimise padding. If you need a predictable layout — to share the struct with C code, or to map it onto a binary file format — mark it <code>#[repr(C)]</code>, which keeps declaration order and uses C's rules. Try both:</p>
+<div class="widget" data-widget="structpad" data-args="fields=u8,u64,u8,u32,u16"><div class="widget-loading muted">Loading interactive widget…</div></div>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::{</span><span class="n">align_of</span><span class="p">,</span><span class="w"> </span><span class="n">size_of</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[repr(C)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">CLayout</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="kt">u16</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// declaration order kept</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">RustLayout</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="kt">u16</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// compiler may reorder</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"repr(C): size {} align {}"</span><span class="p">,</span><span class="w"> </span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="n">CLayout</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">align_of</span><span class="p">::</span><span class="o">&lt;</span><span class="n">CLayout</span><span class="o">&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"default: size {} align {}"</span><span class="p">,</span><span class="w"> </span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="n">RustLayout</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">align_of</span><span class="p">::</span><span class="o">&lt;</span><span class="n">RustLayout</span><span class="o">&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"Option&lt;Box&lt;u8&gt;&gt;: {} bytes, the same as Box&lt;u8&gt;: {}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">             </span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;&gt;&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;&gt;</span><span class="p">());</span><span class="w">   </span><span class="c1">// niche optimisation (Module 9)</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">RustLayout</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">a</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">b</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">c</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">d</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">e</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::mem::{align_of, size_of};
+
+#[repr(C)]
+struct CLayout { a: u8, b: u64, c: u8, d: u32, e: u16 }   // declaration order kept
+
+struct RustLayout { a: u8, b: u64, c: u8, d: u32, e: u16 } // compiler may reorder
+
+fn main() {
+    println!(&quot;repr(C): size {} align {}&quot;, size_of::&lt;CLayout&gt;(), align_of::&lt;CLayout&gt;());
+    println!(&quot;default: size {} align {}&quot;, size_of::&lt;RustLayout&gt;(), align_of::&lt;RustLayout&gt;());
+    println!(&quot;Option&lt;Box&lt;u8&gt;&gt;: {} bytes, the same as Box&lt;u8&gt;: {}&quot;,
+             size_of::&lt;Option&lt;Box&lt;u8&gt;&gt;&gt;(), size_of::&lt;Box&lt;u8&gt;&gt;());   // niche optimisation (Module 9)
+    let r = RustLayout { a: 1, b: 2, c: 3, d: 4, e: 5 };
+    println!(&quot;{}&quot;, r.a as u64 + r.b + r.c as u64 + r.d as u64 + r.e as u64);
+}</textarea></div>
+<p>The <code>#[repr(C)]</code> version is 32 bytes, of which 14 are padding; the default layout packs the same fields into 16. Other representations exist for special purposes: <code>#[repr(packed)]</code> removes padding (at the cost of slow or unsafe unaligned access), and <code>#[repr(align(64))]</code> raises the alignment, for example to keep a value on its own cache line (Module 19).</p>
+<div class="quiz" data-qid="08-structs-and-methods-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why is <code>#[repr(C)] struct S { a: u8, b: u64 }</code> 16 bytes, not 9?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q3"><span class="opt-text"><code>u8</code> takes 8 bytes in a struct</span></label><label class="opt" data-correct="1"><input type="radio" name="08-structs-and-methods-q3"><span class="opt-text"><code>b</code> must be 8-byte aligned, so 7 padding bytes follow <code>a</code></span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q3"><span class="opt-text">Rust adds a header to every struct</span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q3"><span class="opt-text">Structs are always rounded up to 16 bytes</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>And the struct's size is always a multiple of its alignment, so arrays of it keep every element aligned.</p></div></div>
+<div class="quiz" data-qid="08-structs-and-methods-q4" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about Rust struct layout are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q4"><span class="opt-text">Without a <code>repr</code> attribute, the compiler may reorder fields</span></label><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q4"><span class="opt-text"><code>#[repr(C)]</code> guarantees declaration order and C-compatible padding</span></label><label class="opt" data-correct="0"><input type="checkbox" name="08-structs-and-methods-q4"><span class="opt-text">Rust structs carry a hidden type tag</span></label><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q4"><span class="opt-text">A struct's size is a multiple of its alignment</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>There is no hidden header: a struct is exactly its fields plus padding.</p></div></div>
+<div class="exercise" data-eid="08-structs-and-methods-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Pack a C struct</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>A network library needs this <code>#[repr(C)]</code> struct, which is currently 32 bytes. Reorder its fields — keeping the same names and types, and <code>#[repr(C)]</code> — so that it occupies only <strong>16</strong> bytes. The tests check <code>size_of::&lt;Packet&gt;()</code> and that every field still works.</p></div><textarea class="ex-starter" hidden>#[repr(C)]
+struct Packet {
+    flag: u8,
+    id: u64,
+    kind: u8,
+    len: u32,
+    crc: u16,
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(std::mem::size_of::&lt;Packet&gt;(), 16);
+    check_eq!(std::mem::align_of::&lt;Packet&gt;(), 8);
+    let p = Packet { flag: 1, id: 2, kind: 3, len: 4, crc: 5 };
+    check_eq!((p.flag, p.id, p.kind, p.len, p.crc), (1, 2, 3, 4, 5));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 3 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(std::mem::size_of::&lt;Packet&gt;(), 16);</code></li><li><code>check_eq!(std::mem::align_of::&lt;Packet&gt;(), 8);</code></li><li><code>check_eq!((p.flag, p.id, p.kind, p.len, p.crc), (1, 2, 3, 4, 5));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="n">Packet</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="mi">16</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">align_of</span><span class="p">::</span><span class="o">&lt;</span><span class="n">Packet</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Packet</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">flag</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">kind</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">crc</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">p</span><span class="p">.</span><span class="n">flag</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">crc</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(std::mem::size_of::&lt;Packet&gt;(), 16);
+    check_eq!(std::mem::align_of::&lt;Packet&gt;(), 8);
+    let p = Packet { flag: 1, id: 2, kind: 3, len: 4, crc: 5 };
+    check_eq!((p.flag, p.id, p.kind, p.len, p.crc), (1, 2, 3, 4, 5));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#[repr(C)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Packet</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">crc</span><span class="p">:</span><span class="w"> </span><span class="kt">u16</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">flag</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">kind</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#[repr(C)]
+struct Packet {
+    id: u64,
+    len: u32,
+    crc: u16,
+    flag: u8,
+    kind: u8,
+}</textarea></div><ul>
+<li><strong>L1</strong> <code>#[repr(C)]</code> stays: the C side depends on declaration order, so it's up to us to choose a good one.</li>
+<li><strong>L3–L7</strong> Order fields from the <strong>largest alignment to the smallest</strong>: 8 + 4 + 2 + 1 + 1 = 16 bytes with no padding at all. In the starter, <code>flag</code> (1 byte) was followed by 7 padding bytes before <code>id</code>, <code>kind</code> by 3 before <code>len</code>, and the struct needed 6 more at the end to round up to a multiple of 8. (In a real protocol, both sides of the connection would need the new order.)</li>
+</ul></div></details></div>
+<h2 id="8-3-methods-and-associated-functions"><a class="anchor" href="#8-3-methods-and-associated-functions">#</a>8.3 Methods and associated functions</h2>
+<p>Functions attached to a type live in an <code>impl</code> block. A <strong>method</strong> has a <code>self</code> parameter, in one of three forms that mirror ownership:</p>
+<table>
+<thead>
+<tr>
+<th>First parameter</th>
+<th>Meaning</th>
+<th>Called as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;self</code></td>
+<td>reads the instance</td>
+<td><code>r.area()</code></td>
+</tr>
+<tr>
+<td><code>&amp;mut self</code></td>
+<td>modifies the instance</td>
+<td><code>r.scale(2.0)</code> (needs <code>r</code> to be <code>mut</code>)</td>
+</tr>
+<tr>
+<td><code>self</code></td>
+<td>consumes the instance</td>
+<td><code>r.into_square()</code> — <code>r</code> is moved</td>
+</tr>
+</tbody>
+</table>
+<p>Functions in an <code>impl</code> without <code>self</code> are <strong>associated functions</strong>, called with <code>Type::name(…)</code>. Constructors are conventionally called <code>new</code>. Inside an <code>impl</code>, <code>Self</code> is an alias for the type being implemented.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#[derive(Debug, Clone, Copy, PartialEq)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Rect</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">w</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">h</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Rect</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">w</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w">           </span><span class="c1">// associated function (constructor)</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">square</span><span class="p">(</span><span class="n">side</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">Self</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">side</span><span class="p">,</span><span class="w"> </span><span class="n">side</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">area</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="p">{</span><span class="w">                    </span><span class="c1">// borrows immutably</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">w</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">h</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">scale</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">              </span><span class="c1">// borrows mutably</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">w</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="n">k</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">h</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="n">k</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">can_hold</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Rect</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">w</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="n">w</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">h</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="n">h</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">rotated</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w">                 </span><span class="c1">// takes ownership (Rect is Copy, so this copies)</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">w</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.</span><span class="n">w</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rect</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">r</span><span class="p">.</span><span class="n">scale</span><span class="p">(</span><span class="mf">2.0</span><span class="p">);</span><span class="w">                              </span><span class="c1">// auto-borrows: (&amp;mut r).scale(2.0)</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rect</span><span class="p">::</span><span class="n">square</span><span class="p">(</span><span class="mf">4.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{r:?} area {} holds {s:?}? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">area</span><span class="p">(),</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">can_hold</span><span class="p">(</span><span class="o">&amp;</span><span class="n">s</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">rotated</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">Rect</span><span class="p">::</span><span class="n">area</span><span class="p">(</span><span class="o">&amp;</span><span class="n">s</span><span class="p">));</span><span class="w">            </span><span class="c1">// methods are functions too</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#[derive(Debug, Clone, Copy, PartialEq)]
+struct Rect {
+    w: f64,
+    h: f64,
+}
+
+impl Rect {
+    fn new(w: f64, h: f64) -&gt; Self {           // associated function (constructor)
+        Self { w, h }
+    }
+    fn square(side: f64) -&gt; Self {
+        Self::new(side, side)
+    }
+    fn area(&amp;self) -&gt; f64 {                    // borrows immutably
+        self.w * self.h
+    }
+    fn scale(&amp;mut self, k: f64) {              // borrows mutably
+        self.w *= k;
+        self.h *= k;
+    }
+    fn can_hold(&amp;self, other: &amp;Rect) -&gt; bool {
+        self.w &gt;= other.w &amp;&amp; self.h &gt;= other.h
+    }
+    fn rotated(self) -&gt; Self {                 // takes ownership (Rect is Copy, so this copies)
+        Self { w: self.h, h: self.w }
+    }
+}
+
+fn main() {
+    let mut r = Rect::new(3.0, 2.0);
+    r.scale(2.0);                              // auto-borrows: (&amp;mut r).scale(2.0)
+    let s = Rect::square(4.0);
+    println!(&quot;{r:?} area {} holds {s:?}? {}&quot;, r.area(), r.can_hold(&amp;s));
+    println!(&quot;{:?}&quot;, r.rotated());
+    println!(&quot;{}&quot;, Rect::area(&amp;s));            // methods are functions too
+}</textarea></div>
+<p>Method calls <strong>auto-reference</strong>: <code>r.scale(2.0)</code> borrows <code>r</code> mutably by itself, so you never write <code>(&amp;mut r).scale(…)</code>. A type can have several <code>impl</code> blocks, and there's no <code>this</code> hiding in method bodies: you always write <code>self.field</code>.</p>
+<div class="quiz" data-qid="08-structs-and-methods-q5" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Which <code>self</code> parameter should a <code>fn len</code> method on a collection take?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="radio" name="08-structs-and-methods-q5"><span class="opt-text"><code>&amp;self</code></span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q5"><span class="opt-text"><code>&amp;mut self</code></span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q5"><span class="opt-text"><code>self</code></span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q5"><span class="opt-text">none: it should be an associated function</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Taking <code>self</code> would consume the collection just to measure it; <code>&amp;mut self</code> would forbid calling it while anything else reads the collection.</p></div></div>
+<div class="quiz" data-qid="08-structs-and-methods-q6" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about <code>impl</code> blocks are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q6"><span class="opt-text">Associated functions without <code>self</code> are called with <code>Type::function()</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q6"><span class="opt-text"><code>Self</code> inside an <code>impl</code> names the type being implemented</span></label><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q6"><span class="opt-text"><code>v.method()</code> automatically borrows <code>v</code> as <code>&amp;</code> or <code>&amp;mut</code> as the method requires</span></label><label class="opt" data-correct="0"><input type="checkbox" name="08-structs-and-methods-q6"><span class="opt-text">A type may have only one <code>impl</code> block</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Multiple <code>impl</code> blocks are common, for example one per trait implementation or one behind a feature flag.</p></div></div>
+<div class="exercise" data-eid="08-structs-and-methods-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A fixed-size ring buffer</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Implement the methods of <code>struct Ring { data: [i32; 4], start: usize, len: usize }</code>, a buffer that keeps the <strong>last 4</strong> values pushed:
+- <code>fn new() -&gt; Self</code> — empty;
+- <code>fn push(&amp;mut self, v: i32)</code> — appends; when full, overwrites the <strong>oldest</strong> value;
+- <code>fn to_vec(&amp;self) -&gt; Vec&lt;i32&gt;</code> — the values from oldest to newest;
+- <code>fn len(&amp;self) -&gt; usize</code>.
+The physical index of the i-th logical element is <code>(start + i) % 4</code>.</p></div><textarea class="ex-starter" hidden>struct Ring { data: [i32; 4], start: usize, len: usize }
+
+impl Ring {
+    fn new() -&gt; Self { Ring { data: [0; 4], start: 0, len: 0 } }
+    fn push(&amp;mut self, v: i32) {
+        self.data[self.len % 4] = v;
+        if self.len &lt; 4 { self.len += 1; }
+    }
+    fn to_vec(&amp;self) -&gt; Vec&lt;i32&gt; {
+        self.data[..self.len].to_vec()
+    }
+    fn len(&amp;self) -&gt; usize { self.len }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let mut r = Ring::new();
+    check_eq!(r.to_vec(), Vec::&lt;i32&gt;::new());
+    r.push(1); r.push(2); r.push(3);
+    check_eq!(r.to_vec(), vec![1, 2, 3]);
+    r.push(4); r.push(5);
+    check_eq!(r.to_vec(), vec![2, 3, 4, 5]);
+    for v in 6..=11 { r.push(v); }
+    check_eq!(r.to_vec(), vec![8, 9, 10, 11]);
+    check_eq!(r.len(), 4);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(r.to_vec(), Vec::&lt;i32&gt;::new());</code></li><li><code>check_eq!(r.to_vec(), vec![1, 2, 3]);</code></li><li><code>check_eq!(r.to_vec(), vec![2, 3, 4, 5]);</code></li><li><code>check_eq!(r.to_vec(), vec![8, 9, 10, 11]);</code></li><li><code>check_eq!(r.len(), 4);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Ring</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">to_vec</span><span class="p">(),</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="p">::</span><span class="n">new</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">r</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">to_vec</span><span class="p">(),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">r</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">to_vec</span><span class="p">(),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">6</span><span class="o">..=</span><span class="mi">11</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">to_vec</span><span class="p">(),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">11</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut r = Ring::new();
+    check_eq!(r.to_vec(), Vec::&lt;i32&gt;::new());
+    r.push(1); r.push(2); r.push(3);
+    check_eq!(r.to_vec(), vec![1, 2, 3]);
+    r.push(4); r.push(5);
+    check_eq!(r.to_vec(), vec![2, 3, 4, 5]);
+    for v in 6..=11 { r.push(v); }
+    check_eq!(r.to_vec(), vec![8, 9, 10, 11]);
+    check_eq!(r.len(), 4);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Ring</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">i32</span><span class="p">;</span><span class="w"> </span><span class="mi">4</span><span class="p">],</span><span class="w"> </span><span class="n">start</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Ring</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Ring</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="mi">4</span><span class="p">],</span><span class="w"> </span><span class="n">start</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">push</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="n">end</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="bp">self</span><span class="p">.</span><span class="n">start</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">to_vec</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">with_capacity</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">out</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">data</span><span class="p">[(</span><span class="bp">self</span><span class="p">.</span><span class="n">start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">len</span><span class="p">()]);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">out</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">len</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Ring { data: [i32; 4], start: usize, len: usize }
+
+impl Ring {
+    fn new() -&gt; Self {
+        Ring { data: [0; 4], start: 0, len: 0 }
+    }
+    fn push(&amp;mut self, v: i32) {
+        if self.len &lt; self.data.len() {
+            let end = (self.start + self.len) % self.data.len();
+            self.data[end] = v;
+            self.len += 1;
+        } else {
+            self.data[self.start] = v;
+            self.start = (self.start + 1) % self.data.len();
+        }
+    }
+    fn to_vec(&amp;self) -&gt; Vec&lt;i32&gt; {
+        let mut out = Vec::with_capacity(self.len);
+        for i in 0..self.len {
+            out.push(self.data[(self.start + i) % self.data.len()]);
+        }
+        out
+    }
+    fn len(&amp;self) -&gt; usize {
+        self.len
+    }
+}</textarea></div><ul>
+<li><strong>L1</strong> The data lives inline in the struct: 16 bytes of <code>i32</code>s plus two <code>usize</code>s, no heap.</li>
+<li><strong>L4–L6</strong> The constructor is an associated function returning <code>Self</code>.</li>
+<li><strong>L7–L16</strong> <code>&amp;mut self</code> because pushing changes the buffer. While not full, write just past the last element, wrapping with <code>%</code>. When full, the oldest element is at <code>start</code>: overwrite it and advance <code>start</code>, so the next-oldest becomes the oldest. The starter wrote at <code>len % 4</code>, which stopped moving once <code>len</code> reached 4, so every later push overwrote slot 0.</li>
+<li><strong>L17–L23</strong> <code>&amp;self</code> because reading doesn't change anything. Walk the logical order and map each logical index to a physical one. The starter returned the physical order, which is wrong as soon as the buffer has wrapped.</li>
+</ul></div></details></div>
+<h2 id="8-4-deriving-traits"><a class="anchor" href="#8-4-deriving-traits">#</a>8.4 Deriving traits</h2>
+<p><code>#[derive(...)]</code> asks the compiler to write standard trait implementations for you, field by field:</p>
+<table>
+<thead>
+<tr>
+<th>Derive</th>
+<th>Gives you</th>
+<th>Generated behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Debug</code></td>
+<td><code>{:?}</code> and <code>{:#?}</code> formatting</td>
+<td>prints the type and each field</td>
+</tr>
+<tr>
+<td><code>Clone</code></td>
+<td><code>.clone()</code></td>
+<td>clones each field</td>
+</tr>
+<tr>
+<td><code>Copy</code></td>
+<td>implicit copies (requires <code>Clone</code>)</td>
+<td>only if every field is <code>Copy</code></td>
+</tr>
+<tr>
+<td><code>PartialEq</code>, <code>Eq</code></td>
+<td><code>==</code>, <code>!=</code></td>
+<td>equal if all fields are equal</td>
+</tr>
+<tr>
+<td><code>PartialOrd</code>, <code>Ord</code></td>
+<td><code>&lt;</code>, <code>&gt;</code>, <code>.cmp()</code>, sorting</td>
+<td><strong>lexicographic by field, in declaration order</strong></td>
+</tr>
+<tr>
+<td><code>Hash</code></td>
+<td>use as a <code>HashMap</code> key</td>
+<td>hashes each field</td>
+</tr>
+<tr>
+<td><code>Default</code></td>
+<td><code>Type::default()</code></td>
+<td>each field's default (0, <code>""</code>, <code>false</code>, empty…)</td>
+</tr>
+</tbody>
+</table>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Student</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">grade</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w">          </span><span class="c1">// compared first</span>
+</span><span class="ln"><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w">       </span><span class="c1">// then by name</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">class</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Student</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">grade</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Zoe"</span><span class="p">.</span><span class="n">into</span><span class="p">()</span><span class="w"> </span><span class="p">},</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Student</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">grade</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Max"</span><span class="p">.</span><span class="n">into</span><span class="p">()</span><span class="w"> </span><span class="p">},</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Student</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">grade</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Amy"</span><span class="p">.</span><span class="n">into</span><span class="p">()</span><span class="w"> </span><span class="p">},</span>
+</span><span class="ln"><span class="w">    </span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">class</span><span class="p">.</span><span class="n">sort</span><span class="p">();</span><span class="w">                                  </span><span class="c1">// uses the derived Ord</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{class:#?}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">Student</span><span class="p">::</span><span class="n">default</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">class</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">class</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+struct Student {
+    grade: u8,          // compared first
+    name: String,       // then by name
+}
+
+fn main() {
+    let mut class = vec![
+        Student { grade: 2, name: &quot;Zoe&quot;.into() },
+        Student { grade: 1, name: &quot;Max&quot;.into() },
+        Student { grade: 2, name: &quot;Amy&quot;.into() },
+    ];
+    class.sort();                                  // uses the derived Ord
+    println!(&quot;{class:#?}&quot;);
+    println!(&quot;{:?}&quot;, Student::default());
+    println!(&quot;{}&quot;, class[0] &lt; class[1]);
+}</textarea></div>
+<p>The derived ordering compares the <strong>first</strong> field, then the second if the first are equal, and so on. Field order therefore <em>is</em> the sort order, which is either very convenient or a subtle bug, as the exercise shows. <code>Eq</code> and <code>Ord</code> promise a total order; that's why a struct containing an <code>f64</code> can derive <code>PartialEq</code> and <code>PartialOrd</code> but not <code>Eq</code> or <code>Ord</code> (Module 2, NaN).</p>
+<div class="quiz" data-qid="08-structs-and-methods-q7" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>With <code>#[derive(PartialOrd, PartialEq)] struct P { x: i32, y: i32 }</code>, which is true?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q7"><span class="opt-text"><code>P { x: 1, y: 9 } &gt; P { x: 2, y: 0 }</code></span></label><label class="opt" data-correct="1"><input type="radio" name="08-structs-and-methods-q7"><span class="opt-text"><code>P { x: 1, y: 9 } &lt; P { x: 2, y: 0 }</code></span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q7"><span class="opt-text">They compare equal</span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q7"><span class="opt-text">Comparing them doesn't compile</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>x</code> is compared first: 1 &lt; 2 decides it, and <code>y</code> is never looked at.</p></div></div>
+<div class="quiz" data-qid="08-structs-and-methods-q8" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which derives are allowed for <code>struct S { v: f64, name: String }</code>?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q8"><span class="opt-text"><code>Debug</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q8"><span class="opt-text"><code>Clone</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q8"><span class="opt-text"><code>PartialOrd</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="08-structs-and-methods-q8"><span class="opt-text"><code>Copy</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>String</code> isn't <code>Copy</code>, so <code>S</code> can't be. And <code>f64</code> rules out <code>Eq</code>, <code>Ord</code> and <code>Hash</code>.</p></div></div>
+<div class="exercise" data-eid="08-structs-and-methods-ex4"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Semantic version ordering</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>The <code>Version</code> type below derives <code>Ord</code>, so versions can be sorted — but they sort wrongly. Fix the type so that versions compare like semantic versions (major first, then minor, then patch), and complete <code>fn parse(s: &amp;str) -&gt; Option&lt;Version&gt;</code> for strings like <code>"1.10.2"</code>: exactly three parts separated by dots, each a valid <code>u32</code>.</p></div><textarea class="ex-starter" hidden>#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Version {
+    patch: u32,
+    minor: u32,
+    major: u32,
+}
+
+fn parse(s: &amp;str) -&gt; Option&lt;Version&gt; {
+    let parts: Vec&lt;&amp;str&gt; = s.split(&#x27;.&#x27;).collect();
+    Some(Version {
+        major: parts[0].parse().ok()?,
+        minor: parts[1].parse().ok()?,
+        patch: parts[2].parse().ok()?,
+    })
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let v = |s| parse(s).unwrap();
+    check!(v(&quot;1.10.0&quot;) &gt; v(&quot;1.9.9&quot;));
+    check!(v(&quot;2.0.0&quot;) &gt; v(&quot;1.99.99&quot;));
+    check!(v(&quot;0.1.1&quot;) &gt; v(&quot;0.1.0&quot;));
+    let mut list = vec![v(&quot;1.2.3&quot;), v(&quot;0.9.12&quot;), v(&quot;1.10.0&quot;), v(&quot;1.2.10&quot;)];
+    list.sort();
+    check_eq!(list, vec![v(&quot;0.9.12&quot;), v(&quot;1.2.3&quot;), v(&quot;1.2.10&quot;), v(&quot;1.10.0&quot;)]);
+    check_eq!(parse(&quot;1.2&quot;), None);
+    check_eq!(parse(&quot;1.2.3.4&quot;), None);
+    check_eq!(parse(&quot;1.x.3&quot;), None);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 7 checks your code must pass</summary><div class="answer-body"><ul><li><code>check!(v(&quot;1.10.0&quot;) &gt; v(&quot;1.9.9&quot;));</code></li><li><code>check!(v(&quot;2.0.0&quot;) &gt; v(&quot;1.99.99&quot;));</code></li><li><code>check!(v(&quot;0.1.1&quot;) &gt; v(&quot;0.1.0&quot;));</code></li><li><code>check_eq!(list, vec![v(&quot;0.9.12&quot;), v(&quot;1.2.3&quot;), v(&quot;1.2.10&quot;), v(&quot;1.10.0&quot;)]);</code></li><li><code>check_eq!(parse(&quot;1.2&quot;), None);</code></li><li><code>check_eq!(parse(&quot;1.2.3.4&quot;), None);</code></li><li><code>check_eq!(parse(&quot;1.x.3&quot;), None);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="n">s</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">v</span><span class="p">(</span><span class="s">"1.10.0"</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">(</span><span class="s">"1.9.9"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">v</span><span class="p">(</span><span class="s">"2.0.0"</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">(</span><span class="s">"1.99.99"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">v</span><span class="p">(</span><span class="s">"0.1.1"</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">(</span><span class="s">"0.1.0"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="n">v</span><span class="p">(</span><span class="s">"1.2.3"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">(</span><span class="s">"0.9.12"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">(</span><span class="s">"1.10.0"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">(</span><span class="s">"1.2.10"</span><span class="p">)];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">list</span><span class="p">.</span><span class="n">sort</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">list</span><span class="p">,</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="n">v</span><span class="p">(</span><span class="s">"0.9.12"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">(</span><span class="s">"1.2.3"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">(</span><span class="s">"1.2.10"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">(</span><span class="s">"1.10.0"</span><span class="p">)]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse</span><span class="p">(</span><span class="s">"1.2"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse</span><span class="p">(</span><span class="s">"1.2.3.4"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">parse</span><span class="p">(</span><span class="s">"1.x.3"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let v = |s| parse(s).unwrap();
+    check!(v(&quot;1.10.0&quot;) &gt; v(&quot;1.9.9&quot;));
+    check!(v(&quot;2.0.0&quot;) &gt; v(&quot;1.99.99&quot;));
+    check!(v(&quot;0.1.1&quot;) &gt; v(&quot;0.1.0&quot;));
+    let mut list = vec![v(&quot;1.2.3&quot;), v(&quot;0.9.12&quot;), v(&quot;1.10.0&quot;), v(&quot;1.2.10&quot;)];
+    list.sort();
+    check_eq!(list, vec![v(&quot;0.9.12&quot;), v(&quot;1.2.3&quot;), v(&quot;1.2.10&quot;), v(&quot;1.10.0&quot;)]);
+    check_eq!(parse(&quot;1.2&quot;), None);
+    check_eq!(parse(&quot;1.2.3.4&quot;), None);
+    check_eq!(parse(&quot;1.x.3&quot;), None);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Version</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">major</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">minor</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">patch</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Version</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="sc">'.'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">major</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="o">?</span><span class="p">.</span><span class="n">parse</span><span class="p">().</span><span class="n">ok</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">minor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="o">?</span><span class="p">.</span><span class="n">parse</span><span class="p">().</span><span class="n">ok</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">patch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="o">?</span><span class="p">.</span><span class="n">parse</span><span class="p">().</span><span class="n">ok</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">().</span><span class="n">is_some</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Some</span><span class="p">(</span><span class="n">Version</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">major</span><span class="p">,</span><span class="w"> </span><span class="n">minor</span><span class="p">,</span><span class="w"> </span><span class="n">patch</span><span class="w"> </span><span class="p">})</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Version {
+    major: u32,
+    minor: u32,
+    patch: u32,
+}
+
+fn parse(s: &amp;str) -&gt; Option&lt;Version&gt; {
+    let mut parts = s.split(&#x27;.&#x27;);
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next()?.parse().ok()?;
+    let patch = parts.next()?.parse().ok()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    Some(Version { major, minor, patch })
+}</textarea></div><ul>
+<li><strong>L2–L6</strong> Declaration order is comparison order, so <code>major</code> must come first. The starter listed <code>patch</code> first, so <code>1.10.0</code> compared as less than <code>1.9.9</code> (patch 0 &lt; 9). Another fix would be implementing <code>Ord</code> by hand (Module 13), but reordering fields is simplest.</li>
+<li><strong>L9–L12</strong> Pull the three parts from the iterator one by one; <code>?</code> returns <code>None</code> if a part is missing or doesn't parse. The starter indexed <code>parts[2]</code>, which <strong>panics</strong> for <code>"1.2"</code> instead of returning <code>None</code>.</li>
+<li><strong>L13–L15</strong> Reject extra parts.</li>
+<li><strong>L16</strong> Field init shorthand builds the value.</li>
+</ul></div></details></div>
+<h2 id="8-5-encapsulation-and-invariants"><a class="anchor" href="#8-5-encapsulation-and-invariants">#</a>8.5 Encapsulation and invariants</h2>
+<p>Fields are <strong>private</strong> by default: code outside the module that defines the struct can't read or set them (modules are Module 16). Private fields plus public methods let a type maintain an <strong>invariant</strong> — a property that is always true of every value of the type, because the only way to create or change one goes through code that checks it.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">mod</span><span class="w"> </span><span class="nn">temperature</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="cp">#[derive(Debug, Clone, Copy)]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Kelvin</span><span class="p">(</span><span class="kt">f64</span><span class="p">);</span><span class="w">                         </span><span class="c1">// the field is private</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">impl</span><span class="w"> </span><span class="n">Kelvin</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Kelvin</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">      </span><span class="c1">// the only way to make one</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="n">is_finite</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Kelvin</span><span class="p">(</span><span class="n">k</span><span class="p">))</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">None</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">from_celsius</span><span class="p">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Kelvin</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Kelvin</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">273.15</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">value</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="mi">0</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">temperature</span><span class="p">::</span><span class="n">Kelvin</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">room</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Kelvin</span><span class="p">::</span><span class="n">from_celsius</span><span class="p">(</span><span class="mf">21.0</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:.2} K"</span><span class="p">,</span><span class="w"> </span><span class="n">room</span><span class="p">.</span><span class="n">value</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">Kelvin</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">-</span><span class="mf">5.0</span><span class="p">));</span><span class="w">             </span><span class="c1">// None: invalid values can't exist</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// let bad = Kelvin(-5.0);                       // error: the field is private here</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>mod temperature {
+    #[derive(Debug, Clone, Copy)]
+    pub struct Kelvin(f64);                         // the field is private
+
+    impl Kelvin {
+        pub fn new(k: f64) -&gt; Option&lt;Kelvin&gt; {      // the only way to make one
+            if k &gt;= 0.0 &amp;&amp; k.is_finite() { Some(Kelvin(k)) } else { None }
+        }
+        pub fn from_celsius(c: f64) -&gt; Option&lt;Kelvin&gt; {
+            Kelvin::new(c + 273.15)
+        }
+        pub fn value(self) -&gt; f64 {
+            self.0
+        }
+    }
+}
+
+use temperature::Kelvin;
+
+fn main() {
+    let room = Kelvin::from_celsius(21.0).unwrap();
+    println!(&quot;{:.2} K&quot;, room.value());
+    println!(&quot;{:?}&quot;, Kelvin::new(-5.0));             // None: invalid values can&#x27;t exist
+    // let bad = Kelvin(-5.0);                       // error: the field is private here
+}</textarea></div>
+<p>Every function that receives a <code>Kelvin</code> can rely on it being non-negative without checking again. "Make invalid states unrepresentable" is a core Rust design principle, and you'll see it again with enums (Module 9) and the typestate pattern (Module 25).</p>
+<div class="quiz" data-qid="08-structs-and-methods-q9" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why make a struct's fields private and provide a constructor?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q9"><span class="opt-text">Private fields are faster</span></label><label class="opt" data-correct="1"><input type="radio" name="08-structs-and-methods-q9"><span class="opt-text">So every value is created through code that checks the type's invariants</span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q9"><span class="opt-text">Rust requires constructors</span></label><label class="opt" data-correct="0"><input type="radio" name="08-structs-and-methods-q9"><span class="opt-text">To prevent the struct from being moved</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Privacy is enforced per module: code in the same module can still access the fields.</p></div></div>
+<div class="quiz" data-qid="08-structs-and-methods-q10" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q10"><span class="opt-text">Struct fields are private to their module unless marked <code>pub</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q10"><span class="opt-text">A <code>pub fn new</code> returning <code>Option&lt;Self&gt;</code> can refuse invalid input</span></label><label class="opt" data-correct="0"><input type="checkbox" name="08-structs-and-methods-q10"><span class="opt-text">A private field can't be read even inside its own <code>impl</code> block</span></label><label class="opt" data-correct="1"><input type="checkbox" name="08-structs-and-methods-q10"><span class="opt-text">Validating once in the constructor means other functions don't need to re-check</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Inside the type's own module, including its <code>impl</code> blocks, everything is visible.</p></div></div>
+<div class="exercise" data-eid="08-structs-and-methods-ex5"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A vector that stays sorted</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Implement <code>struct SortedVec { items: Vec&lt;i32&gt; }</code> whose invariant is that <code>items</code> is always sorted ascending (duplicates allowed). Provide <code>fn new() -&gt; Self</code>, <code>fn insert(&amp;mut self, v: i32)</code> — which must keep the order by inserting at the right place, found with <code>self.items.binary_search(&amp;v)</code> (both <code>Ok(i)</code> and <code>Err(i)</code> give a valid insertion index: use <code>unwrap_or_else(|i| i)</code>) — <code>fn contains(&amp;self, v: i32) -&gt; bool</code> using binary search, and <code>fn as_slice(&amp;self) -&gt; &amp;[i32]</code>.</p></div><textarea class="ex-starter" hidden>struct SortedVec { items: Vec&lt;i32&gt; }
+
+impl SortedVec {
+    fn new() -&gt; Self { SortedVec { items: Vec::new() } }
+    fn insert(&amp;mut self, v: i32) {
+        self.items.push(v);
+    }
+    fn contains(&amp;self, v: i32) -&gt; bool {
+        self.items.binary_search(&amp;v).is_ok()
+    }
+    fn as_slice(&amp;self) -&gt; &amp;[i32] { &amp;self.items }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let mut s = SortedVec::new();
+    for v in [5, 1, 4, 1, 9, -3] { s.insert(v); }
+    check_eq!(s.as_slice(), &amp;[-3, 1, 1, 4, 5, 9]);
+    check!(s.contains(4));
+    check!(s.contains(-3));
+    check!(!s.contains(2));
+    check!(s.as_slice().windows(2).all(|w| w[0] &lt;= w[1]));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(s.as_slice(), &amp;[-3, 1, 1, 4, 5, 9]);</code></li><li><code>check!(s.contains(4));</code></li><li><code>check!(s.contains(-3));</code></li><li><code>check!(!s.contains(2));</code></li><li><code>check!(s.as_slice().windows(2).all(|w| w[0] &lt;= w[1]));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SortedVec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">as_slice</span><span class="p">(),</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="mi">4</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="mi">2</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">as_slice</span><span class="p">().</span><span class="n">windows</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">all</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut s = SortedVec::new();
+    for v in [5, 1, 4, 1, 9, -3] { s.insert(v); }
+    check_eq!(s.as_slice(), &amp;[-3, 1, 1, 4, 5, 9]);
+    check!(s.contains(4));
+    check!(s.contains(-3));
+    check!(!s.contains(2));
+    check!(s.as_slice().windows(2).all(|w| w[0] &lt;= w[1]));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">SortedVec</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">items</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">SortedVec</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">SortedVec</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">items</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">insert</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">items</span><span class="p">.</span><span class="n">binary_search</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">).</span><span class="n">unwrap_or_else</span><span class="p">(</span><span class="o">|</span><span class="n">i</span><span class="o">|</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">items</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">contains</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">items</span><span class="p">.</span><span class="n">binary_search</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">).</span><span class="n">is_ok</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">as_slice</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">i32</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">items</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct SortedVec { items: Vec&lt;i32&gt; }
+
+impl SortedVec {
+    fn new() -&gt; Self {
+        SortedVec { items: Vec::new() }
+    }
+    fn insert(&amp;mut self, v: i32) {
+        let i = self.items.binary_search(&amp;v).unwrap_or_else(|i| i);
+        self.items.insert(i, v);
+    }
+    fn contains(&amp;self, v: i32) -&gt; bool {
+        self.items.binary_search(&amp;v).is_ok()
+    }
+    fn as_slice(&amp;self) -&gt; &amp;[i32] {
+        &amp;self.items
+    }
+}</textarea></div><ul>
+<li><strong>L1</strong> The vector is a private field, so (outside this module) nothing can break the order by pushing to it directly.</li>
+<li><strong>L7–L10</strong> <code>binary_search</code> returns <code>Ok(index)</code> if the value is present and <code>Err(index)</code> with the position where it <strong>would</strong> go if it isn't; either way that index keeps the vector sorted. <code>Vec::insert</code> shifts the later elements up by one. The starter just pushed, breaking the invariant — and then <code>contains</code>, whose binary search <strong>relies</strong> on the invariant, gave wrong answers (it reported that 4 wasn't there).</li>
+<li><strong>L14–L16</strong> Read-only access as a slice, so callers can't modify the elements.</li>
+</ul></div></details></div>
+<h2 id="module-project-a-particle-simulation"><a class="anchor" href="#module-project-a-particle-simulation">#</a>Module project: a particle simulation</h2>
+<p><strong>Goal.</strong> Simulate particles moving under gravity with the <strong>velocity Verlet</strong> integrator, using small <code>Copy</code> structs for vectors and a <code>Particle</code> struct with methods. Particles bounce elastically off the ground. The simulation tracks the total energy (kinetic + potential), which should stay nearly constant: a built-in check that the physics and the code are right. It prints a table of states and an ASCII trajectory plot.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ops</span><span class="p">::{</span><span class="n">Add</span><span class="p">,</span><span class="w"> </span><span class="n">Mul</span><span class="p">,</span><span class="w"> </span><span class="n">Sub</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Debug, Clone, Copy, PartialEq, Default)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Vec2</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Vec2</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Vec2</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">length_sq</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">y</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Add</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Vec2</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Vec2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">o</span><span class="p">:</span><span class="w"> </span><span class="nc">Vec2</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Vec2</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Vec2</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Sub</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Vec2</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Vec2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">sub</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">o</span><span class="p">:</span><span class="w"> </span><span class="nc">Vec2</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Vec2</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Vec2</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Mul</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Vec2</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Vec2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">mul</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Vec2</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Vec2</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">GRAVITY</span><span class="p">:</span><span class="w"> </span><span class="nc">Vec2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Vec2</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">9.81</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Debug, Clone)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Particle</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">mass</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">pos</span><span class="p">:</span><span class="w"> </span><span class="nc">Vec2</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="n">vel</span><span class="p">:</span><span class="w"> </span><span class="nc">Vec2</span><span class="p">,</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Particle</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">mass</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="p">:</span><span class="w"> </span><span class="nc">Vec2</span><span class="p">,</span><span class="w"> </span><span class="n">vel</span><span class="p">:</span><span class="w"> </span><span class="nc">Vec2</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Particle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">name</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span><span class="w"> </span><span class="n">mass</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="p">,</span><span class="w"> </span><span class="n">vel</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">energy</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="mf">0.5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">mass</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">vel</span><span class="p">.</span><span class="n">length_sq</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">mass</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">GRAVITY</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">.</span><span class="n">y</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">dt</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GRAVITY</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">vel</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mf">0.5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">vel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">vel</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="bp">self</span><span class="p">.</span><span class="n">pos</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">vel</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="bp">self</span><span class="p">.</span><span class="n">vel</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="n">trails</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[(</span><span class="kt">char</span><span class="p">,</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Vec2</span><span class="o">&gt;</span><span class="p">)],</span><span class="w"> </span><span class="n">width</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">max_x</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="n">max_y</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="fm">vec!</span><span class="p">[</span><span class="sc">' '</span><span class="p">;</span><span class="w"> </span><span class="n">width</span><span class="p">];</span><span class="w"> </span><span class="n">height</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="n">points</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">trails</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">points</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">p</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">max_x</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">width</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">).</span><span class="n">round</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">p</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">max_y</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">height</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">).</span><span class="n">round</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="n">grid</span><span class="p">[</span><span class="n">height</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">row</span><span class="p">][</span><span class="n">col</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">symbol</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"|{}"</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">into_iter</span><span class="p">().</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"+{}"</span><span class="p">,</span><span class="w"> </span><span class="s">"-"</span><span class="p">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">width</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">particles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Particle</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"ball"</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="n">Vec2</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10.0</span><span class="p">),</span><span class="w"> </span><span class="n">Vec2</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Particle</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"rock"</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="n">Vec2</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">),</span><span class="w"> </span><span class="n">Vec2</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">12.0</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">    </span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">symbols</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="sc">'o'</span><span class="p">,</span><span class="w"> </span><span class="sc">'*'</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">dt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.001</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">start_energy</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">f64</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">particles</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">p</span><span class="o">|</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">energy</span><span class="p">()).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">trails</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">char</span><span class="p">,</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Vec2</span><span class="o">&gt;</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">symbols</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">())).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:&gt;5} {:&gt;18} {:&gt;18}"</span><span class="p">,</span><span class="w"> </span><span class="s">"t (s)"</span><span class="p">,</span><span class="w"> </span><span class="s">"ball (x, y)"</span><span class="p">,</span><span class="w"> </span><span class="s">"rock (x, y)"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">step</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..=</span><span class="mi">4000</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">step</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">step</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">particles</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">pos</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">particles</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">pos</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{t:&gt;5.1} ({:&gt;7.3}, {:&gt;7.3}) ({:&gt;7.3}, {:&gt;7.3})"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">y</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">step</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">40</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">particles</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">enumerate</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="n">trails</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="mf">1.</span><span class="n">push</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">pos</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">particles</span><span class="p">.</span><span class="n">iter_mut</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">p</span><span class="p">.</span><span class="n">step</span><span class="p">(</span><span class="n">dt</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">e0</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">particles</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">zip</span><span class="p">(</span><span class="o">&amp;</span><span class="n">start_energy</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">e1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">energy</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:&lt;5} energy {:&gt;8.4} J -&gt; {:&gt;8.4} J (drift {:.4}%)"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">e0</span><span class="p">,</span><span class="w"> </span><span class="n">e1</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">e1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">e0</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">e0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">100.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">plot</span><span class="p">(</span><span class="o">&amp;</span><span class="n">trails</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span><span class="w"> </span><span class="mi">14</span><span class="p">,</span><span class="w"> </span><span class="mf">12.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10.5</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::ops::{Add, Mul, Sub};
+
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+struct Vec2 {
+    x: f64,
+    y: f64,
+}
+
+impl Vec2 {
+    const fn new(x: f64, y: f64) -&gt; Self {
+        Vec2 { x, y }
+    }
+    fn length_sq(self) -&gt; f64 {
+        self.x * self.x + self.y * self.y
+    }
+}
+
+impl Add for Vec2 {
+    type Output = Vec2;
+    fn add(self, o: Vec2) -&gt; Vec2 { Vec2::new(self.x + o.x, self.y + o.y) }
+}
+impl Sub for Vec2 {
+    type Output = Vec2;
+    fn sub(self, o: Vec2) -&gt; Vec2 { Vec2::new(self.x - o.x, self.y - o.y) }
+}
+impl Mul&lt;f64&gt; for Vec2 {
+    type Output = Vec2;
+    fn mul(self, k: f64) -&gt; Vec2 { Vec2::new(self.x * k, self.y * k) }
+}
+
+const GRAVITY: Vec2 = Vec2::new(0.0, -9.81);
+
+#[derive(Debug, Clone)]
+struct Particle {
+    name: String,
+    mass: f64,
+    pos: Vec2,
+    vel: Vec2,
+}
+
+impl Particle {
+    fn new(name: &amp;str, mass: f64, pos: Vec2, vel: Vec2) -&gt; Self {
+        Particle { name: name.to_string(), mass, pos, vel }
+    }
+
+    fn energy(&amp;self) -&gt; f64 {
+        0.5 * self.mass * self.vel.length_sq() - self.mass * GRAVITY.y * self.pos.y
+    }
+
+    fn step(&amp;mut self, dt: f64) {
+        let a = GRAVITY;
+        self.pos = self.pos + self.vel * dt + a * (0.5 * dt * dt);
+        self.vel = self.vel + a * dt;
+        if self.pos.y &lt; 0.0 {
+            self.pos.y = -self.pos.y;
+            self.vel.y = -self.vel.y;
+        }
+    }
+}
+
+fn plot(trails: &amp;[(char, Vec&lt;Vec2&gt;)], width: usize, height: usize, max_x: f64, max_y: f64) {
+    let mut grid = vec![vec![&#x27; &#x27;; width]; height];
+    for (symbol, points) in trails {
+        for p in points {
+            let col = ((p.x / max_x) * (width - 1) as f64).round() as usize;
+            let row = ((p.y / max_y) * (height - 1) as f64).round() as usize;
+            if col &lt; width &amp;&amp; row &lt; height {
+                grid[height - 1 - row][col] = *symbol;
+            }
+        }
+    }
+    for row in grid {
+        println!(&quot;|{}&quot;, row.into_iter().collect::&lt;String&gt;());
+    }
+    println!(&quot;+{}&quot;, &quot;-&quot;.repeat(width));
+}
+
+fn main() {
+    let mut particles = vec![
+        Particle::new(&quot;ball&quot;, 0.5, Vec2::new(0.0, 10.0), Vec2::new(2.0, 0.0)),
+        Particle::new(&quot;rock&quot;, 2.0, Vec2::new(0.0, 0.0), Vec2::new(3.0, 12.0)),
+    ];
+    let symbols = [&#x27;o&#x27;, &#x27;*&#x27;];
+    let dt = 0.001;
+    let start_energy: Vec&lt;f64&gt; = particles.iter().map(|p| p.energy()).collect();
+    let mut trails: Vec&lt;(char, Vec&lt;Vec2&gt;)&gt; = symbols.iter().map(|&amp;s| (s, Vec::new())).collect();
+
+    println!(&quot;{:&gt;5} {:&gt;18} {:&gt;18}&quot;, &quot;t (s)&quot;, &quot;ball (x, y)&quot;, &quot;rock (x, y)&quot;);
+    for step in 0..=4000 {
+        if step % 500 == 0 {
+            let t = step as f64 * dt;
+            let a = particles[0].pos;
+            let b = particles[1].pos;
+            println!(&quot;{t:&gt;5.1} ({:&gt;7.3}, {:&gt;7.3}) ({:&gt;7.3}, {:&gt;7.3})&quot;, a.x, a.y, b.x, b.y);
+        }
+        if step % 40 == 0 {
+            for (i, p) in particles.iter().enumerate() {
+                trails[i].1.push(p.pos);
+            }
+        }
+        for p in particles.iter_mut() {
+            p.step(dt);
+        }
+    }
+
+    for (p, e0) in particles.iter().zip(&amp;start_energy) {
+        let e1 = p.energy();
+        println!(&quot;{:&lt;5} energy {:&gt;8.4} J -&gt; {:&gt;8.4} J (drift {:.4}%)&quot;, p.name, e0, e1, (e1 - e0) / e0 * 100.0);
+    }
+    println!();
+    plot(&amp;trails, 60, 14, 12.0, 10.5);
+}</textarea></div>
+<ul>
+<li><strong>L1</strong> Importing the operator traits lets <code>Vec2</code> support <code>+</code>, <code>-</code> and <code>*</code> (operator overloading is covered in Module 25).</li>
+<li><strong>L3–L7</strong> A 16-byte <code>Copy</code> struct: passing it by value is as cheap as passing a reference, so its methods take <code>self</code>.</li>
+<li><strong>L9–L16</strong> <code>const fn new</code> can be used to initialise constants (line 31); <code>length_sq</code> avoids a needless square root.</li>
+<li><strong>L18–L29</strong> <code>impl Add for Vec2</code> etc. make <code>a + b</code> and <code>v * k</code> work; <code>type Output</code> says what the operator produces.</li>
+<li><strong>L31</strong> A constant vector, built at compile time by the <code>const fn</code>.</li>
+<li><strong>L33–L39</strong> <code>Particle</code> owns its <code>name</code> (a <code>String</code>), so it can be <code>Clone</code> but not <code>Copy</code>.</li>
+<li><strong>L42–L44</strong> A constructor taking <code>&amp;str</code> and storing an owned copy.</li>
+<li><strong>L46–L48</strong> Total energy: kinetic ½mv² plus potential mgh (with <code>GRAVITY.y</code> negative, hence the minus sign). <code>&amp;self</code>: reading only.</li>
+<li><strong>L50–L58</strong> One velocity-Verlet step under constant acceleration: the position uses the current velocity and acceleration, then the velocity is updated. <code>&amp;mut self</code> because the particle changes. Hitting the ground reflects both the position and the vertical velocity, an elastic bounce that conserves energy.</li>
+<li><strong>L61–L76</strong> The ASCII plot maps each recorded position to a grid cell; rows are flipped so that y grows upward. <code>&amp;[(char, Vec&lt;Vec2&gt;)]</code> borrows the trails without taking them.</li>
+<li><strong>L79–L82</strong> Two particles with different masses and launch conditions.</li>
+<li><strong>L85–L86</strong> Record the initial energies, and one trail per particle.</li>
+<li><strong>L89–L104</strong> Run 4 000 steps of 1 ms. Every 500 steps, print a row of the table; every 40 steps, record a point for the plot. <code>iter_mut()</code> gives <code>&amp;mut Particle</code>s so each can step itself.</li>
+<li><strong>L106–L109</strong> The energy check: the drift stays a small fraction of a percent.</li>
+</ul>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">t (s)        ball (x, y)        rock (x, y)
+</span><span class="ln">  0.0 (  0.000,  10.000) (  0.000,   0.000)
+</span><span class="ln">  0.5 (  1.000,   8.774) (  1.500,   4.774)
+</span><span class="ln">  1.0 (  2.000,   5.095) (  3.000,   7.095)
+</span><span class="ln">  1.5 (  3.000,   0.985) (  4.500,   6.964)
+</span><span class="ln">  2.0 (  4.000,   6.410) (  6.000,   4.380)
+</span><span class="ln">  2.5 (  5.000,   9.383) (  7.500,   0.629)
+</span><span class="ln">  3.0 (  6.000,   9.903) (  9.000,   5.145)
+</span><span class="ln">  3.5 (  7.000,   7.970) ( 10.500,   7.209)
+</span><span class="ln">  4.0 (  8.000,   3.585) ( 12.000,   6.820)
+</span><span class="ln">ball  energy  50.0500 J -&gt;  50.0716 J (drift 0.0431%)
+</span><span class="ln">rock  energy 153.0000 J -&gt; 153.2434 J (drift 0.1591%)
+</span><span class="ln">
+</span><span class="ln">|                                                            
+</span><span class="ln">|ooooo                   oooooooo                            
+</span><span class="ln">|    oo                 oo       oo                          
+</span><span class="ln">|      oo              o           oo                        
+</span><span class="ln">|       o      *********            oo             ********* 
+</span><span class="ln">|        oo ***     oo  ***          oo         ***         *
+</span><span class="ln">|         **       oo      **         oo      **             
+</span><span class="ln">|       ** o       o         **        oo   **               
+</span><span class="ln">|     **    o     o            **       o  *                 
+</span><span class="ln">|    **     oo    o             **      o**                  
+</span><span class="ln">|   **       o   o               **     **                   
+</span><span class="ln">|  *          o o                  *   *                     
+</span><span class="ln">| *           o o                   * *                      
+</span><span class="ln">|*             o                     **                      
+</span><span class="ln">+------------------------------------------------------------
+</span></code></pre><textarea class="raw" hidden>t (s)        ball (x, y)        rock (x, y)
+  0.0 (  0.000,  10.000) (  0.000,   0.000)
+  0.5 (  1.000,   8.774) (  1.500,   4.774)
+  1.0 (  2.000,   5.095) (  3.000,   7.095)
+  1.5 (  3.000,   0.985) (  4.500,   6.964)
+  2.0 (  4.000,   6.410) (  6.000,   4.380)
+  2.5 (  5.000,   9.383) (  7.500,   0.629)
+  3.0 (  6.000,   9.903) (  9.000,   5.145)
+  3.5 (  7.000,   7.970) ( 10.500,   7.209)
+  4.0 (  8.000,   3.585) ( 12.000,   6.820)
+ball  energy  50.0500 J -&gt;  50.0716 J (drift 0.0431%)
+rock  energy 153.0000 J -&gt; 153.2434 J (drift 0.1591%)
+
+|                                                            
+|ooooo                   oooooooo                            
+|    oo                 oo       oo                          
+|      oo              o           oo                        
+|       o      *********            oo             ********* 
+|        oo ***     oo  ***          oo         ***         *
+|         **       oo      **         oo      **             
+|       ** o       o         **        oo   **               
+|     **    o     o            **       o  *                 
+|    **     oo    o             **      o**                  
+|   **       o   o               **     **                   
+|  *          o o                  *   *                     
+| *           o o                   * *                      
+|*             o                     **                      
++------------------------------------------------------------</textarea></div>
+<p>Between bounces, velocity Verlet is exact for constant acceleration, so the energy only changes at the bounces: the reflection happens at the end of a time step rather than at the exact moment of impact, which costs a fraction of a percent. Halve <code>dt</code> and the drift halves. Replace <code>step</code> with the naive Euler method (<code>pos += vel * dt; vel += a * dt</code>) and the drift grows steadily even without bounces.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="08-structs-and-methods">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="07-slices-and-strings.html">← 07. ★ Slices and Strings</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
