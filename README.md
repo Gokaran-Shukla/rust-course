@@ -144,3 +144,9 @@ python3 -m http.server -d docs 8000   # open http://localhost:8000
 ## License
 
 Course text: CC BY 4.0. Code: MIT. See `LICENSE`.
+
+## Author
+
+**Gokaran Shukla** — computational condensed matter physicist
+
+[GitHub](https://github.com/Gokaran-Shukla) · [Website](https://gokaran-shukla.github.io) · [Google Scholar](https://scholar.google.com/citations?user=ChR9ktYAAAAJ) · [ORCID](https://orcid.org/0000-0001-9332-3332)
