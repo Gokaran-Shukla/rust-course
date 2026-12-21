@@ -1,0 +1,24 @@
+{
+  "title": "Rust Mastery: from first program to systems programming",
+  "upload_type": "lesson",
+  "description": "An exhaustive, interactive, open Rust course in 28 modules (~340 hours). It starts at fn main() and works up through:",
+  "creators": [
+    {
+      "name": "Shukla, Gokaran",
+      "orcid": "0000-0001-9332-3332",
+    }
+  ],
+  "license": "cc-by-4.0",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Gokaran-Shukla/rust-course",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://gokaran-shukla.github.io/rust-course/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}
