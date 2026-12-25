@@ -452,3 +452,50 @@ figure.custom svg { max-width: 100%; height: auto; display: block; margin: 0 aut
 
 .mv-moved { color: var(--muted); border-style: dashed; text-decoration: line-through; font-weight: 600; }
 .mv-legend .lg.mvd { height: 10px; width: 14px; border: 1.5px dashed var(--muted); background: repeating-linear-gradient(45deg, transparent 0 3px, var(--muted) 3px 4px); }
+
+/* ---------- beginner-friendly layer: start card, glossary pop-ups, reading path, bookshelf ---------- */
+.startcard { background: color-mix(in srgb, var(--accent) 7%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line)); border-radius: var(--radius); padding: 16px 20px; margin: 20px 0; }
+.startcard p { margin: .3em 0 .9em; } .startcard ul { margin: .3em 0 .9em; padding-left: 20px; }
+.sc-h { font-weight: 800; } .sc-tip { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.gl { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer;
+  text-decoration: underline dotted var(--accent); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.gl.chip { text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.gl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.glpop { position: fixed; z-index: 90; max-width: min(340px, calc(100vw - 20px)); background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: 0 6px 28px rgba(0,0,0,.22); padding: 12px 14px; font-size: 14.5px; line-height: 1.5; }
+.glpop a { font-size: 13px; }
+.covers { margin: 8px 0 14px; } .covers summary { cursor: pointer; color: var(--accent); font-size: 14.5px; } .covers p { color: var(--muted); font-size: 15px; }
+.toclist { list-style: none; padding: 0; margin: 8px 0; columns: 2; column-gap: 30px; font-size: 14.5px; }
+.toclist li { break-inside: avoid; padding: 3px 0; } .toclist li.t2 a { color: var(--muted); }
+.pathbar { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin: 12px 0 2px; }
+.pathbar button { font: inherit; font-size: 14px; padding: 8px 14px; border: 0; background: var(--card); color: var(--ink); cursor: pointer; }
+.pathbar button.on { background: var(--accent); color: var(--card); font-weight: 700; }
+.sec-meta { font-size: 13px; color: var(--muted); margin: -.5em 0 1em; } .sec-meta .second { color: var(--deep); font-weight: 600; }
+.unfold { display: none; } .msec.folded > *:not(h2):not(.sec-meta):not(.unfold) { display: none; } .msec.folded > .unfold { display: inline-block; }
+.hintbox { margin: 10px 0; border-left: 3px solid var(--good); padding-left: 12px; } .hintbox summary { cursor: pointer; color: var(--good); font-weight: 700; }
+.booklist { list-style: none; padding: 0; } .booklist li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.pill.free { background: color-mix(in srgb, var(--good) 14%, var(--card)); color: var(--good); }
+.shelfbook { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 4px 20px 14px; margin: 16px 0; } .shelfbook h3 { margin: .8em 0 .1em; }
+.shelfbook summary { cursor: pointer; color: var(--accent); }
+.gl-filter { width: 100%; max-width: 420px; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
+.glossary dt { font-weight: 700; margin-top: 14px; } .glossary dd { margin: 2px 0 0; } .gl-row:target { background: color-mix(in srgb, var(--accent2) 18%, transparent); }
+@media (max-width: 980px) { .toclist { columns: 1; } .toclist li { padding: 6px 0; } }
+@media print { .msec.folded > * { display: revert !important; } .unfold, .pathbar, .glpop { display: none !important; } }
+p code, li code, td code, dd code, .opt-text code, .quiz-q code, summary { overflow-wrap: anywhere; }
+h2 { line-height: 1.3; } h3 { line-height: 1.35; }
+@media (max-width: 980px) { h2 .anchor, h3 .anchor { display: none; } }
+.memviz, .widget, .exercise, .code { min-width: 0; max-width: 100%; }
+h2 .anchor, h3 .anchor { display: inline-block; width: 1.1em; padding-right: 0; }
+p, li, dd { overflow-wrap: anywhere; }
+
+/* ---------- five books, one chapter ---------- */
+.mergebox { border: 1px solid var(--line); border-top: 4px solid var(--deep); border-radius: var(--radius); background: var(--card); padding: 14px 20px 6px; margin: 16px 0 24px; }
+.mergelist { list-style: none; padding: 0; margin: .4em 0 1em; } .mergelist li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.chaps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .chap { font-size: 12.5px; background: var(--bg2); border-radius: 6px; padding: 2px 8px; }
+.fbch { border-top: 1px solid var(--line); padding: 8px 0; } .fbch summary { cursor: pointer; } .fbch ul { margin: 6px 0; } .shelfbook h2 { border: 0; margin: .4em 0 .1em; padding: 0; font-size: 1.35rem; }
+/* the five core books: cards on the home page, a list at the foot of every other page */
+.fivecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 14px 0 8px; }
+.fivecard { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: inherit; text-decoration: none; }
+.fivecard:hover { border-color: var(--accent); }
+.fivefoot { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .92rem; } .fivefoot p { margin: 0 0 6px; } .fivefoot ol { margin: 0; padding-left: 1.4em; } .fivefoot li { margin: 4px 0; }

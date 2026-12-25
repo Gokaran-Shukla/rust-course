@@ -1,6 +1,6 @@
 # Rust Mastery: from first program to systems programming
 
-An exhaustive, interactive, open Rust course in **28 modules (~340 hours)**. It starts at `fn main()` and works up through:
+An exhaustive, interactive, open Rust course in **35 modules (~430 hours)**. It starts at `fn main()` and works up through:
 
 - how data sits in memory, and **ownership, borrowing and lifetimes** explained through stack-and-heap diagrams;
 - enums and pattern matching, error handling, collections, traits and generics, closures and iterators, and smart pointers;
@@ -26,8 +26,8 @@ An exhaustive, interactive, open Rust course in **28 modules (~340 hours)**. It 
     - raw-pointer arithmetic and struct padding, with a `repr(C)` toggle;
     - a sorting visualiser, binary search and growth rates;
     - an edit-distance DP table, a cache simulator and Amdahl's law.
-- **A quiz after every concept**: 277 questions, single-answer and multiple-answer, each with an explanation.
-- **141 auto-graded coding exercises, one per concept.** Write Rust in the browser, press ▶ Run tests, and see exactly which checks pass. Every exercise is followed by a **full line-by-line explanation** of the solution.
+- **A quiz after every concept**: 332 questions, single-answer and multiple-answer, each with an explanation.
+- **187 auto-graded coding exercises, one per concept.** Write Rust in the browser, press ▶ Run tests, and see exactly which checks pass. Every exercise is followed by a **full line-by-line explanation** of the solution.
 - **An ambitious project after every module**, with a complete solution explained line by line:
   - Game of Life, a Sudoku solver, an ownership-tracing inventory, Gaussian elimination with `split_at_mut`;
   - a symbolic differentiator, a zero-copy JSON parser and a limit order book;
@@ -36,7 +36,8 @@ An exhaustive, interactive, open Rust course in **28 modules (~340 hours)**. It 
   - a thread pool rendering the Mandelbrot set, an async runtime with virtual time, and `Vec` rebuilt from raw allocations;
   - a C-compatible library, a `json!` macro, compile-time dimensional analysis and a crash-safe checkpoint store;
   - **Ferrite**, a complete language with lexer, Pratt parser, bytecode compiler and VM;
-  - a production-style CLI tool.
+  - a production-style CLI tool;
+  - a memory-model explorer, a lock-free ring buffer, an HTTP service, a crash-safe key-value store, a CHIP-8 emulator, a global allocator and an editor core with undo.
 - **Practice Arena:** random exams drawn from the whole course, plus a personal review deck of the questions you got wrong.
 - **Usability:** progress tracking (stored locally), full-text search, dark mode, keyboard shortcuts (`/` to search, `n`/`p` for the next or previous module), a cheat sheet and print-friendly pages.
 - **Everything is verified.** `tools/check.py` checks the whole course with rustc:
@@ -44,6 +45,23 @@ An exhaustive, interactive, open Rust course in **28 modules (~340 hours)**. It 
   - examples marked `error`, `warn` or `panic` must fail exactly as labelled;
   - every exercise's solution must pass its tests, and every starter must compile and fail them;
   - every line reference in the explanations must point to a real line of the solution.
+
+## New in this edition: five books, one course
+
+Every module now merges what five standard books teach about its topic:
+
+1. *The Rust Programming Language* (Klabnik, Nichols, Krycho; free online)
+2. *Programming Rust* (Blandy, Orendorff, Tindall)
+3. *Rust for Rustaceans* (Gjengset)
+4. *Rust Atomics and Locks* (Bos; free online)
+5. *Rust in Action* (McNamara)
+
+- Each module ends with **Five books, one chapter**: what the books agree on, what each one adds, and where they differ.
+- The page [Five books, one course](https://gokaran-shukla.github.io/rust-course/five-books.html) maps every chapter of all five to the sections here.
+- **Part VI** adds seven modules on topics that mainly one of them covers: atomics and memory ordering, building your own locks, a web server, a storage engine, an emulator with clocks and signals, `no_std` and allocators, and design patterns.
+- **Easier to start:** plain-words introductions, tap-to-explain vocabulary, a *First reading only* switch, reading times, and a one-page summary in every module.
+
+The text, programs and exercises are original. The books were consulted through their published tables of contents, and nothing is copied from them.
 
 ## Syllabus
 
@@ -77,6 +95,13 @@ An exhaustive, interactive, open Rust course in **28 modules (~340 hours)**. It 
 | 26 | I/O, Files, Processes and Networking | IV |
 | 27 | ★ Capstone: Building a Programming Language | V · Capstone and Practice |
 | 28 | Rust in Practice | V |
+| 29 | ★ Atomics, Memory Ordering and the Processor | VI · The Complete Picture |
+| 30 | ★ Build Your Own Locks, Channels and Arc | VI |
+| 31 | ★ A Web Server from Scratch | VI |
+| 32 | ★ A Storage Engine: Your Own Key-Value Database | VI |
+| 33 | ★ Close to the Machine: A Processor, Clocks, Signals and Processes | VI |
+| 34 | ★ Without an Operating System: no_std, Allocators and Kernels | VI |
+| 35 | ★ Objects, Patterns and the Shape of Good Rust | VI |
 
 ## Repository layout
 
@@ -131,11 +156,13 @@ heap
 
 Exercise tests use the harness in `assets/harness.rs`: `check!(cond)`, `check_eq!(a, b)`, `check_approx!(a, b, tol)` and `check_panics!(expr)`, finishing with `cm::done()`.
 
+**Book and beginner blocks:** `:::start` (plain / can / words), `:::hint`, `:::merge` (all / book | adds / differ) and `:::books` (book | where | why). Their data lives in `content/_books.json`, `_fivebooks.json` and `_glossary.md`; the build stops if a module's merge section and the chapter map disagree.
+
 ### Build locally
 
 ```bash
 python3 -m pip install markdown pygments
-python3 tools/check.py          # compile and run every example (needs rustc 1.85+ for edition 2024)
+python3 tools/check.py          # compile and run every example (needs rustc 1.88+)
 python3 tools/check.py "07-*"   # just one module
 python3 tools/build.py          # generate docs/
 python3 -m http.server -d docs 8000   # open http://localhost:8000

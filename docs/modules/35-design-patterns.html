@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objects, Patterns and the Shape of Good Rust · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css?v=1f6781e953">
+<link rel="stylesheet" href="../assets/pygments.css?v=1f6781e953">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../five-books.html">Five Books</a>
+    <a href="../glossary.html">Glossary</a>
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="../modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="../modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class=""><a href="../modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li><li class=""><a href="../modules/12-collections.html" data-mod="12-collections"><span class="mnum">12</span><span class="mtitle">★ Collections</span><span class="mprog" data-mod="12-collections"></span></a></li><li class="side-part">Part III · Abstraction and Real Programs</li><li class=""><a href="../modules/13-generics-and-traits.html" data-mod="13-generics-and-traits"><span class="mnum">13</span><span class="mtitle">★ Generics and Traits</span><span class="mprog" data-mod="13-generics-and-traits"></span></a></li><li class=""><a href="../modules/14-closures-and-iterators.html" data-mod="14-closures-and-iterators"><span class="mnum">14</span><span class="mtitle">★ Closures and Iterators</span><span class="mprog" data-mod="14-closures-and-iterators"></span></a></li><li class=""><a href="../modules/15-smart-pointers.html" data-mod="15-smart-pointers"><span class="mnum">15</span><span class="mtitle">★ Smart Pointers and Interior Mutability</span><span class="mprog" data-mod="15-smart-pointers"></span></a></li><li class=""><a href="../modules/16-modules-cargo-testing.html" data-mod="16-modules-cargo-testing"><span class="mnum">16</span><span class="mtitle">Modules, Crates, Cargo, Testing and Documentation</span><span class="mprog" data-mod="16-modules-cargo-testing"></span></a></li><li class=""><a href="../modules/17-data-structures.html" data-mod="17-data-structures"><span class="mnum">17</span><span class="mtitle">★ Data Structures in Rust</span><span class="mprog" data-mod="17-data-structures"></span></a></li><li class=""><a href="../modules/18-algorithms.html" data-mod="18-algorithms"><span class="mnum">18</span><span class="mtitle">★ Algorithms and Complexity</span><span class="mprog" data-mod="18-algorithms"></span></a></li><li class=""><a href="../modules/19-performance.html" data-mod="19-performance"><span class="mnum">19</span><span class="mtitle">Performance Engineering</span><span class="mprog" data-mod="19-performance"></span></a></li><li class="side-part">Part IV · Systems and Expert</li><li class=""><a href="../modules/20-concurrency.html" data-mod="20-concurrency"><span class="mnum">20</span><span class="mtitle">★ Fearless Concurrency</span><span class="mprog" data-mod="20-concurrency"></span></a></li><li class=""><a href="../modules/21-async.html" data-mod="21-async"><span class="mnum">21</span><span class="mtitle">Async Rust: Futures, Executors and await</span><span class="mprog" data-mod="21-async"></span></a></li><li class=""><a href="../modules/22-unsafe-rust.html" data-mod="22-unsafe-rust"><span class="mnum">22</span><span class="mtitle">★ Unsafe Rust</span><span class="mprog" data-mod="22-unsafe-rust"></span></a></li><li class=""><a href="../modules/23-ffi-and-interop.html" data-mod="23-ffi-and-interop"><span class="mnum">23</span><span class="mtitle">FFI and Interoperability</span><span class="mprog" data-mod="23-ffi-and-interop"></span></a></li><li class=""><a href="../modules/24-macros.html" data-mod="24-macros"><span class="mnum">24</span><span class="mtitle">Macros</span><span class="mprog" data-mod="24-macros"></span></a></li><li class=""><a href="../modules/25-advanced-traits-and-types.html" data-mod="25-advanced-traits-and-types"><span class="mnum">25</span><span class="mtitle">Advanced Traits and Types</span><span class="mprog" data-mod="25-advanced-traits-and-types"></span></a></li><li class=""><a href="../modules/26-io-files-processes.html" data-mod="26-io-files-processes"><span class="mnum">26</span><span class="mtitle">I/O, Files, Processes and Networking</span><span class="mprog" data-mod="26-io-files-processes"></span></a></li><li class="side-part">Part V · Capstone and Practice</li><li class=""><a href="../modules/27-capstone-language.html" data-mod="27-capstone-language"><span class="mnum">27</span><span class="mtitle">Capstone: Building a Programming Language</span><span class="mprog" data-mod="27-capstone-language"></span></a></li><li class=""><a href="../modules/28-rust-in-practice.html" data-mod="28-rust-in-practice"><span class="mnum">28</span><span class="mtitle">Rust in Practice</span><span class="mprog" data-mod="28-rust-in-practice"></span></a></li><li class="side-part">Part VI · The Complete Picture</li><li class=""><a href="../modules/29-atomics-and-memory-ordering.html" data-mod="29-atomics-and-memory-ordering"><span class="mnum">29</span><span class="mtitle">Atomics, Memory Ordering and the Processor</span><span class="mprog" data-mod="29-atomics-and-memory-ordering"></span></a></li><li class=""><a href="../modules/30-build-your-own-locks.html" data-mod="30-build-your-own-locks"><span class="mnum">30</span><span class="mtitle">Build Your Own Locks, Channels and Arc</span><span class="mprog" data-mod="30-build-your-own-locks"></span></a></li><li class=""><a href="../modules/31-web-server.html" data-mod="31-web-server"><span class="mnum">31</span><span class="mtitle">A Web Server from Scratch</span><span class="mprog" data-mod="31-web-server"></span></a></li><li class=""><a href="../modules/32-storage-engine.html" data-mod="32-storage-engine"><span class="mnum">32</span><span class="mtitle">A Storage Engine: Your Own Key-Value Database</span><span class="mprog" data-mod="32-storage-engine"></span></a></li><li class=""><a href="../modules/33-emulator-time-signals.html" data-mod="33-emulator-time-signals"><span class="mnum">33</span><span class="mtitle">Close to the Machine: A Processor, Clocks, Signals and Processes</span><span class="mprog" data-mod="33-emulator-time-signals"></span></a></li><li class=""><a href="../modules/34-no-std-and-kernels.html" data-mod="34-no-std-and-kernels"><span class="mnum">34</span><span class="mtitle">Without an Operating System: no_std, Allocators and Kernels</span><span class="mprog" data-mod="34-no-std-and-kernels"></span></a></li><li class="active"><a href="../modules/35-design-patterns.html" data-mod="35-design-patterns"><span class="mnum">35</span><span class="mtitle">Objects, Patterns and the Shape of Good Rust</span><span class="mprog" data-mod="35-design-patterns"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a> · <a href="../glossary.html">Glossary</a> · <a href="../five-books.html">Five books</a> · <a href="../bookshelf.html">Bookshelf</a> · <a href="../playground.html">Playground</a> · <a href="../arena.html">Practice Arena</a> · <a href="../progress.html">Progress</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="35-design-patterns">
+  <div class="module-hero">
+    <div class="kicker">Module 35 <span class="pill focus">★ Design</span><span class="pill">⏱ 12 h</span><span class="pill">4 quizzes</span><span class="pill">3 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>Objects, Patterns and the Shape of Good Rust</h1>
+    <p class="lede">Organise larger programs: which patterns to bring along from other languages, and which to leave behind.</p><details class="covers"><summary>Everything this module covers</summary><p>How to organise a larger program. What object-oriented programming offers and how Rust covers it without inheritance; the classic patterns (strategy, state, visitor, observer, command) in their Rust form, often smaller than the original; extension traits; and the anti-patterns that newcomers bring along. The project is an editor core with undo, redo and listeners.</p></details>
+    <div class="mod-score" data-mod="35-design-patterns"></div>
+  </div>
+  <details class="toc"><summary>In this module: 8 sections</summary><div class="pathbar" role="group" aria-label="How much to show"><button type="button" data-path="all">Everything</button><button type="button" data-path="first">First reading only</button></div><p class="small muted">New to Rust? Choose <b>First reading only</b>: the more advanced sections fold away until you want them.</p><ul class="toclist"><li class=""><a href="#35-1-is-rust-object-oriented">35.1 Is Rust object-oriented?</a> <span class="muted small">5 min</span></li><li class=""><a href="#35-2-strategy-and-state">35.2 Strategy and state</a> <span class="muted small">21 min</span></li><li class=""><a href="#35-3-visitor-observer-command">35.3 Visitor, observer, command</a> <span class="muted small">19 min</span></li><li class="t2"><a href="#35-4-extension-traits">35.4 Extension traits</a> <span class="muted small">17 min</span></li><li class="t2"><a href="#35-5-designs-that-fight-the-borrow-checker">35.5 Designs that fight the borrow checker</a> <span class="muted small">3 min</span></li><li class=""><a href="#this-module-on-one-page">This module on one page</a> <span class="muted small">1 min</span></li><li class=""><a href="#module-project-an-editor-core-with-undo">Module project: an editor core with undo</a> <span class="muted small">8 min</span></li><li class=""><a href="#five-books-one-chapter">Five books, one chapter</a> <span class="muted small">1 min</span></li></ul></details>
+  <p>If you come from Java, C++ or Python, you think in classes. Rust has no classes and no inheritance, yet people write large programs in it. This last module shows how, and which of your habits are still useful.</p>
+<div class="startcard"><div class="sc-h">In plain words</div><p>Inheritance is a family tree: you get your grandfather's nose whether you want it or not. Rust prefers a toolbox: a thing is described by what it <em>has</em> and what it <em>can do</em>, and you put it together from parts.</p><div class="sc-h">When you finish, you can</div><ul><li>replace inheritance by traits and composition</li><li>use strategy, state, visitor, observer and command in Rust</li><li>recognise designs that fight the borrow checker</li></ul><div class="sc-h">Words you will meet <span class="sc-tip">tap one for its meaning</span></div><div class="chips"><button type="button" class="gl chip" data-g="encapsulation">encapsulation</button><button type="button" class="gl chip" data-g="polymorphism">polymorphism</button><button type="button" class="gl chip" data-g="composition">composition</button><button type="button" class="gl chip" data-g="design-pattern">design pattern</button><button type="button" class="gl chip" data-g="extension-trait">extension trait</button><button type="button" class="gl chip" data-g="visitor-pattern">visitor pattern</button><button type="button" class="gl chip" data-g="command-pattern">command pattern</button><button type="button" class="gl chip" data-g="typestate">typestate</button></div></div>
+<section class="msec" data-second="0"><h2 id="35-1-is-rust-object-oriented"><a class="anchor" href="#35-1-is-rust-object-oriented">#</a>35.1 Is Rust object-oriented?</h2><div class="sec-meta">about 5 min</div>
+<p>That depends on the definition. Object orientation promises three things, and Rust delivers them separately:</p>
+<table>
+<thead>
+<tr>
+<th>Promise</th>
+<th>In Java or C++</th>
+<th>In Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><button type="button" class="gl" data-g="encapsulation">Encapsulation</button></strong>: hide the inside</td>
+<td><code>private</code> in a class</td>
+<td>private <button type="button" class="gl" data-g="field">fields</button>, per module</td>
+</tr>
+<tr>
+<td><strong><button type="button" class="gl" data-g="polymorphism">Polymorphism</button></strong>: one call, many behaviours</td>
+<td>virtual <button type="button" class="gl" data-g="method">methods</button></td>
+<td><code>dyn Trait</code>, <button type="button" class="gl" data-g="generic">generics</button>, or an <button type="button" class="gl" data-g="enum">enum</button></td>
+</tr>
+<tr>
+<td><strong>Inheritance</strong>: reuse of code</td>
+<td>subclasses</td>
+<td><button type="button" class="gl" data-g="trait">trait</button> default methods, <button type="button" class="gl" data-g="composition">composition</button>, generics</td>
+</tr>
+</tbody>
+</table>
+<p>What's missing is inheritance of <em>data</em>. Two replacements cover most cases:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">trait</span><span class="w"> </span><span class="n">Describe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="p">;</span><span class="w">                                   </span><span class="c1">// must be supplied</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"[{}]"</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">name</span><span class="p">())</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="c1">// comes for free, may be overridden</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Engine</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">power</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Car</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">engine</span><span class="p">:</span><span class="w"> </span><span class="nc">Engine</span><span class="p">,</span><span class="w"> </span><span class="n">doors</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="w"> </span><span class="p">}</span><span class="w">                        </span><span class="c1">// a car HAS an engine</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Car</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">power</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">engine</span><span class="p">.</span><span class="n">power</span><span class="w"> </span><span class="p">}</span><span class="w">                </span><span class="c1">// delegate explicitly</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Describe</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Car</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{}-door car, {} kW"</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">doors</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">power</span><span class="p">())</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">Car</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">engine</span><span class="p">:</span><span class="w"> </span><span class="nc">Engine</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">power</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">doors</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">}.</span><span class="n">label</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>trait Describe {
+    fn name(&amp;self) -&gt; String;                                   // must be supplied
+    fn label(&amp;self) -&gt; String { format!(&quot;[{}]&quot;, self.name()) }  // comes for free, may be overridden
+}
+
+struct Engine { power: u32 }
+struct Car { engine: Engine, doors: u8 }                        // a car HAS an engine
+
+impl Car {
+    fn power(&amp;self) -&gt; u32 { self.engine.power }                // delegate explicitly
+}
+impl Describe for Car {
+    fn name(&amp;self) -&gt; String { format!(&quot;{}-door car, {} kW&quot;, self.doors, self.power()) }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, Car { engine: Engine { power: 90 }, doors: 5 }.label());
+}</textarea></div>
+<p><strong>The most important design question in Rust: is the set of <button type="button" class="gl" data-g="variant">variants</button> closed or open?</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>enum</code></th>
+<th><code>dyn Trait</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who may add a variant?</td>
+<td>only you, in one place</td>
+<td>anybody, in any <button type="button" class="gl" data-g="crate">crate</button></td>
+</tr>
+<tr>
+<td>Who may add an operation?</td>
+<td>anybody: write a new <code>match</code></td>
+<td>only you: every type must implement it</td>
+</tr>
+<tr>
+<td>Dispatch</td>
+<td><code>match</code>, can be <button type="button" class="gl" data-g="inlining">inlined</button></td>
+<td>through a <button type="button" class="gl" data-g="vtable">vtable</button></td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td><button type="button" class="gl" data-g="syntax-tree">syntax trees</button>, messages, states</td>
+<td>plug-ins, widgets, drivers</td>
+</tr>
+</tbody>
+</table>
+<p>This trade-off has a name, the <em><button type="button" class="gl" data-g="expression">expression</button> problem</em>, and no language gives you both for free.</p>
+<div class="quiz" data-qid="35-design-patterns-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A game has five kinds of terrain, fixed for ever, and you keep inventing new operations on them. What fits?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="radio" name="35-design-patterns-q1"><span class="opt-text">An enum and one <code>match</code> per operation</span></label><label class="opt" data-correct="0"><input type="radio" name="35-design-patterns-q1"><span class="opt-text">A trait with one struct per terrain</span></label><label class="opt" data-correct="0"><input type="radio" name="35-design-patterns-q1"><span class="opt-text">A base class for terrain</span></label><label class="opt" data-correct="0"><input type="radio" name="35-design-patterns-q1"><span class="opt-text"><code>Box&lt;dyn Any&gt;</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The variants are closed and the operations are open: that's the enum's side of the table.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="35-2-strategy-and-state"><a class="anchor" href="#35-2-strategy-and-state">#</a>35.2 Strategy and state</h2><div class="sec-meta">about 21 min</div>
+<p><strong>Strategy</strong>: replace a part of an algorithm. In a language without <button type="button" class="gl" data-g="closure">closures</button> you need an interface and a class for each variant. In Rust it's often just a function <button type="button" class="gl" data-g="parameter">parameter</button>:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Report</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rows</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="p">(</span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Report</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">format</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">Fn</span><span class="p">(</span><span class="o">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">rows</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">format</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">v</span><span class="p">)).</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;&gt;</span><span class="p">().</span><span class="n">join</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Report</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rows</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[(</span><span class="s">"copper"</span><span class="p">.</span><span class="n">into</span><span class="p">(),</span><span class="w"> </span><span class="mf">8.96</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"gold"</span><span class="p">.</span><span class="n">into</span><span class="p">(),</span><span class="w"> </span><span class="mf">19.3</span><span class="p">)]</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">render</span><span class="p">(</span><span class="o">|</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">|</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{n:&lt;8}{v:&gt;6.2}"</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">render</span><span class="p">(</span><span class="o">|</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">|</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{n},{v}"</span><span class="p">)));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Report { rows: Vec&lt;(String, f64)&gt; }
+
+impl Report {
+    fn render(&amp;self, format: impl Fn(&amp;str, f64) -&gt; String) -&gt; String {
+        self.rows.iter().map(|(n, v)| format(n, *v)).collect::&lt;Vec&lt;_&gt;&gt;().join(&quot;\n&quot;)
+    }
+}
+
+fn main() {
+    let r = Report { rows: vec![(&quot;copper&quot;.into(), 8.96), (&quot;gold&quot;.into(), 19.3)] };
+    println!(&quot;{}&quot;, r.render(|n, v| format!(&quot;{n:&lt;8}{v:&gt;6.2}&quot;)));
+    println!(&quot;{}&quot;, r.render(|n, v| format!(&quot;{n},{v}&quot;)));
+}</textarea></div>
+<p>Use a trait when the strategy has several methods, or needs a name in the configuration.</p>
+<p><strong>State</strong>: an object behaves differently in different phases. Rust offers three forms:</p>
+<ol>
+<li><strong>An enum</strong> with one method that returns the next state (Module 9). The usual choice.</li>
+<li><strong><button type="button" class="gl" data-g="typestate">Typestate</button></strong>: each state is a type of its own (Module 25). Wrong calls don't compile. Good when the order of steps is known while you're writing the program.</li>
+<li><strong><button type="button" class="gl" data-g="trait-object">Trait objects</button></strong>: each state is a <button type="button" class="gl" data-g="struct">struct</button> behind <code>Box&lt;dyn State&gt;</code>. Good when others should add states.</li>
+</ol>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Draft</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Review</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Published</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Draft</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">submit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Review</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Review</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.</span><span class="n">text</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Review</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">approve</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Published</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Published</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.</span><span class="n">text</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">reject</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Draft</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Draft</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.</span><span class="n">text</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Published</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">text</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Draft</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="s">"Hello"</span><span class="p">.</span><span class="n">into</span><span class="p">()</span><span class="w"> </span><span class="p">}.</span><span class="n">submit</span><span class="p">().</span><span class="n">reject</span><span class="p">().</span><span class="n">submit</span><span class="p">().</span><span class="n">approve</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="n">read</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// Draft { text: "x".into() }.read()   — no such method: an unapproved post can't be read</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Draft { text: String }
+struct Review { text: String }
+struct Published { text: String }
+
+impl Draft { fn submit(self) -&gt; Review { Review { text: self.text } } }
+impl Review {
+    fn approve(self) -&gt; Published { Published { text: self.text } }
+    fn reject(self) -&gt; Draft { Draft { text: self.text } }
+}
+impl Published { fn read(&amp;self) -&gt; &amp;str { &amp;self.text } }
+
+fn main() {
+    let post = Draft { text: &quot;Hello&quot;.into() }.submit().reject().submit().approve();
+    println!(&quot;{}&quot;, post.read());
+    // Draft { text: &quot;x&quot;.into() }.read()   — no such method: an unapproved post can&#x27;t be read
+}</textarea></div>
+<div class="quiz" data-qid="35-design-patterns-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>The states of an order come from a database at run time. Which form fits best?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="35-design-patterns-q2"><span class="opt-text">Typestate</span></label><label class="opt" data-correct="1"><input type="radio" name="35-design-patterns-q2"><span class="opt-text">An enum</span></label><label class="opt" data-correct="0"><input type="radio" name="35-design-patterns-q2"><span class="opt-text">One struct per state, without a common type</span></label><label class="opt" data-correct="0"><input type="radio" name="35-design-patterns-q2"><span class="opt-text">A <code>String</code> with the name of the state</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>With typestate, the compiler must know the state while compiling. When it's data, it needs one type that can hold any of the states.</p></div></div>
+<div class="exercise" data-eid="35-design-patterns-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Discounts as strategies</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>A price goes through a list of rules, one after the other. Write <code>Pricing</code> with <code>rule(self, f) -&gt; Self</code>, which adds a rule (any closure <code>Fn(f64) -&gt; f64</code>), and <code>price(&amp;self, base: f64) -&gt; f64</code>, which applies them in order. The result must never be negative.</p></div><textarea class="ex-starter" hidden>struct Pricing { rule: Box&lt;dyn Fn(f64) -&gt; f64&gt; }
+
+impl Pricing {
+    fn new() -&gt; Self { Pricing { rule: Box::new(|p| p) } }
+    fn rule(mut self, f: impl Fn(f64) -&gt; f64 + &#x27;static) -&gt; Self { self.rule = Box::new(f); self }
+    fn price(&amp;self, base: f64) -&gt; f64 { (self.rule)(base) }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let voucher = 5.0;
+    let p = Pricing::new().rule(|p| p * 0.5).rule(move |p| p - voucher);
+    check_approx!(p.price(100.0), 45.0, 1e-9);
+    check_approx!(p.price(4.0), 0.0, 1e-9);
+    let q = Pricing::new().rule(move |p| p - voucher).rule(|p| p * 0.5);
+    check_approx!(q.price(100.0), 47.5, 1e-9);
+    check_approx!(Pricing::new().price(7.0), 7.0, 1e-9);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_approx!(p.price(100.0), 45.0, 1e-9);</code></li><li><code>check_approx!(p.price(4.0), 0.0, 1e-9);</code></li><li><code>check_approx!(q.price(100.0), 47.5, 1e-9);</code></li><li><code>check_approx!(Pricing::new().price(7.0), 7.0, 1e-9);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">voucher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pricing</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">rule</span><span class="p">(</span><span class="o">|</span><span class="n">p</span><span class="o">|</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.5</span><span class="p">).</span><span class="n">rule</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">|</span><span class="n">p</span><span class="o">|</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">voucher</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_approx</span><span class="o">!</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">price</span><span class="p">(</span><span class="mf">100.0</span><span class="p">),</span><span class="w"> </span><span class="mf">45.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_approx</span><span class="o">!</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">price</span><span class="p">(</span><span class="mf">4.0</span><span class="p">),</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pricing</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">rule</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">|</span><span class="n">p</span><span class="o">|</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">voucher</span><span class="p">).</span><span class="n">rule</span><span class="p">(</span><span class="o">|</span><span class="n">p</span><span class="o">|</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_approx</span><span class="o">!</span><span class="p">(</span><span class="n">q</span><span class="p">.</span><span class="n">price</span><span class="p">(</span><span class="mf">100.0</span><span class="p">),</span><span class="w"> </span><span class="mf">47.5</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_approx</span><span class="o">!</span><span class="p">(</span><span class="n">Pricing</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">price</span><span class="p">(</span><span class="mf">7.0</span><span class="p">),</span><span class="w"> </span><span class="mf">7.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let voucher = 5.0;
+    let p = Pricing::new().rule(|p| p * 0.5).rule(move |p| p - voucher);
+    check_approx!(p.price(100.0), 45.0, 1e-9);
+    check_approx!(p.price(4.0), 0.0, 1e-9);
+    let q = Pricing::new().rule(move |p| p - voucher).rule(|p| p * 0.5);
+    check_approx!(q.price(100.0), 47.5, 1e-9);
+    check_approx!(Pricing::new().price(7.0), 7.0, 1e-9);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">type</span><span class="w"> </span><span class="nc">Rule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Box</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="nb">Fn</span><span class="p">(</span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Pricing</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rules</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Rule</span><span class="o">&gt;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Pricing</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Pricing</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rules</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">rule</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">Fn</span><span class="p">(</span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="o">'</span><span class="nb">static</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">rules</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">f</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">price</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">base</span><span class="p">:</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">rules</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">fold</span><span class="p">(</span><span class="n">base</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">rule</span><span class="o">|</span><span class="w"> </span><span class="n">rule</span><span class="p">(</span><span class="n">p</span><span class="p">)).</span><span class="n">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>type Rule = Box&lt;dyn Fn(f64) -&gt; f64&gt;;
+
+struct Pricing { rules: Vec&lt;Rule&gt; }
+
+impl Pricing {
+    fn new() -&gt; Self { Pricing { rules: Vec::new() } }
+    fn rule(mut self, f: impl Fn(f64) -&gt; f64 + &#x27;static) -&gt; Self {
+        self.rules.push(Box::new(f));
+        self
+    }
+    fn price(&amp;self, base: f64) -&gt; f64 {
+        self.rules.iter().fold(base, |p, rule| rule(p)).max(0.0)
+    }
+}</textarea></div><ul>
+<li><strong>L1</strong> Closures of different types can share a list only behind a trait object.</li>
+<li><strong>L7–L10</strong> Taking and returning <code>self</code> lets the calls be chained: the builder pattern.</li>
+<li><strong>L12</strong> Each rule gets the result of the one before. The order matters, as the tests show.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="0"><h2 id="35-3-visitor-observer-command"><a class="anchor" href="#35-3-visitor-observer-command">#</a>35.3 Visitor, observer, command</h2><div class="sec-meta">about 19 min</div>
+<p><strong>Visitor</strong>: do something with every node of a tree, without writing the walk again each time. In Rust, <code>match</code> replaces the double dispatch of the original. What remains useful is to separate the <em>walk</em> from the <em>action</em>:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="nc">Expr</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Num</span><span class="p">(</span><span class="kt">f64</span><span class="p">),</span><span class="w"> </span><span class="n">Var</span><span class="p">(</span><span class="nb">String</span><span class="p">),</span><span class="w"> </span><span class="n">Bin</span><span class="p">(</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">Expr</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="p">,</span><span class="w"> </span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">Expr</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Expr</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">walk</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;'</span><span class="na">a</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">visit</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="k">impl</span><span class="w"> </span><span class="nb">FnMut</span><span class="p">(</span><span class="o">&amp;'</span><span class="na">a</span><span class="w"> </span><span class="n">Expr</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">visit</span><span class="p">(</span><span class="bp">self</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">Expr</span><span class="p">::</span><span class="n">Bin</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">walk</span><span class="p">(</span><span class="n">visit</span><span class="p">);</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">walk</span><span class="p">(</span><span class="n">visit</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">use</span><span class="w"> </span><span class="n">Expr</span><span class="p">::</span><span class="o">*</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Bin</span><span class="p">(</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Var</span><span class="p">(</span><span class="s">"x"</span><span class="p">.</span><span class="n">into</span><span class="p">())),</span><span class="w"> </span><span class="sc">'+'</span><span class="p">,</span><span class="w"> </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Bin</span><span class="p">(</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Num</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)),</span><span class="w"> </span><span class="sc">'*'</span><span class="p">,</span><span class="w"> </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Var</span><span class="p">(</span><span class="s">"y"</span><span class="p">.</span><span class="n">into</span><span class="p">())))));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">vars</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">ops</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">largest</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span><span class="w"> </span><span class="kt">f64</span><span class="p">::</span><span class="n">MIN</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">e</span><span class="p">.</span><span class="n">walk</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="o">|</span><span class="n">n</span><span class="o">|</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Var</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">vars</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">name</span><span class="p">.</span><span class="n">as_str</span><span class="p">()),</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Num</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">largest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">largest</span><span class="p">.</span><span class="n">max</span><span class="p">(</span><span class="o">*</span><span class="n">x</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Bin</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">op</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">ops</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="o">*</span><span class="n">op</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"variables {vars:?}, operators {ops}, largest number {largest}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>enum Expr { Num(f64), Var(String), Bin(Box&lt;Expr&gt;, char, Box&lt;Expr&gt;) }
+
+impl Expr {
+    fn walk&lt;&#x27;a&gt;(&amp;&#x27;a self, visit: &amp;mut impl FnMut(&amp;&#x27;a Expr)) {
+        visit(self);
+        if let Expr::Bin(a, _, b) = self { a.walk(visit); b.walk(visit); }
+    }
+}
+
+fn main() {
+    use Expr::*;
+    let e = Bin(Box::new(Var(&quot;x&quot;.into())), &#x27;+&#x27;, Box::new(Bin(Box::new(Num(2.0)), &#x27;*&#x27;, Box::new(Var(&quot;y&quot;.into())))));
+    let (mut vars, mut ops, mut largest) = (Vec::new(), String::new(), f64::MIN);
+    e.walk(&amp;mut |n| match n {
+        Var(name) =&gt; vars.push(name.as_str()),
+        Num(x) =&gt; largest = largest.max(*x),
+        Bin(_, op, _) =&gt; ops.push(*op),
+    });
+    println!(&quot;variables {vars:?}, operators {ops}, largest number {largest}&quot;);
+}</textarea></div>
+<p>For large trees with dozens of node types (the <code>syn</code> crate, for example) a trait with a default method per type is worth the trouble. It's how compilers do it.</p>
+<p><strong>Observer</strong>: tell others when something happens. The classic form (each observer holds a <button type="button" class="gl" data-g="reference">reference</button> to the subject, and vice versa) is precisely the web of pointers that Rust doesn't like. Better options:</p>
+<ul>
+<li>a list of closures: <code>Vec&lt;Box&lt;dyn Fn(&amp;Event)&gt;&gt;</code>;</li>
+<li>a <button type="button" class="gl" data-g="channel">channel</button>: the subject sends, the observers receive whenever they want;</li>
+<li>return the events as a list, and let the caller distribute them. This is the easiest to test.</li>
+</ul>
+<p><strong>Command</strong>: an action as a <em>value</em>. You can store it, send it, write it to a log, and undo it. An enum is ideal. The project of this module is built on it.</p>
+<div class="quiz" data-qid="35-design-patterns-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why is an enum often better than a boxed closure for commands?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="35-design-patterns-q3"><span class="opt-text">Closures are slow</span></label><label class="opt" data-correct="1"><input type="radio" name="35-design-patterns-q3"><span class="opt-text">An enum can be printed, compared, saved and inverted. A closure can only be called</span></label><label class="opt" data-correct="0"><input type="radio" name="35-design-patterns-q3"><span class="opt-text">Closures can't change anything</span></label><label class="opt" data-correct="0"><input type="radio" name="35-design-patterns-q3"><span class="opt-text">Enums need less memory in every case</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>An undo needs to know <em>what</em> was done. A closure keeps that secret.</p></div></div>
+<div class="exercise" data-eid="35-design-patterns-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">An event bus without cycles</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Finish <code>Bus</code>. <code>subscribe</code> returns a new channel receiver. <code>publish</code> sends a copy to every subscriber, forgets those whose receiver has been dropped, and returns how many were reached.</p></div><textarea class="ex-starter" hidden>use std::sync::mpsc::{Receiver, Sender, channel};
+
+struct Bus&lt;E&gt; { subscribers: Vec&lt;Sender&lt;E&gt;&gt; }
+
+impl&lt;E: Clone&gt; Bus&lt;E&gt; {
+    fn new() -&gt; Self { Bus { subscribers: Vec::new() } }
+    fn subscribe(&amp;mut self) -&gt; Receiver&lt;E&gt; {
+        let (tx, rx) = channel();
+        self.subscribers.push(tx);
+        rx
+    }
+    fn publish(&amp;mut self, event: E) -&gt; usize {
+        for s in &amp;self.subscribers { s.send(event.clone()).unwrap(); }
+        self.subscribers.len()
+    }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let mut bus = Bus::new();
+    check_eq!(bus.publish(&quot;nobody listens&quot;), 0);
+    let a = bus.subscribe();
+    let b = bus.subscribe();
+    check_eq!(bus.publish(&quot;one&quot;), 2);
+    drop(b);
+    check_eq!(bus.publish(&quot;two&quot;), 1);
+    check_eq!(bus.publish(&quot;three&quot;), 1);
+    check_eq!(a.try_iter().collect::&lt;Vec&lt;_&gt;&gt;(), vec![&quot;one&quot;, &quot;two&quot;, &quot;three&quot;]);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(bus.publish(&quot;nobody listens&quot;), 0);</code></li><li><code>check_eq!(bus.publish(&quot;one&quot;), 2);</code></li><li><code>check_eq!(bus.publish(&quot;two&quot;), 1);</code></li><li><code>check_eq!(bus.publish(&quot;three&quot;), 1);</code></li><li><code>check_eq!(a.try_iter().collect::&lt;Vec&lt;_&gt;&gt;(), vec![&quot;one&quot;, &quot;two&quot;, &quot;three&quot;]);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">bus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Bus</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">bus</span><span class="p">.</span><span class="n">publish</span><span class="p">(</span><span class="s">"nobody listens"</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bus</span><span class="p">.</span><span class="n">subscribe</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bus</span><span class="p">.</span><span class="n">subscribe</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">bus</span><span class="p">.</span><span class="n">publish</span><span class="p">(</span><span class="s">"one"</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">bus</span><span class="p">.</span><span class="n">publish</span><span class="p">(</span><span class="s">"two"</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">bus</span><span class="p">.</span><span class="n">publish</span><span class="p">(</span><span class="s">"three"</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">try_iter</span><span class="p">().</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;&gt;</span><span class="p">(),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="s">"one"</span><span class="p">,</span><span class="w"> </span><span class="s">"two"</span><span class="p">,</span><span class="w"> </span><span class="s">"three"</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut bus = Bus::new();
+    check_eq!(bus.publish(&quot;nobody listens&quot;), 0);
+    let a = bus.subscribe();
+    let b = bus.subscribe();
+    check_eq!(bus.publish(&quot;one&quot;), 2);
+    drop(b);
+    check_eq!(bus.publish(&quot;two&quot;), 1);
+    check_eq!(bus.publish(&quot;three&quot;), 1);
+    check_eq!(a.try_iter().collect::&lt;Vec&lt;_&gt;&gt;(), vec![&quot;one&quot;, &quot;two&quot;, &quot;three&quot;]);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">mpsc</span><span class="p">::{</span><span class="n">Receiver</span><span class="p">,</span><span class="w"> </span><span class="n">Sender</span><span class="p">,</span><span class="w"> </span><span class="n">channel</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Bus</span><span class="o">&lt;</span><span class="n">E</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">subscribers</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Sender</span><span class="o">&lt;</span><span class="n">E</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">E</span><span class="p">:</span><span class="w"> </span><span class="nb">Clone</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Bus</span><span class="o">&lt;</span><span class="n">E</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Bus</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">subscribers</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Receiver</span><span class="o">&lt;</span><span class="n">E</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">tx</span><span class="p">,</span><span class="w"> </span><span class="n">rx</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">channel</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">subscribers</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">tx</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">rx</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="nc">E</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">subscribers</span><span class="p">.</span><span class="n">retain</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">send</span><span class="p">(</span><span class="n">event</span><span class="p">.</span><span class="n">clone</span><span class="p">()).</span><span class="n">is_ok</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">subscribers</span><span class="p">.</span><span class="n">len</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::sync::mpsc::{Receiver, Sender, channel};
+
+struct Bus&lt;E&gt; { subscribers: Vec&lt;Sender&lt;E&gt;&gt; }
+
+impl&lt;E: Clone&gt; Bus&lt;E&gt; {
+    fn new() -&gt; Self { Bus { subscribers: Vec::new() } }
+    fn subscribe(&amp;mut self) -&gt; Receiver&lt;E&gt; {
+        let (tx, rx) = channel();
+        self.subscribers.push(tx);
+        rx
+    }
+    fn publish(&amp;mut self, event: E) -&gt; usize {
+        self.subscribers.retain(|s| s.send(event.clone()).is_ok());
+        self.subscribers.len()
+    }
+}</textarea></div><ul>
+<li><strong>L13</strong> <code>send</code> fails only when the receiver is gone. <code>retain</code> sends and tidies up in one go. No subscriber ever has to unsubscribe, and nobody holds a reference to anybody.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="1"><h2 id="35-4-extension-traits"><a class="anchor" href="#35-4-extension-traits">#</a>35.4 Extension traits</h2><div class="sec-meta">about 17 min · <span class="second">second reading</span></div>
+<p>You can't add methods to a type from another crate. But you can define your <strong>own trait</strong> and implement it for that type. Whoever imports the trait sees the new methods:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">trait</span><span class="w"> </span><span class="n">StrExt</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">initials</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">StrExt</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">initials</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">split_whitespace</span><span class="p">().</span><span class="n">filter_map</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">chars</span><span class="p">().</span><span class="n">next</span><span class="p">()).</span><span class="n">collect</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">trait</span><span class="w"> </span><span class="n">IterExt</span><span class="p">:</span><span class="w"> </span><span class="nb">Iterator</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Sized</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">every</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">Iterator</span><span class="o">&lt;</span><span class="n">Item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">Self</span><span class="p">::</span><span class="n">Item</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">enumerate</span><span class="p">().</span><span class="n">filter</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">|</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">I</span><span class="p">:</span><span class="w"> </span><span class="nb">Iterator</span><span class="o">&gt;</span><span class="w"> </span><span class="n">IterExt</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="p">{}</span><span class="w">                       </span><span class="c1">// for every iterator there is</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="s">"Grace Brewster Hopper"</span><span class="p">.</span><span class="n">initials</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="mi">10</span><span class="o">..</span><span class="mi">20</span><span class="p">).</span><span class="n">every</span><span class="p">(</span><span class="mi">4</span><span class="p">).</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>trait StrExt {
+    fn initials(&amp;self) -&gt; String;
+}
+
+impl StrExt for str {
+    fn initials(&amp;self) -&gt; String { self.split_whitespace().filter_map(|w| w.chars().next()).collect() }
+}
+
+trait IterExt: Iterator + Sized {
+    fn every(self, n: usize) -&gt; impl Iterator&lt;Item = Self::Item&gt; {
+        self.enumerate().filter(move |(i, _)| i % n == 0).map(|(_, x)| x)
+    }
+}
+impl&lt;I: Iterator&gt; IterExt for I {}                       // for every iterator there is
+
+fn main() {
+    println!(&quot;{}&quot;, &quot;Grace Brewster Hopper&quot;.initials());
+    println!(&quot;{:?}&quot;, (10..20).every(4).collect::&lt;Vec&lt;_&gt;&gt;());
+}</textarea></div>
+<p>Crates such as <code>itertools</code>, <code>rayon</code> and <code>futures</code> work like this: <code>use itertools::Itertools;</code> adds dozens of methods to every <button type="button" class="gl" data-g="iterator">iterator</button>. The usual name ends in <code>Ext</code>. The <button type="button" class="gl" data-g="orphan-rule">orphan rule</button> isn't broken, because the <em>trait</em> is yours.</p>
+<div class="exercise" data-eid="35-design-patterns-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Statistics for every iterator</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write an <button type="button" class="gl" data-g="extension-trait">extension trait</button> <code>StatsExt</code> for all iterators over <code>f64</code> with one method, <code>mean_and_max(self) -&gt; Option&lt;(f64, f64)&gt;</code>. It walks through the iterator <strong>once</strong>, and returns <code>None</code> if it's empty.</p></div><textarea class="ex-starter" hidden>trait StatsExt: Iterator&lt;Item = f64&gt; + Sized {
+    fn mean_and_max(self) -&gt; Option&lt;(f64, f64)&gt; {
+        let v: Vec&lt;f64&gt; = self.collect();
+        Some((v.iter().sum::&lt;f64&gt;() / v.len() as f64, v[0]))
+    }
+}
+impl&lt;I: Iterator&lt;Item = f64&gt;&gt; StatsExt for I {}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!([1.0, 5.0, 3.0].into_iter().mean_and_max(), Some((3.0, 5.0)));
+    check_eq!([-2.0, -4.0].iter().copied().mean_and_max(), Some((-3.0, -2.0)));
+    check_eq!((1..=4).map(|x| x as f64).mean_and_max(), Some((2.5, 4.0)));
+    check_eq!(std::iter::empty().mean_and_max(), None);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!([1.0, 5.0, 3.0].into_iter().mean_and_max(), Some((3.0, 5.0)));</code></li><li><code>check_eq!([-2.0, -4.0].iter().copied().mean_and_max(), Some((-3.0, -2.0)));</code></li><li><code>check_eq!((1..=4).map(|x| x as f64).mean_and_max(), Some((2.5, 4.0)));</code></li><li><code>check_eq!(std::iter::empty().mean_and_max(), None);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">5.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">].</span><span class="n">into_iter</span><span class="p">().</span><span class="n">mean_and_max</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">5.0</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">([</span><span class="o">-</span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">4.0</span><span class="p">].</span><span class="n">iter</span><span class="p">().</span><span class="n">copied</span><span class="p">().</span><span class="n">mean_and_max</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="o">-</span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">2.0</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="mi">1</span><span class="o">..=</span><span class="mi">4</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">).</span><span class="n">mean_and_max</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="mf">4.0</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">iter</span><span class="p">::</span><span class="n">empty</span><span class="p">().</span><span class="n">mean_and_max</span><span class="p">(),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!([1.0, 5.0, 3.0].into_iter().mean_and_max(), Some((3.0, 5.0)));
+    check_eq!([-2.0, -4.0].iter().copied().mean_and_max(), Some((-3.0, -2.0)));
+    check_eq!((1..=4).map(|x| x as f64).mean_and_max(), Some((2.5, 4.0)));
+    check_eq!(std::iter::empty().mean_and_max(), None);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">trait</span><span class="w"> </span><span class="n">StatsExt</span><span class="p">:</span><span class="w"> </span><span class="nb">Iterator</span><span class="o">&lt;</span><span class="n">Item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">f64</span><span class="o">&gt;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Sized</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">mean_and_max</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="kt">f64</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">,</span><span class="w"> </span><span class="n">max</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">fold</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">),</span><span class="w"> </span><span class="o">|</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">,</span><span class="w"> </span><span class="n">max</span><span class="p">),</span><span class="w"> </span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">max</span><span class="p">(</span><span class="n">max</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">((</span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">f64</span><span class="p">,</span><span class="w"> </span><span class="n">max</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">I</span><span class="p">:</span><span class="w"> </span><span class="nb">Iterator</span><span class="o">&lt;</span><span class="n">Item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">f64</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">StatsExt</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="p">{}</span>
+</span></code></pre><textarea class="raw" hidden>trait StatsExt: Iterator&lt;Item = f64&gt; + Sized {
+    fn mean_and_max(mut self) -&gt; Option&lt;(f64, f64)&gt; {
+        let first = self.next()?;
+        let (n, sum, max) = self.fold((1, first, first), |(n, sum, max), x| (n + 1, sum + x, x.max(max)));
+        Some((sum / n as f64, max))
+    }
+}
+impl&lt;I: Iterator&lt;Item = f64&gt;&gt; StatsExt for I {}</textarea></div><ul>
+<li><strong>L3</strong> The first element is a natural start for the maximum. If there's none, <code>?</code> returns <code>None</code>.</li>
+<li><strong>L4</strong> Count, sum and maximum in a single pass, without storing anything. The starter collected everything first, and took the first element for the maximum.</li>
+<li><strong>L8</strong> A <button type="button" class="gl" data-g="blanket-implementation">blanket implementation</button>: every iterator over <code>f64</code> gets the method, whatever it came from.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="1"><h2 id="35-5-designs-that-fight-the-borrow-checker"><a class="anchor" href="#35-5-designs-that-fight-the-borrow-checker">#</a>35.5 Designs that fight the borrow checker</h2><div class="sec-meta">about 3 min · <span class="second">second reading</span></div>
+<p>When you argue with the <button type="button" class="gl" data-g="borrow-checker">borrow checker</button> for hours, the design is often at fault, not the line. The usual suspects:</p>
+<table>
+<thead>
+<tr>
+<th>Habit</th>
+<th>Why it hurts</th>
+<th>Instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Objects that all know each other</td>
+<td>cycles of references</td>
+<td>one <button type="button" class="gl" data-g="owner">owner</button>, with IDs or <button type="button" class="gl" data-g="index">indices</button> as links</td>
+</tr>
+<tr>
+<td>A base class with everything in it</td>
+<td>every method borrows everything</td>
+<td>small structs; functions that take only what they need</td>
+</tr>
+<tr>
+<td>Getters and setters for each field</td>
+<td><code>&amp;mut self</code> for one number locks the whole object</td>
+<td>methods that do something meaningful</td>
+</tr>
+<tr>
+<td>A global object that anyone may change</td>
+<td>needs a lock everywhere</td>
+<td>pass it as a parameter, from <code>main</code> downwards</td>
+</tr>
+<tr>
+<td>References in long-lived structs</td>
+<td><button type="button" class="gl" data-g="lifetime">lifetimes</button> spread through the program</td>
+<td>own the data, or <code>Arc</code></td>
+</tr>
+<tr>
+<td><code>clone()</code> in every second line</td>
+<td>hides the question of who owns what</td>
+<td>decide on the owner first</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A shape that works for many programs:</strong></p>
+<ol>
+<li><strong>Data</strong> in plain structs and enums, with a single owner.</li>
+<li><strong>Logic</strong> in functions from values to values. No I/O, easy to test.</li>
+<li><strong>A thin shell</strong> outside: it reads, calls the logic, and writes.</li>
+</ol>
+<p>You've met this three times: the router in Module 31, the retry function in Module 16, the <button type="button" class="gl" data-g="parser">parser</button> in Module 26. It's sometimes called "functional core, imperative shell", and it suits ownership perfectly.</p>
+<div class="quiz" data-qid="35-design-patterns-q4" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which changes usually make a design easier for the borrow checker?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="35-design-patterns-q4"><span class="opt-text">Storing an index instead of a reference</span></label><label class="opt" data-correct="0"><input type="checkbox" name="35-design-patterns-q4"><span class="opt-text">Storing <code>&amp;mut</code> references in long-lived structs</span></label><label class="opt" data-correct="1"><input type="checkbox" name="35-design-patterns-q4"><span class="opt-text">Splitting a large struct into parts that are used separately</span></label><label class="opt" data-correct="1"><input type="checkbox" name="35-design-patterns-q4"><span class="opt-text">Letting a function return a list of changes instead of making them everywhere</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Long-lived mutable references lock whatever they point to for as long as they exist.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="this-module-on-one-page"><a class="anchor" href="#this-module-on-one-page">#</a>This module on one page</h2><div class="sec-meta">about 1 min</div>
+<ul>
+<li>Rust has encapsulation and polymorphism, and replaces inheritance with traits and composition.</li>
+<li>Closed set of variants: enum. Open set: trait.</li>
+<li>Strategy is often a closure, state an enum, command an enum, observer a channel.</li>
+<li>Extension traits add methods to types that aren't yours.</li>
+<li>One owner, small structs, pure functions, a thin shell.</li>
+</ul>
+<p><strong>Common mistakes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Deref</code> to imitate inheritance</td>
+<td>delegate explicitly</td>
+</tr>
+<tr>
+<td>A trait with a single implementation, "for later"</td>
+<td>write the struct; add the trait when the second one comes</td>
+</tr>
+<tr>
+<td><code>Rc&lt;RefCell&lt;…&gt;&gt;</code> as the first idea</td>
+<td>first ask who owns it</td>
+</tr>
+</tbody>
+</table>
+</section><section class="msec" data-second="0"><h2 id="module-project-an-editor-core-with-undo"><a class="anchor" href="#module-project-an-editor-core-with-undo">#</a>Module project: an editor core with undo</h2><div class="sec-meta">about 8 min</div>
+<p><strong>Goal.</strong> Build the inner part of a text editor. Every change is a <strong>command</strong> (an enum value) that can be applied and inverted. Support undo and redo. Join consecutive typing of one word into a single step, as real editors do. A new change after an undo must delete the redo list. Let any number of <strong>listeners</strong> know about each change.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">fmt</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Debug, Clone, PartialEq)]</span>
+</span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="nc">Edit</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Insert</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">},</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Delete</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">},</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Edit</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">doc</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Edit</span><span class="p">::</span><span class="n">Insert</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">insert_str</span><span class="p">(</span><span class="o">*</span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Edit</span><span class="p">::</span><span class="n">Delete</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">replace_range</span><span class="p">(</span><span class="o">*</span><span class="n">at</span><span class="o">..*</span><span class="n">at</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="s">""</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">inverse</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Edit</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">clone</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Edit</span><span class="p">::</span><span class="n">Insert</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Edit</span><span class="p">::</span><span class="n">Delete</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="p">},</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Edit</span><span class="p">::</span><span class="n">Delete</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Edit</span><span class="p">::</span><span class="n">Insert</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="p">},</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Edit</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="p">(</span><span class="n">Edit</span><span class="p">::</span><span class="n">Insert</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">Edit</span><span class="p">::</span><span class="n">Insert</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">:</span><span class="w"> </span><span class="nc">at2</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">more</span><span class="w"> </span><span class="p">})</span>
+</span><span class="ln"><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="o">*</span><span class="n">at</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">*</span><span class="n">at2</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">more</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="kt">char</span><span class="p">::</span><span class="n">is_whitespace</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="n">text</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">more</span><span class="p">);</span>
+</span><span class="ln"><span class="w">                </span><span class="kc">true</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">type</span><span class="w"> </span><span class="nc">Listener</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Box</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="nb">Fn</span><span class="p">(</span><span class="o">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">Edit</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Default)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Editor</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">doc</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="n">undo</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Edit</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">redo</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Edit</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">listeners</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Listener</span><span class="o">&gt;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Editor</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">on_change</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">Fn</span><span class="p">(</span><span class="o">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">Edit</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="o">'</span><span class="nb">static</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">listeners</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">f</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">perform</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">edit</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Edit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">edit</span><span class="p">.</span><span class="n">apply</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">doc</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">listener</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">listeners</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">listener</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">doc</span><span class="p">,</span><span class="w"> </span><span class="n">edit</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">edit</span><span class="p">:</span><span class="w"> </span><span class="nc">Edit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">perform</span><span class="p">(</span><span class="o">&amp;</span><span class="n">edit</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">redo</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="bp">self</span><span class="p">.</span><span class="n">undo</span><span class="p">.</span><span class="n">last_mut</span><span class="p">().</span><span class="n">is_some_and</span><span class="p">(</span><span class="o">|</span><span class="n">last</span><span class="o">|</span><span class="w"> </span><span class="n">last</span><span class="p">.</span><span class="n">merge</span><span class="p">(</span><span class="o">&amp;</span><span class="n">edit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">undo</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">edit</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">type_text</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">chars</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">execute</span><span class="p">(</span><span class="n">Edit</span><span class="p">::</span><span class="n">Insert</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.</span><span class="n">doc</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">c</span><span class="p">.</span><span class="n">to_string</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">word</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">at</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">doc</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">execute</span><span class="p">(</span><span class="n">Edit</span><span class="p">::</span><span class="n">Delete</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">word</span><span class="p">.</span><span class="n">to_string</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="kc">true</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">undo</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">edit</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">undo</span><span class="p">.</span><span class="n">pop</span><span class="p">()</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">perform</span><span class="p">(</span><span class="o">&amp;</span><span class="n">edit</span><span class="p">.</span><span class="n">inverse</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">redo</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">edit</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="kc">true</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">redo</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">edit</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">redo</span><span class="p">.</span><span class="n">pop</span><span class="p">()</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">perform</span><span class="p">(</span><span class="o">&amp;</span><span class="n">edit</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">undo</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">edit</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="kc">true</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">fmt</span><span class="p">::</span><span class="n">Display</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Editor</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">fmt</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">fmt</span><span class="p">::</span><span class="n">Formatter</span><span class="o">&lt;'</span><span class="nb">_</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">fmt</span><span class="p">::</span><span class="nb">Result</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">"{:&lt;18} undo {} redo {}"</span><span class="p">,</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">doc</span><span class="p">),</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">undo</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">redo</span><span class="p">.</span><span class="n">len</span><span class="p">())</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">changes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">rc</span><span class="p">::</span><span class="n">Rc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">cell</span><span class="p">::</span><span class="n">Cell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">ed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Editor</span><span class="p">::</span><span class="n">default</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">changes</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ed</span><span class="p">.</span><span class="n">on_change</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">|</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="n">counter</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="n">counter</span><span class="p">.</span><span class="n">get</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">ed</span><span class="p">.</span><span class="n">type_text</span><span class="p">(</span><span class="s">"make it safe"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"typed      {ed}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ed</span><span class="p">.</span><span class="n">delete</span><span class="p">(</span><span class="s">"make "</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"deleted    {ed}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ed</span><span class="p">.</span><span class="n">undo</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ed</span><span class="p">.</span><span class="n">undo</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"2 x undo   {ed}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ed</span><span class="p">.</span><span class="n">redo</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"redo       {ed}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ed</span><span class="p">.</span><span class="n">type_text</span><span class="p">(</span><span class="s">"!"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"typed      {ed}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"redo now?  {}"</span><span class="p">,</span><span class="w"> </span><span class="n">ed</span><span class="p">.</span><span class="n">redo</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">ed</span><span class="p">.</span><span class="n">undo</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"all undone {ed}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"the listener saw {} changes"</span><span class="p">,</span><span class="w"> </span><span class="n">changes</span><span class="p">.</span><span class="n">get</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::fmt;
+
+#[derive(Debug, Clone, PartialEq)]
+enum Edit {
+    Insert { at: usize, text: String },
+    Delete { at: usize, text: String },
+}
+
+impl Edit {
+    fn apply(&amp;self, doc: &amp;mut String) {
+        match self {
+            Edit::Insert { at, text } =&gt; doc.insert_str(*at, text),
+            Edit::Delete { at, text } =&gt; doc.replace_range(*at..*at + text.len(), &quot;&quot;),
+        }
+    }
+
+    fn inverse(&amp;self) -&gt; Edit {
+        match self.clone() {
+            Edit::Insert { at, text } =&gt; Edit::Delete { at, text },
+            Edit::Delete { at, text } =&gt; Edit::Insert { at, text },
+        }
+    }
+
+    fn merge(&amp;mut self, next: &amp;Edit) -&gt; bool {
+        match (self, next) {
+            (Edit::Insert { at, text }, Edit::Insert { at: at2, text: more })
+                if *at + text.len() == *at2 &amp;&amp; !more.contains(char::is_whitespace) =&gt;
+            {
+                text.push_str(more);
+                true
+            }
+            _ =&gt; false,
+        }
+    }
+}
+
+type Listener = Box&lt;dyn Fn(&amp;str, &amp;Edit)&gt;;
+
+#[derive(Default)]
+struct Editor { doc: String, undo: Vec&lt;Edit&gt;, redo: Vec&lt;Edit&gt;, listeners: Vec&lt;Listener&gt; }
+
+impl Editor {
+    fn on_change(&amp;mut self, f: impl Fn(&amp;str, &amp;Edit) + &#x27;static) {
+        self.listeners.push(Box::new(f));
+    }
+
+    fn perform(&amp;mut self, edit: &amp;Edit) {
+        edit.apply(&amp;mut self.doc);
+        for listener in &amp;self.listeners {
+            listener(&amp;self.doc, edit);
+        }
+    }
+
+    fn execute(&amp;mut self, edit: Edit) {
+        self.perform(&amp;edit);
+        self.redo.clear();
+        if !self.undo.last_mut().is_some_and(|last| last.merge(&amp;edit)) {
+            self.undo.push(edit);
+        }
+    }
+
+    fn type_text(&amp;mut self, text: &amp;str) {
+        for c in text.chars() {
+            self.execute(Edit::Insert { at: self.doc.len(), text: c.to_string() });
+        }
+    }
+
+    fn delete(&amp;mut self, word: &amp;str) -&gt; bool {
+        let Some(at) = self.doc.find(word) else { return false };
+        self.execute(Edit::Delete { at, text: word.to_string() });
+        true
+    }
+
+    fn undo(&amp;mut self) -&gt; bool {
+        let Some(edit) = self.undo.pop() else { return false };
+        self.perform(&amp;edit.inverse());
+        self.redo.push(edit);
+        true
+    }
+
+    fn redo(&amp;mut self) -&gt; bool {
+        let Some(edit) = self.redo.pop() else { return false };
+        self.perform(&amp;edit);
+        self.undo.push(edit);
+        true
+    }
+}
+
+impl fmt::Display for Editor {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter&lt;&#x27;_&gt;) -&gt; fmt::Result {
+        write!(f, &quot;{:&lt;18} undo {} redo {}&quot;, format!(&quot;{:?}&quot;, self.doc), self.undo.len(), self.redo.len())
+    }
+}
+
+fn main() {
+    let changes = std::rc::Rc::new(std::cell::Cell::new(0));
+    let mut ed = Editor::default();
+    let counter = changes.clone();
+    ed.on_change(move |_, _| counter.set(counter.get() + 1));
+
+    ed.type_text(&quot;make it safe&quot;);
+    println!(&quot;typed      {ed}&quot;);
+    ed.delete(&quot;make &quot;);
+    println!(&quot;deleted    {ed}&quot;);
+    ed.undo();
+    ed.undo();
+    println!(&quot;2 x undo   {ed}&quot;);
+    ed.redo();
+    println!(&quot;redo       {ed}&quot;);
+    ed.type_text(&quot;!&quot;);
+    println!(&quot;typed      {ed}&quot;);
+    println!(&quot;redo now?  {}&quot;, ed.redo());
+    while ed.undo() {}
+    println!(&quot;all undone {ed}&quot;);
+    println!(&quot;the listener saw {} changes&quot;, changes.get());
+}</textarea></div>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">typed      "make it safe"     undo 3 redo 0
+</span><span class="ln">deleted    "it safe"          undo 4 redo 0
+</span><span class="ln">2 x undo   "make it"          undo 2 redo 2
+</span><span class="ln">redo       "make it safe"     undo 3 redo 1
+</span><span class="ln">typed      "make it safe!"    undo 3 redo 0
+</span><span class="ln">redo now?  false
+</span><span class="ln">all undone ""                 undo 0 redo 3
+</span><span class="ln">the listener saw 20 changes
+</span></code></pre><textarea class="raw" hidden>typed      &quot;make it safe&quot;     undo 3 redo 0
+deleted    &quot;it safe&quot;          undo 4 redo 0
+2 x undo   &quot;make it&quot;          undo 2 redo 2
+redo       &quot;make it safe&quot;     undo 3 redo 1
+typed      &quot;make it safe!&quot;    undo 3 redo 0
+redo now?  false
+all undone &quot;&quot;                 undo 0 redo 3
+the listener saw 20 changes</textarea></div>
+<ul>
+<li><strong>L4–L7</strong> Two kinds of change are enough. <code>Delete</code> remembers the deleted text. Without it, there'd be no way back.</li>
+<li><strong>L10–L15</strong> Apply a change to the document.</li>
+<li><strong>L17–L22</strong> The heart of the design: each command has an inverse, and it's a command as well. So undo needs no code of its own.</li>
+<li><strong>L24–L34</strong> Join typing: the new text must follow directly after the old, and a space starts a new step.</li>
+<li><strong>L37</strong> The observers are closures in a list. The editor doesn't know who they are.</li>
+<li><strong>L47–L52</strong> The only place where the document changes. So no listener can ever miss anything.</li>
+<li><strong>L54–L60</strong> A new change: carry it out, forget the redo list, and join it with the last one or store it. (The joined command has already been carried out; joining only changes the memory of it.)</li>
+<li><strong>L74–L79</strong> Undo: apply the inverse, and <button type="button" class="gl" data-g="move">move</button> the command to the other <button type="button" class="gl" data-g="stack">stack</button>.</li>
+<li><strong>L81–L86</strong> Redo is the mirror image.</li>
+<li><strong>L96–L99</strong> One listener, which counts. It shares its counter through an <code>Rc&lt;Cell&lt;_&gt;&gt;</code>, because both the closure and <code>main</code> use it.</li>
+</ul>
+<p>In the output, "make it safe" took three steps (one per word), so the first undo brings back "make " and the second removes " safe".</p>
+<p><strong>Extensions.</strong> Add a cursor. Add <code>Replace</code>, built from a list of two commands. Save the undo list to the disk with the log of Module 32: since commands are data, it's just another record format.</p></div></details>
+</section><section class="msec" data-second="0"><h2 id="five-books-one-chapter"><a class="anchor" href="#five-books-one-chapter">#</a>Five books, one chapter</h2><div class="sec-meta">about 1 min</div>
+<div class="mergebox"><div class="sc-h">What they agree on</div><p>Rust programs are organised around data and what it can do, not around a family tree of classes.</p><div class="sc-h">What each book adds</div><ul class="mergelist"><li><a href="../five-books.html#five-trpl"><b>The Rust Book</b></a> asks directly whether Rust is object-oriented, and implements the state pattern twice: once the traditional way, once with types. The comparison is the best part.<div class="chaps"><span class="chap" title="Object Oriented Programming Features">Ch. 18 <span class="muted">→ 35.1, 35.2, 35.3</span></span></div></li><li><a href="../five-books.html#five-rustaceans"><b>Rust for Rustaceans</b></a> formulates what a good interface is: unsurprising, flexible, obvious and constrained.<div class="chaps"><span class="chap" title="Designing Interfaces">Ch. 3 <span class="muted">→ 35.1, 35.4, 35.5</span></span></div></li><li><a href="../five-books.html#five-progrust"><b>Programming Rust</b></a> shows how traits, enums and operator overloading replace what other languages do with classes.<div class="chaps"><span class="chap" title="Traits and Generics">Ch. 11 <span class="muted">→ 35.1</span></span> <span class="chap" title="Closures">Ch. 14 <span class="muted">→ 35.2</span></span></div></li><li><a href="../five-books.html#five-inaction"><b>Rust in Action</b></a> keeps programs small, and shows how far plain structs and enums go before you need any pattern.<div class="chaps"><span class="chap" title="Processes, threads, and containers">Ch. 10 <span class="muted">→ 35.2</span></span></div></li></ul><div class="sc-h">Where they differ</div><p><em>The Rust Book</em> shows trait objects first and enums and types as an alternative. In everyday Rust the order is the reverse: enum first, trait object when the set must stay open.</p><p class="small muted">"Ch. 3 → 5.1" means: topics of Chapter 3 of that book are taught in section 5.1 here.</p></div>
+<p><strong>Further reading on this topic</strong></p>
+<ul class="booklist"><li><a href="../bookshelf.html#effective"><b>Effective Rust</b></a> <span class="muted">David Drysdale</span> <span class="pill free">free online</span><div>Items 2, 7 and 12. Behaviour in types, builders, generics or trait objects</div></li><li><a href="../bookshelf.html#zero2prod"><b>Zero to Production in Rust</b></a> <span class="muted">Luca Palmieri</span> <div>Chapter 6. Types that make wrong input impossible</div></li></ul></section>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="35-design-patterns">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="34-no-std-and-kernels.html">← 34. Without an Operating System: no_std, Allocators and Kernels</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article><footer class="fivefoot"><p><b>The five books behind this course</b></p><ol><li><a href="../five-books.html#five-trpl">The Rust Programming Language</a> <span class="muted">Steve Klabnik, Carol Nichols and Chris Krycho</span></li><li><a href="../five-books.html#five-progrust">Programming Rust</a> <span class="muted">Jim Blandy, Jason Orendorff and Leonora Tindall</span></li><li><a href="../five-books.html#five-rustaceans">Rust for Rustaceans</a> <span class="muted">Jon Gjengset</span></li><li><a href="../five-books.html#five-atomics">Rust Atomics and Locks</a> <span class="muted">Mara Bos</span></li><li><a href="../five-books.html#five-inaction">Rust in Action</a> <span class="muted">Tim McNamara</span></li></ol></footer></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<div id="glpop" class="glpop" role="tooltip" hidden></div>
+<script src="../assets/glossary.js?v=1f6781e953" defer></script>
+<script src="../assets/search-index.js?v=1f6781e953" defer></script>
+<script src="../assets/memviz.js?v=1f6781e953" defer></script>
+<script src="../assets/widgets.js?v=1f6781e953" defer></script>
+<script src="../assets/app.js?v=1f6781e953" defer></script>
+</body>
+</html>

@@ -4,11 +4,21 @@ part: Part II · Ownership and Memory
 focus: ★★★ Essential
 time: 14 h
 summary: The idea at the centre of Rust. Why programs need a heap, and what a String looks like in memory (pointer, length, capacity); the three ownership rules; scope and drop, and drop order; move semantics and the use-after-move error; Copy types versus Clone; how ownership flows into and out of functions; and moving values out of places with std::mem::take and replace. Project: an inventory simulator that logs every move and every drop.
+tag: One owner per value. The rule that replaces both garbage collection and manual freeing.
+first: 1,2,3,5,6
 ---
 
 Every language must answer one question: **who frees memory, and when?** C trusts the programmer, and decades of crashes and security holes are the result. Java, Python and Go use a garbage collector, which costs speed, memory and predictability. Rust's answer is **ownership**: every value has exactly one owner, and the value is freed — **dropped** — the moment its owner goes out of scope. The compiler tracks owners, so the freeing code is inserted automatically, at exactly the right places, with no run-time cost.
 
 This module is the most important in the course. Take it slowly, and step through every memory diagram.
+
+:::start
+plain: Think of a library book with one name on the card. You can hand the book to someone else, and then it's their name on the card and you no longer have it. Whoever has it last must return it. Nobody returns it twice and nobody forgets.
+can: say who owns each value on every line
+can: predict when a value moves, is copied, or is dropped
+can: choose between moving, borrowing and cloning
+words: owner, move, Copy type, clone, dropping, heap, scope, use after free
+:::
 
 ## 5.1 The stack and the heap
 
@@ -582,6 +592,116 @@ fn main() {
 - **L7** No non-empty slot was found.
 :::
 
+## 5.6 Four ways out of an ownership error
+
+Sooner or later you'll see `borrow of moved value`. There are four standard repairs, and it's worth trying them in this order.
+
+```rust error E0382
+fn print_all(names: Vec<String>) {
+    println!("{names:?}");
+}
+
+fn main() {
+    let names = vec![String::from("Ada"), String::from("Grace")];
+    print_all(names);
+    println!("{} names", names.len());      // error: names has moved
+}
+```
+
+| Repair | Change | Cost | Choose it when |
+|---|---|---|---|
+| **1. Lend it** | `fn print_all(names: &[String])` | none | the function only looks |
+| **2. Reorder** | read `names.len()` before the call | none | the value isn't really needed afterwards |
+| **3. Copy it** | `print_all(names.clone())` | a full copy | both sides need their own, and it's small or rare |
+| **4. Share it** | wrap it in `Rc` (Module 15) | a counter | there really are several owners |
+
+```rust
+fn print_all(names: &[String]) {
+    println!("{names:?}");
+}
+
+fn main() {
+    let names = vec![String::from("Ada"), String::from("Grace")];
+    print_all(&names);
+    println!("{} names", names.len());
+}
+```
+
+**Is `clone` bad style?** No. A `clone` while you're learning, or in code that runs once, is fine. It becomes a smell when it appears in a hot loop, or when you added it only to quiet the compiler and don't know who should own the value.
+
+:::quiz single
+A function counts the lines of a `String` that the caller still needs. What should its parameter be?
+- [ ] `String`, and the caller clones
+- [x] `&str`
+- [ ] `Rc<String>`
+- [ ] `&mut String`
+> It only reads, so lend it. `&str` also accepts literals and parts of strings.
+:::
+
+:::exercise Remove the needless clones
+This program is correct but copies every word three times. Rewrite the two functions so that they borrow. `longest` should return the **first** longest word, or `""` for an empty list. The tests call them with references.
+```rust starter
+fn total_len(words: &Vec<String>) -> usize {
+    let copy = words.clone();
+    let mut n = 0;
+    for w in copy { n += w.len(); }
+    n
+}
+
+fn longest(words: &Vec<String>) -> &str {
+    let mut best = "";
+    for w in words { if w.len() >= best.len() { best = w; } }
+    best
+}
+```
+```rust solution
+fn total_len(words: &[String]) -> usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+fn longest(words: &[String]) -> &str {
+    let mut best = "";
+    for w in words {
+        if w.len() > best.len() {
+            best = w;
+        }
+    }
+    best
+}
+```
+```rust tests
+fn main() {
+    let words: Vec<String> = ["tea", "coffee", "cocoa", "matcha"].iter().map(|s| s.to_string()).collect();
+    check_eq!(total_len(&words), 20);
+    check_eq!(longest(&words), "coffee");
+    check_eq!(total_len(&Vec::new()), 0);
+    check_eq!(longest(&Vec::new()), "");
+    check!(std::ptr::eq(longest(&words).as_ptr(), words[1].as_ptr()));
+    cm::done();
+}
+```
+- **L1** `&[String]` accepts a borrowed `Vec`, an array or a part of either.
+- **L2** Reading lengths needs no copies at all.
+- **L8** Strictly greater keeps the first of several equally long words. The starter used `>=` and returned the last.
+- **L12** The result points into the caller's data. The final check compares the addresses.
+:::
+
+## This module on one page
+
+- Every value has one owner. When the owner goes out of scope, the value is dropped.
+- Assigning, passing and returning **move** a value, unless its type is `Copy`.
+- After a move, the old name can't be used.
+- `clone` makes an independent copy and is always visible in the code.
+- `Drop` runs automatically, in reverse order of declaration.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Passing a `String` to a function that only reads it | take `&str` |
+| `for x in v` and then using `v` | `for x in &v` |
+| Moving a field out of a borrowed struct | `mem::take`, `clone`, or borrow it |
+
 ## Module project: an ownership-tracing inventory
 
 **Goal.** Watch ownership happen. Model a game inventory where items move between a player's bag, a chest and the world, and make every item **log its own drop**, so the output shows exactly when each heap allocation is freed. The program must demonstrate: moving items between `Vec`s, cloning, `mem::take` and `mem::replace`, consuming an item in a function, and drop order at the end of scopes. (It uses a small `struct` with a `Drop` implementation; Modules 8 and 15 cover both in depth.)
@@ -708,4 +828,22 @@ Output:
 ```
 
 Count the lines: six items were created or cloned (sword, apple, map, sword copy, shield, torch) and exactly six were dropped. No leaks, no double frees, and not a single explicit `free` in the code.
+:::
+
+## Five books, one chapter
+
+:::merge
+all: One owner, moved explicitly, dropped automatically. All five books agree that this is the idea to master, and that the rest of the language follows from it.
+trpl | tells the story of one `String` and what happens to its three words when it moves.
+progrust | compares the same assignment in Python, C++ and Rust, with memory drawings.
+inaction | builds a satellite ground station, runs into the errors, and lists the ways out (section 5.6 here).
+rustaceans | re-explains ownership for people who already use it: values, variables and places are different things.
+differ: *Rust for Rustaceans* offers two mental models: a variable as a *named value* that flows through the program, or as a *box in memory*. The first explains the borrow checker, the second explains unsafe code. Keep both.
+:::
+
+**Further reading on this topic**
+
+:::books
+rbe | Scoping rules | Ownership, moves and RAII in runnable form
+nomicon | Ownership | The precise version, for later
 :::

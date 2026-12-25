@@ -4,9 +4,19 @@ part: Part II · Ownership and Memory
 focus: ★★★ Essential
 time: 12 h
 summary: Types that are one of several alternatives. Enums whose variants carry data, and how they're laid out in memory (tag plus payload, and niche optimisation); Option<T> as Rust's replacement for null, with its toolkit of methods; match in depth - destructuring, nested patterns, bindings with @, guards and binding modes; if let, let-else, while let and matches!; and modelling state machines so that invalid states can't be represented. Project: a symbolic differentiator that simplifies and pretty-prints expressions.
+tag: A value that is one of several things, and a match that can't forget any of them.
+first: 1,2,3,4
 ---
 
 A struct is an **and**: a `User` has a name *and* an email *and* a count. An **enum** is an **or**: a `Shape` is a circle *or* a rectangle *or* a triangle, each with its own data. Together with exhaustive `match`, enums are the feature Rust programmers miss most in other languages, because they let the compiler check that every case is handled.
+
+:::start
+plain: A traffic light is red, amber or green, never two at once and never nothing. An enum says exactly that. When you handle one with `match`, the compiler checks that you've thought of every colour.
+can: model alternatives with data inside them
+can: use `Option` instead of null
+can: take values apart with patterns
+words: enum, variant, pattern matching, Option type, exhaustive, match guard, refutable pattern, state machine
+:::
 
 ## 9.1 Enums with data
 
@@ -679,6 +689,139 @@ fn main() {
 - **L11** Everything else keeps the current state.
 :::
 
+## 9.6 The complete pattern language, and states as a table
+
+Many programs are a set of states and rules for moving between them: a connection, an order, a parser. An enum holds the state, one function holds the rules, and `match` on a **pair** (state, event) reads like a table:
+
+```rust
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum State { Idle, Connected { user: u32 }, Closed }
+
+#[derive(Debug, Clone, Copy)]
+enum Event { Login(u32), Logout, Shutdown }
+
+fn next(state: State, event: Event) -> State {
+    match (state, event) {
+        (State::Closed, _) => State::Closed,                    // nothing leaves Closed
+        (_, Event::Shutdown) => State::Closed,
+        (State::Idle, Event::Login(user)) => State::Connected { user },
+        (State::Connected { .. }, Event::Logout) => State::Idle,
+        (unchanged, _) => unchanged,                            // everything else is ignored
+    }
+}
+
+fn main() {
+    let mut s = State::Idle;
+    for e in [Event::Logout, Event::Login(7), Event::Login(8), Event::Logout, Event::Shutdown, Event::Login(9)] {
+        let new = next(s, e);
+        println!("{s:?} + {e:?} -> {new:?}");
+        s = new;
+    }
+}
+```
+
+`user` exists only in the state in which somebody is logged in. A struct with a `connected: bool` and a `user: u32` would allow "not connected, but user 7", and some function would one day believe it.
+
+**Every pattern on one page:**
+
+| Pattern | Example | Matches |
+|---|---|---|
+| literal | `0`, `'a'`, `"yes"` | that value |
+| range | `1..=9`, `'a'..='z'`, `10..` | a value inside |
+| wildcard | `_` | anything, binds nothing |
+| name | `x` | anything, and binds it |
+| or | `1 \| 2 \| 3` | any of them |
+| binding | `n @ 1..=9` | a value inside, and binds it |
+| tuple, struct | `(0, y)`, `Point { x, .. }` | the parts |
+| enum | `Some(x)` | that variant |
+| slice | `[first, .., last]`, `[a, rest @ ..]` | by length and content |
+| reference | `&x` | what's behind a reference |
+| guard | `x if x > 0` | an extra condition |
+
+Patterns also work outside `match`: in `let`, `if let`, `while let`, `let … else`, `for` and function parameters. In the 2024 edition you can chain conditions with `&&`:
+
+```rust
+fn main() {
+    let input = "port=8080";
+    if let Some((key, value)) = input.split_once('=')
+        && key == "port"
+        && let Ok(n) = value.parse::<u16>()
+    {
+        println!("port {n}");
+    }
+}
+```
+
+:::quiz single
+In the `match` of `next`, what happens if the arm `(_, Event::Shutdown)` is moved below the last arm?
+- [ ] Nothing changes
+- [x] The compiler warns that it's unreachable, and shutdown no longer works
+- [ ] It's a compile error
+- [ ] The match becomes non-exhaustive
+> Arms are tried from top to bottom. The catch-all arm would take every event first.
+:::
+
+:::exercise Strip comments
+Write `fn strip(src: &str) -> String` that removes `//` comments (up to, but not including, the newline). Text inside double quotes must stay untouched, even if it contains `//`. Use an enum with the states `Code`, `Text` and `Comment`, and go through the characters once with a peekable iterator.
+```rust starter
+fn strip(src: &str) -> String {
+    src.lines().map(|l| l.split("//").next().unwrap()).collect::<Vec<_>>().join("\n")
+}
+```
+```rust solution
+enum Mode { Code, Text, Comment }
+
+fn strip(src: &str) -> String {
+    let mut out = String::new();
+    let mut mode = Mode::Code;
+    let mut chars = src.chars().peekable();
+    while let Some(c) = chars.next() {
+        mode = match (mode, c) {
+            (Mode::Code, '/') if chars.peek() == Some(&'/') => Mode::Comment,
+            (Mode::Code, '"') => Mode::Text,
+            (Mode::Text, '"') => Mode::Code,
+            (Mode::Comment, '\n') => Mode::Code,
+            (same, _) => same,
+        };
+        if !matches!(mode, Mode::Comment) {
+            out.push(c);
+        }
+    }
+    out
+}
+```
+```rust tests
+fn main() {
+    check_eq!(strip("a // b\nc"), "a \nc");
+    check_eq!(strip("let u = \"http://x\"; // link"), "let u = \"http://x\"; ");
+    check_eq!(strip("a / b"), "a / b");
+    check_eq!(strip("// \"quoted\nx"), "\nx");
+    check_eq!(strip(""), "");
+    cm::done();
+}
+```
+- **L1** Three states, and it's always exactly one of them.
+- **L8–L14** The rules as a table. The guard looks one character ahead, because a single `/` is a division.
+- **L12** The newline ends the comment and is kept, since the mode is already `Code` when we get to L15.
+- **L15–L17** Copy everything except comments. The starter cut the web address in half.
+:::
+
+## This module on one page
+
+- Struct: all of these. Enum: one of these.
+- `Option<T>` replaces null, and the compiler makes you handle `None`.
+- `match` must be exhaustive. Avoid `_` for your own enums, so that a new variant shows you every place to update.
+- `if let` for one case, `let … else` to leave early, `matches!` for a yes/no answer.
+- `Option<&T>` and `Option<Box<T>>` need no extra space.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `match x { limit => … }` with a variable you meant to compare | a guard: `n if n == limit` |
+| `unwrap()` on an `Option` that can be `None` | `match`, `?`, `unwrap_or` |
+| Several `bool` fields that depend on each other | one enum |
+
 ## Module project: a symbolic differentiator
 
 **Goal.** Represent algebraic expressions as a recursive enum, and implement — each as one `match` — evaluation, **symbolic differentiation** with respect to `x` (sum, product, quotient, power and chain rules, plus `sin`, `cos`, `exp`, `ln`), algebraic **simplification** (`0 + e → e`, `1 · e → e`, constant folding…), and **pretty-printing** with the minimal number of parentheses. A recursive enum needs `Box` to give each node a fixed size (Module 15 explains `Box`; here, `Box<Expr>` is simply "an `Expr` stored on the heap").
@@ -890,4 +1033,21 @@ f(x)  = (x + 1)^3
 f'(x) = 3·(x + 1)^2
         f'(1.3) = 15.870000, central difference = 15.870000
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Make impossible states impossible to write down, and let `match` check that you've covered the rest.
+trpl | has two chapters: enums early on, and near the end every place and every form of pattern.
+progrust | shows how enums are stored, then uses patterns to build a binary tree.
+inaction | uses an enum as a connection's state machine for a hand-made HTTP request (section 9.6 here).
+differ: *The Rust Book* separates enums from the full pattern syntax by thirteen chapters. Here the full table comes at once. Skim it now, and return when you need it.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Items 1 and 3 | Making invalid states unrepresentable, and transforming `Option`
+rbe | Enums; match | One small program per pattern
 :::

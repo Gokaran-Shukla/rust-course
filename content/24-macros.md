@@ -4,9 +4,19 @@ part: Part IV · Systems and Expert
 focus: ★★☆ Advanced
 time: 10 h
 summary: Code that writes code. Declarative macros with macro_rules! - matchers, fragment specifiers and hygiene; repetitions and separators; recursion, internal rules, tt munchers and exporting macros with $crate; generating items such as structs and trait impls; and procedural macros - derive, attribute and function-like macros built with syn and quote - plus the builder pattern a derive would generate. Project: a json! macro that parses JSON-like syntax at compile time into a value tree.
+tag: Code that writes code, for the cases a function can't handle.
+first: 1,2
 ---
 
 Macros run at compile time and expand into ordinary Rust code. You've used them since the first module: `println!`, `vec!`, `format!`, `assert_eq!`, `#[derive(Debug)]`. They exist because some things functions can't do: take a variable number of arguments, check a format string at compile time, define new items (structs, impls, functions), or provide a small domain-specific syntax. Rust's macros are **hygienic** and operate on syntax trees, not text, so they avoid most of the traps of C's preprocessor.
+
+:::start
+plain: A macro is a rubber stamp with gaps. You give it a few words, and it prints a whole paragraph into your program before the compiler reads it.
+can: read and write simple `macro_rules!` macros
+can: handle lists of arguments
+can: decide when a function would be better
+words: macro, token, fragment specifier, macro repetition, hygiene, derive macro, procedural macro
+:::
 
 ## 24.1 macro_rules!
 
@@ -490,6 +500,115 @@ fn main() {
 - **L10** Return the tally. The starter generated a function that always reported `(0, 0)`.
 :::
 
+## 24.5 Debugging macros, and knowing when not to write one
+
+**See the expansion.** When a macro misbehaves, look at the code it produced: "Expand macros" in the Playground's Tools menu, `cargo expand` on your machine, or "Expand macro recursively" in an editor with rust-analyzer. Then debug that code as if you had written it.
+
+**Two classic bugs.** Both come from forgetting that a macro receives *code*, not values:
+
+```rust
+macro_rules! max_bad { ($a:expr, $b:expr) => { if $a > $b { $a } else { $b } }; }
+macro_rules! max_ok  { ($a:expr, $b:expr) => { match ($a, $b) { (a, b) => if a > b { a } else { b } } }; }
+
+fn main() {
+    let mut calls = 0;
+    let mut next = || { calls += 10; calls };
+    println!("bad {}", max_bad!(next(), 5));      // next() runs twice
+    println!("ok  {}", max_ok!(next(), 5));       // once
+}
+```
+
+1. **An argument used twice is evaluated twice.** Bind it first. A `match` is better than `let`, because temporaries in the arguments live long enough.
+2. **Paths break in other crates.** Inside an exported macro write `$crate::helper()` and `::std::vec::Vec`, because the user may have other names in scope.
+
+**Good error messages.** Without help, a user of your macro sees "no rules expected this token". A last rule can say it better:
+
+```rust error
+macro_rules! point {
+    ($x:expr, $y:expr) => { ($x as f64, $y as f64) };
+    ($($other:tt)*) => { compile_error!("point! takes exactly two values: point!(x, y)") };
+}
+
+fn main() {
+    println!("{:?}", point!(1, 2));
+    println!("{:?}", point!(1, 2, 3));
+}
+```
+
+**Do you need a macro at all?** Try these in order: a function, a generic function, a trait with a default method, a `const fn`. Take a macro when you need one of these:
+
+- a variable number of arguments, or a syntax of your own;
+- code generated for many types (`impl` blocks for `u8`, `u16`, `u32`, …);
+- access to the *text* of an expression (`stringify!`), or to the line number;
+- an early `return` from the caller's function.
+
+:::quiz single
+Which of these can't be a function?
+- [ ] The larger of two numbers
+- [ ] A greeting built from a name
+- [x] Something that prints both an expression's source text and its value
+- [ ] The sum of a slice
+> A function receives the value only. `dbg!` needs the text, so it must be a macro.
+:::
+
+:::exercise An ensure! macro
+Write `ensure!(condition, "format", args…)`: if the condition is false, it returns `Err(format!(…))` from the surrounding function. A second form, `ensure!(condition)`, uses the text `condition failed: ` followed by the condition's source text.
+```rust starter
+#[allow(unused_macros)]
+macro_rules! ensure {
+    ($cond:expr) => { let _ = $cond; };
+    ($cond:expr, $($arg:tt)+) => { let _ = $cond; };
+}
+```
+```rust solution
+macro_rules! ensure {
+    ($cond:expr $(,)?) => {
+        if !$cond {
+            return Err(format!("condition failed: {}", stringify!($cond)));
+        }
+    };
+    ($cond:expr, $($arg:tt)+) => {
+        if !$cond {
+            return Err(format!($($arg)+));
+        }
+    };
+}
+```
+```rust tests
+#[allow(clippy::all, unused)]
+fn withdraw(balance: u32, amount: u32) -> Result<u32, String> {
+    ensure!(amount > 0);
+    ensure!(amount <= balance, "need {amount}, have {}", balance);
+    Ok(balance.saturating_sub(amount))
+}
+fn main() {
+    check_eq!(withdraw(10, 4), Ok(6));
+    check_eq!(withdraw(10, 0), Err("condition failed: amount > 0".to_string()));
+    check_eq!(withdraw(10, 11), Err("need 11, have 10".to_string()));
+    cm::done();
+}
+```
+- **L2** The one-argument form, with an optional trailing comma. Rules are tried in order, so the special case comes before the general one.
+- **L4** `stringify!` turns the tokens into text at compile time. The `return` leaves the *caller's* function, which no function could do.
+- **L7** `tt` accepts anything, so the whole format string with its arguments goes straight through to `format!`.
+:::
+
+## This module on one page
+
+- `macro_rules!` matches tokens and prints code. Rules are tried from top to bottom.
+- `$( … ),*` repeats, in the pattern and in the output.
+- Names created inside a macro don't clash with yours: that's hygiene.
+- Procedural macros are Rust programs that run in the compiler. They need their own crate.
+- A function is better whenever a function is possible.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Using an argument twice | bind it with `match` |
+| No trailing comma allowed | add `$(,)?` |
+| A macro defined below its use | `macro_rules!` works only after its definition |
+
 ## Module project: a json! macro
 
 **Goal.** Write a macro that lets you write JSON-like literals directly in Rust — `json!({ "name": "Ada", "tags": ["math", 1843], "active": true, "spouse": null })` — and builds a `Value` tree, like `serde_json::json!`. Objects and arrays nest arbitrarily; values may be any Rust expression (`"temp": 21.5 + offset`). The tricky part is that an expression value can span many tokens, so the macro has to munch tokens until it reaches a comma, which is exactly what tt munchers are for. Finish with a serializer that prints the tree as compact JSON with proper string escaping.
@@ -644,4 +763,21 @@ tags: ["math",1843,[1,2],{"nested":false}]
 null
 equal: true
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Macros generate code from patterns. Use them for what functions can't do.
+trpl | gives a compact section: a small `vec!`, then a derive macro from start to finish.
+progrust | builds a `json!` macro over a whole chapter, with every trap on the way. The project of this module follows the same path with its own code.
+rustaceans | compares the kinds of macro and what each one costs in compile time.
+differ: *The Rust Book* gives more space to procedural macros, *Programming Rust* to `macro_rules!`. You will write far more of the second kind.
+:::
+
+**Further reading on this topic**
+
+:::books
+macrobook | the whole book | Patterns and tricks for `macro_rules!`, free
+effective | Item 28 | Using macros judiciously
 :::

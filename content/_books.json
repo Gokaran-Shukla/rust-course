@@ -1,0 +1,101 @@
+{
+ "trpl": {
+  "title": "The Rust Programming Language",
+  "by": "Steve Klabnik, Carol Nichols and Chris Krycho",
+  "ed": "3rd edition, 2026",
+  "url": "https://doc.rust-lang.org/book/",
+  "best": "the official book, and the best first book on Rust. It starts at zero, and it is complete online.",
+  "free": true
+ },
+ "progrust": {
+  "title": "Programming Rust",
+  "by": "Jim Blandy, Jason Orendorff and Leonora Tindall",
+  "ed": "2nd edition, 2021",
+  "url": "https://www.oreilly.com/library/view/programming-rust-2nd/9781492052586/",
+  "best": "programmers who want the full picture of the language and its standard library, with precise memory drawings."
+ },
+ "rustaceans": {
+  "title": "Rust for Rustaceans",
+  "by": "Jon Gjengset",
+  "ed": "2021",
+  "url": "https://nostarch.com/rust-rustaceans",
+  "best": "your second Rust book. It explains the reasons behind the rules, and how to design code that others rely on."
+ },
+ "atomics": {
+  "title": "Rust Atomics and Locks",
+  "by": "Mara Bos",
+  "ed": "2023",
+  "url": "https://mara.nl/atomics/",
+  "best": "everything below a `Mutex`: atomics, memory ordering, and locks you build yourself. Free to read online.",
+  "free": true
+ },
+ "inaction": {
+  "title": "Rust in Action",
+  "by": "Tim McNamara",
+  "ed": "2021",
+  "url": "https://www.manning.com/books/rust-in-action",
+  "best": "learning systems programming *through* Rust: memory, files, networks, time, signals and a small kernel."
+ },
+ "effective": {
+  "title": "Effective Rust",
+  "by": "David Drysdale",
+  "ed": "2024",
+  "url": "https://lurklurk.org/effective-rust/",
+  "best": "thirty-five short pieces of advice for people who know the basics and want to write good Rust.",
+  "free": true
+ },
+ "nomicon": {
+  "title": "The Rustonomicon",
+  "by": "the Rust project",
+  "ed": "updated regularly",
+  "url": "https://doc.rust-lang.org/nomicon/",
+  "best": "the dark side: the official guide to unsafe Rust.",
+  "free": true
+ },
+ "rbe": {
+  "title": "Rust by Example",
+  "by": "the Rust project",
+  "ed": "updated regularly",
+  "url": "https://doc.rust-lang.org/rust-by-example/",
+  "best": "people who prefer code to prose: short programs for every feature.",
+  "free": true
+ },
+ "asyncbook": {
+  "title": "Asynchronous Programming in Rust",
+  "by": "the Rust project",
+  "ed": "updated regularly",
+  "url": "https://rust-lang.github.io/async-book/",
+  "best": "the official guide to `async` and `await`.",
+  "free": true
+ },
+ "perfbook": {
+  "title": "The Rust Performance Book",
+  "by": "Nicholas Nethercote",
+  "ed": "updated regularly",
+  "url": "https://nnethercote.github.io/perf-book/",
+  "best": "practical ways to make a correct program faster.",
+  "free": true
+ },
+ "macrobook": {
+  "title": "The Little Book of Rust Macros",
+  "by": "Daniel Keep and Lukas Wirth",
+  "ed": "updated regularly",
+  "url": "https://veykril.github.io/tlborm/",
+  "best": "everything about macros that you'll look up more than once.",
+  "free": true
+ },
+ "cmdline": {
+  "title": "Command-Line Rust",
+  "by": "Ken Youens-Clark",
+  "ed": "2022, updated 2024",
+  "url": "https://www.oreilly.com/library/view/command-line-rust/9781098109424/",
+  "best": "learning by rebuilding familiar Unix tools, one per chapter, always with tests."
+ },
+ "zero2prod": {
+  "title": "Zero to Production in Rust",
+  "by": "Luca Palmieri",
+  "ed": "2022, updated since",
+  "url": "https://www.zero2prod.com/",
+  "best": "one web service, from the empty folder to a tested and monitored system."
+ }
+}

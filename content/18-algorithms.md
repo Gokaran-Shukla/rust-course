@@ -4,9 +4,19 @@ part: Part III · Abstraction and Real Programs
 focus: ★★★ Essential
 time: 14 h
 summary: Reasoning about cost and writing classic algorithms in idiomatic, generic Rust. Big-O analysis and how growth rates compare; sorting - insertion sort, merge sort, quicksort on slices with split_at_mut, and the standard library's stable and unstable sorts; binary search, partition_point and binary search on the answer; dynamic programming with memoisation and tabulation; and graph algorithms - Dijkstra's shortest paths with a binary heap and topological sorting. Project: a grid route planner comparing Dijkstra and A*.
+tag: The ideas that turn hours into milliseconds, written in idiomatic Rust.
+first: 1,2,3
 ---
 
 Choosing the right algorithm matters more than any micro-optimisation: a better algorithm can turn hours into milliseconds. This module covers the core algorithms every programmer should be able to write and analyse, and shows how Rust's slices, iterators, generics and standard collections express them cleanly.
+
+:::start
+plain: To find a name in a phone book you don't start at page one: you open it in the middle and halve the rest each time. A good algorithm is a trick like that. This module collects the most useful ones.
+can: estimate how running time grows with the input
+can: use sorting and binary search well
+can: recognise when dynamic programming or a graph search fits
+words: big-O, complexity, binary search, stable sort, dynamic programming, graph, breadth-first search, invariant
+:::
 
 ## 18.1 Complexity
 
@@ -652,6 +662,135 @@ fn main() {
 - **L17–L21** Push neighbours with the **edge weight** added. The starter added 1 per edge, which is BFS, not Dijkstra: it found the path with the fewest edges (A→B costs 4 directly) instead of the cheapest (A→C→B costs 3).
 :::
 
+## 18.6 Never look back: searching in a stream
+
+To find a pattern of length m in a text of length n, the obvious way compares at every position: up to n·m steps, and after each failure it goes *back* in the text. For data that arrives once (a network stream, a pipe) you can't go back.
+
+The method of **Knuth, Morris and Pratt** never does. When a mismatch comes after k matching bytes, we already know those k bytes: they're the start of the pattern. So the only question is how much of that start can be reused. A small table answers it: `fail[i]` is the length of the longest proper prefix of the pattern that's also a suffix of its first `i + 1` bytes.
+
+| Pattern | a | b | a | b | c |
+|---|---|---|---|---|---|
+| `fail` | 0 | 0 | 1 | 2 | 0 |
+
+After matching `abab` and then failing on `c`, two bytes (`ab`) are still good. Continue from there.
+
+```rust
+fn failure_table(p: &[u8]) -> Vec<usize> {
+    let mut fail = vec![0; p.len()];
+    let mut k = 0;
+    for i in 1..p.len() {
+        while k > 0 && p[i] != p[k] { k = fail[k - 1]; }
+        if p[i] == p[k] { k += 1; }
+        fail[i] = k;
+    }
+    fail
+}
+
+fn main() {
+    println!("{:?}", failure_table(b"ababc"));
+    println!("{:?}", failure_table(b"aabaaab"));
+}
+```
+
+**Why is it linear?** There's a loop inside a loop, but `k` grows by at most one per step of the outer loop, and each turn of the inner one makes it smaller. It can't shrink more often than it has grown. Counting this way, over the whole run instead of per step, is called *amortised analysis*. It's the same argument that makes `Vec::push` cheap.
+
+In daily work, use `str::find`, which is linear as well and well tuned. Use the `memchr` or `regex` crates for heavy searching.
+
+:::quiz single
+For the pattern `aaaa`, the table is
+- [ ] 0 0 0 0
+- [x] 0 1 2 3
+- [ ] 1 2 3 4
+- [ ] 0 1 1 1
+> After i + 1 letters a, the longest *proper* prefix that's also a suffix has length i.
+:::
+
+:::exercise A streaming matcher
+Finish `Matcher`. It receives one byte at a time and returns `true` whenever the pattern ends exactly at that byte. Overlapping matches count. It keeps only the pattern, the table and the number of matched bytes. The pattern is never empty.
+```rust starter
+struct Matcher { pat: Vec<u8>, fail: Vec<usize>, k: usize }
+
+impl Matcher {
+    fn new(p: &[u8]) -> Self {
+        let mut fail = vec![0; p.len()];
+        let mut k = 0;
+        for i in 1..p.len() {
+            while k > 0 && p[i] != p[k] { k = fail[k - 1]; }
+            if p[i] == p[k] { k += 1; }
+            fail[i] = k;
+        }
+        Matcher { pat: p.to_vec(), fail, k: 0 }
+    }
+    fn feed(&mut self, b: u8) -> bool {
+        self.k = if b == self.pat[self.k] { self.k + 1 } else { self.fail[0] };
+        if self.k == self.pat.len() { self.k = 0; true } else { false }
+    }
+}
+```
+```rust solution
+struct Matcher { pat: Vec<u8>, fail: Vec<usize>, k: usize }
+
+impl Matcher {
+    fn new(p: &[u8]) -> Self {
+        let mut fail = vec![0; p.len()];
+        let mut k = 0;
+        for i in 1..p.len() {
+            while k > 0 && p[i] != p[k] { k = fail[k - 1]; }
+            if p[i] == p[k] { k += 1; }
+            fail[i] = k;
+        }
+        Matcher { pat: p.to_vec(), fail, k: 0 }
+    }
+    fn feed(&mut self, b: u8) -> bool {
+        while self.k > 0 && b != self.pat[self.k] {
+            self.k = self.fail[self.k - 1];
+        }
+        if b == self.pat[self.k] {
+            self.k += 1;
+        }
+        if self.k == self.pat.len() {
+            self.k = self.fail[self.k - 1];
+            return true;
+        }
+        false
+    }
+}
+```
+```rust tests
+fn hits(p: &str, t: &str) -> Vec<usize> {
+    let mut m = Matcher::new(p.as_bytes());
+    t.bytes().enumerate().filter_map(|(i, b)| m.feed(b).then_some(i)).collect()
+}
+fn main() {
+    check_eq!(hits("abc", "abcabc"), vec![2, 5]);
+    check_eq!(hits("aa", "aaaa"), vec![1, 2, 3]);
+    check_eq!(hits("ababc", "abababc"), vec![6]);
+    check_eq!(hits("aab", "aaab"), vec![3]);
+    check_eq!(hits("x", "abc"), Vec::<usize>::new());
+    cm::done();
+}
+```
+- **L15–L17** On a mismatch, fall back to the longest part that still fits, perhaps several times, and try the same byte again.
+- **L18–L20** One more byte matched.
+- **L21–L24** A full match. Falling back once keeps the overlap, so `aa` is found three times in `aaaa`. The starter went back to zero and missed it.
+:::
+
+## This module on one page
+
+- O(n log n) is fine for millions of items. O(n²) isn't.
+- `sort_unstable` is usually fastest. `sort` keeps equal items in order.
+- `partition_point` is the binary search that seldom goes wrong.
+- Dynamic programming: name the subproblem, find the recurrence, fill the table in order.
+- BFS for the fewest steps, Dijkstra for weighted edges.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `sort` on `f64` | `sort_by(f64::total_cmp)` |
+| `(lo + hi) / 2` can overflow | `lo + (hi - lo) / 2` |
+| `BinaryHeap` gives the largest, Dijkstra wants the smallest | wrap in `Reverse` |
+
 ## Module project: a grid route planner
 
 **Goal.** Plan routes on a map with walls and "swamp" cells that cost more to cross. Implement **Dijkstra** and **A\*** (Dijkstra guided by a heuristic: the Manhattan distance to the goal, which never overestimates when every step costs at least 1). Both find the cheapest path; compare how many cells each **expands** — A\* should explore far fewer — and draw the route on the map.
@@ -788,4 +927,21 @@ A*        cost 45, 37 steps, expanded 93 cells
 ```
 
 Both searches find the same optimal cost (45: the route wades through two swamp cells rather than taking a longer detour), but A\* expands about a quarter fewer cells. On open maps the difference is far larger; on mazes full of dead ends, the heuristic helps less, because the Manhattan distance keeps pointing into walls.
+:::
+
+## Five books, one chapter
+
+:::merge
+all: The five books teach a language, not algorithms, but each uses a few good ones.
+trpl | lets you search and group with collections and iterators.
+progrust | computes the Mandelbrot set in parallel, and its chapter on collections explains what each operation costs.
+inaction | implements checksums, bit-level tricks and a hash-indexed store.
+differ: For algorithms you need another shelf: *Introduction to Algorithms* (Cormen and others) for proofs, or Skiena's *Algorithm Design Manual* for judgement. This module gives you both kinds of question in Rust.
+:::
+
+**Further reading on this topic**
+
+:::books
+perfbook | Iterators; Heap Allocations | Making a good algorithm fast in Rust
+rbe | Std library types | The containers these algorithms use
 :::

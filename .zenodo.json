@@ -1,7 +1,7 @@
 {
   "title": "Rust Mastery: from first program to systems programming",
   "upload_type": "lesson",
-  "description": "An exhaustive, interactive, open Rust course in 28 modules (~340 hours). It starts at fn main() and works up through:",
+  "description": "An exhaustive, interactive, open Rust course in 35 modules (~430 hours). It starts at fn main() and works up through:",
   "creators": [
     {
       "name": "Shukla, Gokaran",

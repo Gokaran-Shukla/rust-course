@@ -4,9 +4,19 @@ part: Part IV · Systems and Expert
 focus: ★★★ Advanced
 time: 14 h
 summary: Concurrency without a thread per task. Why async exists and when it helps; the Future trait, poll, Poll::Pending and the waker contract, written by hand; async fn and await as compiler-generated state machines; building executors from scratch - block_on with thread parking, and a multi-task round-robin scheduler; Pin, Unpin and self-referential futures; and the ecosystem - tokio, spawn, select, Send bounds and cancellation. Project: a deterministic async runtime with virtual time, timers and concurrent tasks.
+tag: One thread, many waiting tasks: what `async` really does.
+first: 1,2,3
 ---
 
 A thread costs a few kilobytes to megabytes of memory and a context switch on every block. A server handling 100 000 mostly-idle connections can't afford 100 000 threads. **Async** lets one thread juggle many tasks: when a task would wait (for the network, a timer, another task), it *yields*, and the thread runs something else. Rust's async is distinctive: it's built on a simple trait, compiles to state machines with **no heap allocation per await**, and the runtime (the *executor*) is a library you choose. This module builds every piece from scratch with only the standard library, so you understand what tokio does for you.
+
+:::start
+plain: A waiter doesn't stand beside one table until the guests have chosen. He takes an order here, brings a plate there, and returns when somebody waves. An async program works like that waiter.
+can: explain what a future is and who drives it
+can: say when async is better than threads, and when it isn't
+can: run several futures at the same time
+words: async, await point, future, executor, waker, async task, pinning, cancellation, async stream
+:::
 
 ## 21.1 Why async, and when
 
@@ -709,6 +719,147 @@ fn main() {
 - **L14** Neither is ready: both have registered wakers, so whichever becomes ready first will wake the task. When the race completes, the closure — and the losing future inside it — is dropped.
 :::
 
+## 21.6 Streams, and what cancellation means
+
+A `Future` delivers **one** value later. A **stream** delivers many, one after the other: an asynchronous iterator. The standard library has no stable version yet; the `futures` crate has one, and it's small enough to write here:
+
+```rust
+use std::pin::{Pin, pin};
+use std::task::{Context, Poll, Waker};
+use std::future::poll_fn;
+
+trait Stream {
+    type Item;
+    fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>>;
+}
+
+struct Ticks { n: u32, last: u32, ready: bool }       // ready only on every second poll
+
+impl Stream for Ticks {
+    type Item = u32;
+    fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<u32>> {
+        if self.n == self.last { return Poll::Ready(None); }
+        self.ready = !self.ready;
+        if self.ready {
+            cx.waker().wake_by_ref();                 // "please poll me again"
+            return Poll::Pending;
+        }
+        self.n += 1;
+        Poll::Ready(Some(self.n))
+    }
+}
+
+async fn total(stream: impl Stream<Item = u32>) -> u32 {
+    let mut stream = pin!(stream);
+    let mut sum = 0;
+    while let Some(x) = poll_fn(|cx| stream.as_mut().poll_next(cx)).await { sum += x; }
+    sum
+}
+
+fn main() {
+    let mut fut = pin!(total(Ticks { n: 0, last: 4, ready: false }));
+    let mut cx = Context::from_waker(Waker::noop());
+    let mut polls = 0;
+    let sum = loop {
+        polls += 1;
+        if let Poll::Ready(v) = fut.as_mut().poll(&mut cx) { break v; }
+    };
+    println!("sum {sum} after {polls} polls");
+}
+```
+
+`while let Some(x) = … .await` is the async counterpart of a `for` loop. Three outcomes are possible at each poll: an item, "not yet", or "finished".
+
+**Cancellation is a drop.** A future does nothing unless polled, so to cancel it you simply stop polling and drop it. It ends at the `.await` where it was waiting, and its local variables are dropped as usual. That's convenient, and it has a trap: anything *half done* at that point stays half done. If a function has read two of four bytes into a local buffer and is then cancelled, those two bytes are lost.
+
+A function is called **cancel-safe** if dropping it at any `.await` loses nothing. Keep partial progress in the object, not in a local variable, and check the documentation before you use a future in `select!`.
+
+| | Threads | Async tasks |
+|---|---|---|
+| Cost of one | a stack, a kernel object | a few hundred bytes |
+| Stop from outside | not possible | drop it |
+| Long calculations | fine | blocks all other tasks |
+| Many idle connections | expensive | ideal |
+
+:::quiz single
+A task is dropped while it waits at the second of three `.await` points. What happens?
+- [ ] The rest runs to the end in the background
+- [x] Its locals are dropped. The code after the second `.await` never runs
+- [ ] The program panics
+- [ ] The first `.await` is undone
+> There is no undo, and no completion. Only destructors run.
+:::
+
+:::exercise A frame reader that survives cancellation
+`Frames` collects bytes into frames of exactly 4. `poll_next_frame` is called with whatever bytes have arrived, possibly none, and returns a complete frame when there is one. The starter forgets partial data between calls. Keep it in the struct.
+```rust starter
+use std::task::Poll;
+
+#[derive(Default)]
+struct Frames { buf: Vec<u8> }
+
+impl Frames {
+    fn poll_next_frame(&mut self, arrived: &[u8]) -> Poll<[u8; 4]> {
+        self.buf = arrived.to_vec();
+        match self.buf.first_chunk::<4>() {
+            Some(f) => Poll::Ready(*f),
+            None => Poll::Pending,
+        }
+    }
+}
+```
+```rust solution
+use std::task::Poll;
+
+#[derive(Default)]
+struct Frames { buf: Vec<u8> }
+
+impl Frames {
+    fn poll_next_frame(&mut self, arrived: &[u8]) -> Poll<[u8; 4]> {
+        self.buf.extend_from_slice(arrived);
+        match self.buf.first_chunk::<4>() {
+            Some(&frame) => {
+                self.buf.drain(..4);
+                Poll::Ready(frame)
+            }
+            None => Poll::Pending,
+        }
+    }
+}
+```
+```rust tests
+fn main() {
+    let mut f = Frames::default();
+    check_eq!(f.poll_next_frame(b"ab"), Poll::Pending);
+    check_eq!(f.poll_next_frame(b""), Poll::Pending);
+    check_eq!(f.poll_next_frame(b"cdefghi"), Poll::Ready(*b"abcd"));
+    check_eq!(f.poll_next_frame(b""), Poll::Ready(*b"efgh"));
+    check_eq!(f.poll_next_frame(b""), Poll::Pending);
+    check_eq!(f.poll_next_frame(b"jkl"), Poll::Ready(*b"ijkl"));
+    cm::done();
+}
+```
+- **L8** Add to what's already there. The progress lives in `self`, so it survives when the future that called us is dropped.
+- **L10** `&frame` copies the four bytes out, which ends the borrow of `buf`.
+- **L11** Remove only the frame. The rest belongs to the next one.
+:::
+
+## This module on one page
+
+- An `async fn` returns a future. Nothing runs until somebody polls it.
+- `.await` is a point where the task may pause and others may run.
+- The executor polls. The waker says when it's worth polling again.
+- One after the other: two `.await`s. At the same time: `join`.
+- Never block inside a task: no long calculation, no `thread::sleep`.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Calling an async function without `.await` | the compiler warns: read it |
+| A `std` mutex guard held across `.await` | unlock first, or use an async mutex |
+| Async for number crunching | threads or Rayon |
+
 ## Module project: a deterministic async runtime with virtual time
 
 **Goal.** Build a small single-threaded async runtime with **virtual time**: tasks call `sleep(ms).await`, which registers a timer; the executor runs every ready task, and when none is ready it **jumps the clock** to the earliest timer and wakes the tasks waiting for it. Because time is simulated, the output is fully deterministic — ideal for testing concurrent logic. On top of it, run a simulation: three "downloads" of different lengths with progress reports, a heartbeat task, and a supervisor that waits for the downloads with a timeout.
@@ -905,4 +1056,21 @@ Output:
 ```
 
 Five tasks interleave on a single thread: three downloads progress together, the heartbeat keeps its rhythm, and the supervisor gives up at its 200 ms deadline while the video and the dataset are still running. Every run prints exactly this, because time is simulated: change a duration and the interleaving changes predictably. Real runtimes provide the same kind of facility for tests (`tokio::time::pause` makes tokio's clock virtual).
+:::
+
+## Five books, one chapter
+
+:::merge
+all: A future is a state machine that somebody has to poll. Async is for waiting, threads are for working.
+trpl | has a full chapter in its recent editions: futures, joining, racing, streams, and how it all compares with threads.
+progrust | builds a chat server and an executor of its own.
+rustaceans | explains the machinery: generated state machines, `Pin` and wakers.
+differ: *Rust Atomics and Locks* and *Rust in Action* leave async out. Examples from 2021 often use the `async-std` crate, which is no longer maintained. New projects generally use Tokio or smol.
+:::
+
+**Further reading on this topic**
+
+:::books
+asyncbook | the whole book | The official guide, free
+zero2prod | Chapters 3 and 10 | Async in a real web service
 :::

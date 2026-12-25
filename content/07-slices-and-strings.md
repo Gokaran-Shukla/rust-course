@@ -4,9 +4,19 @@ part: Part II · Ownership and Memory
 focus: ★★★ Essential
 time: 12 h
 summary: Borrowed views into contiguous data. Slices (&[T] and &mut [T]) as fat pointers and their toolkit of methods; str and String - borrowed versus owned UTF-8 text; why strings can't be indexed by position, and how to work with bytes, chars and char boundaries; a practical text-processing toolkit (split, trim, find, replace, parse, collect, join); and byte strings and conversions from raw bytes. Project: a zero-copy text analyser.
+tag: Views into text and lists: cheap, safe, and aware of Unicode.
+first: 1,2,3,4,5
 ---
 
 A **slice** is a borrowed view of a run of elements that someone else owns: part or all of an array, a `Vec`, or a `String`. Slices let a function work on "some numbers" or "some text" without caring who owns them or how they were stored. Strings in Rust are slices too, with one extra promise: the bytes are valid **UTF-8**.
+
+:::start
+plain: A slice is a window onto part of a row of values. It doesn't own the row. For text there's one extra rule: some characters are wider than others, so the window's edges must fall between characters.
+can: pass parts of arrays and strings without copying
+can: explain why `s[0]` doesn't work on text
+can: split, search, trim and build strings
+words: slice, fat pointer, UTF-8, code point, char boundary, string literal, capacity
+:::
 
 ## 7.1 Slices
 
@@ -533,6 +543,120 @@ fn main() {
 - **L6–L9** Trim and validate the name. The starter didn't strip the line ending or trim, so it returned `" text/html\r\n"` as the value.
 :::
 
+## 7.6 Searching text: a small grep
+
+A program that prints the matching lines of a text is a favourite exercise in Rust books, because it needs nothing but slices: no line is ever copied.
+
+```rust
+fn search<'a>(pattern: &str, text: &'a str) -> Vec<(usize, &'a str)> {
+    let mut hits = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        if line.contains(pattern) {
+            hits.push((i + 1, line));
+        }
+    }
+    hits
+}
+
+fn main() {
+    let poem = "Safe\nfast\nproductive.\nPick three.";
+    for (n, line) in search("t", poem) {
+        println!("{n}: {line}");
+    }
+}
+```
+
+(The `'a` says that the results point into `text`, not into `pattern`. Module 11 explains it.)
+
+**What counts as a pattern?** The searching methods of `str` take more than strings:
+
+| Pattern | Example | Finds |
+|---|---|---|
+| `&str` | `s.find("ab")` | the text |
+| `char` | `s.split(',')` | one character |
+| array or slice of `char` | `s.split([',', ';'])` | any of them |
+| closure | `s.trim_matches(\|c: char\| c.is_ascii_punctuation())` | characters for which it returns true |
+
+**Where does `find` point?** It returns a **byte** position, always on a character boundary, so you may slice with it directly. A position from `chars().enumerate()` counts characters and may *not* be used for slicing. Use `char_indices` when you need both.
+
+```rust
+fn main() {
+    let s = "naïve café";
+    let at = s.find("café").unwrap();
+    println!("byte {at}, {:?}", &s[at..]);
+    println!("character {}", s[..at].chars().count());
+    println!("{:?}", s.char_indices().filter(|(_, c)| !c.is_ascii()).collect::<Vec<_>>());
+}
+```
+
+**Two strings can look the same and differ.** `é` can be stored as one code point, or as `e` followed by a combining accent. Rust compares bytes, so these are unequal. If your users type text on different systems, normalise it first (the `unicode-normalization` crate).
+
+:::quiz single
+`"naïve".find('v')` returns which value?
+- [ ] `Some(3)`
+- [x] `Some(4)`
+- [ ] `None`, because the text isn't ASCII
+- [ ] It panics
+> `ï` takes two bytes, so `v` starts at byte 4 although it's the fourth character.
+:::
+
+:::exercise Search with context
+Write `fn first_match<'a>(text: &'a str, word: &str, around: usize) -> Option<&'a str>`. Find the first place where `word` occurs and return it with up to `around` **characters** (not bytes) on each side. It must never panic, whatever the language of the text.
+:::hint Hint
+For the left edge, take the `around`-th character back from the match: `text[..start].char_indices().rev().nth(around - 1)`. Mind `around == 0`.
+:::
+```rust starter
+fn first_match<'a>(text: &'a str, word: &str, around: usize) -> Option<&'a str> {
+    let start = text.find(word)?;
+    let end = start + word.len();
+    text.get(start.saturating_sub(around)..(end + around).min(text.len()))
+}
+```
+```rust solution
+fn first_match<'a>(text: &'a str, word: &str, around: usize) -> Option<&'a str> {
+    let start = text.find(word)?;
+    let end = start + word.len();
+    if around == 0 {
+        return Some(&text[start..end]);
+    }
+    let left = text[..start].char_indices().rev().nth(around - 1).map_or(0, |(i, _)| i);
+    let right = text[end..].char_indices().nth(around).map_or(text.len(), |(i, _)| end + i);
+    Some(&text[left..right])
+}
+```
+```rust tests
+fn main() {
+    check_eq!(first_match("one two three", "two", 2), Some("e two t"));
+    check_eq!(first_match("one two three", "two", 0), Some("two"));
+    check_eq!(first_match("éé two éé", "two", 2), Some("é two é"));
+    check_eq!(first_match("two", "two", 50), Some("two"));
+    check_eq!(first_match("日本語テキスト", "語", 1), Some("本語テ"));
+    check_eq!(first_match("abc", "x", 1), None);
+    cm::done();
+}
+```
+- **L2–L3** `find` and the word's length give byte positions that are certain to be boundaries.
+- **L4–L6** With no context there's nothing to walk.
+- **L7** Walk backwards over whole characters. If there are fewer than `around`, start at 0.
+- **L8** Walk forwards: the character *after* the last wanted one starts where the window ends. The starter counted bytes, so it cut `é` in half and got `None`.
+:::
+
+## This module on one page
+
+- A slice is a pointer and a length. It borrows, and owns nothing.
+- Write parameters as `&[T]` and `&str`: they accept nearly everything.
+- `String` is a growable, owned buffer. `&str` is a view.
+- Text is UTF-8: `len()` counts bytes, `chars().count()` counts characters.
+- Slicing in the middle of a character panics; `get(a..b)` returns `None` instead.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `s[0]` | `s.chars().next()` or `s.as_bytes()[0]` |
+| `s = s + &t` in a loop | `s.push_str(&t)`, or collect at the end |
+| Cutting at a fixed byte position | `s.floor_char_boundary(n)` or `char_indices` |
+
 ## Module project: a zero-copy text analyser
 
 **Goal.** Analyse a passage of text — counts of bytes, characters, words, lines and sentences; the most frequent words; the longest words; and every line containing a search term — **without copying the text**: words are `&str` slices into the original, and only the case-folded keys used for counting are allocated. Every function takes `&str` and returns borrowed results whose lifetimes are tied to the input.
@@ -635,4 +759,21 @@ lines mentioning 'gull':
 
 the first word "The" is a view into TEXT at byte offset 0, not a copy
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Take slices, return owned strings, and never assume that one character is one byte.
+trpl | finds the first word of a sentence, and lets the borrow checker catch the bug in the naive version.
+progrust | has the fullest treatment: Unicode, every search method, formatting, regular expressions and normalisation.
+inaction | grows a small `grep` step by step, up to regular expressions and files.
+differ: *The Rust Book* splits the subject over two chapters (slices, then `String` as a collection). *Programming Rust* gives text a chapter of its own, close to a reference: read the first, look things up in the second.
+:::
+
+**Further reading on this topic**
+
+:::books
+cmdline | Chapters 5 to 9 | `wc`, `uniq`, `find`, `cut` and `grep`, each as a tested program
+rbe | Strings (in Std library types) | Literals, escapes and byte strings
 :::

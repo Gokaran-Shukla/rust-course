@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atomics, Memory Ordering and the Processor · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css?v=1f6781e953">
+<link rel="stylesheet" href="../assets/pygments.css?v=1f6781e953">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../five-books.html">Five Books</a>
+    <a href="../glossary.html">Glossary</a>
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="../modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="../modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class=""><a href="../modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li><li class=""><a href="../modules/12-collections.html" data-mod="12-collections"><span class="mnum">12</span><span class="mtitle">★ Collections</span><span class="mprog" data-mod="12-collections"></span></a></li><li class="side-part">Part III · Abstraction and Real Programs</li><li class=""><a href="../modules/13-generics-and-traits.html" data-mod="13-generics-and-traits"><span class="mnum">13</span><span class="mtitle">★ Generics and Traits</span><span class="mprog" data-mod="13-generics-and-traits"></span></a></li><li class=""><a href="../modules/14-closures-and-iterators.html" data-mod="14-closures-and-iterators"><span class="mnum">14</span><span class="mtitle">★ Closures and Iterators</span><span class="mprog" data-mod="14-closures-and-iterators"></span></a></li><li class=""><a href="../modules/15-smart-pointers.html" data-mod="15-smart-pointers"><span class="mnum">15</span><span class="mtitle">★ Smart Pointers and Interior Mutability</span><span class="mprog" data-mod="15-smart-pointers"></span></a></li><li class=""><a href="../modules/16-modules-cargo-testing.html" data-mod="16-modules-cargo-testing"><span class="mnum">16</span><span class="mtitle">Modules, Crates, Cargo, Testing and Documentation</span><span class="mprog" data-mod="16-modules-cargo-testing"></span></a></li><li class=""><a href="../modules/17-data-structures.html" data-mod="17-data-structures"><span class="mnum">17</span><span class="mtitle">★ Data Structures in Rust</span><span class="mprog" data-mod="17-data-structures"></span></a></li><li class=""><a href="../modules/18-algorithms.html" data-mod="18-algorithms"><span class="mnum">18</span><span class="mtitle">★ Algorithms and Complexity</span><span class="mprog" data-mod="18-algorithms"></span></a></li><li class=""><a href="../modules/19-performance.html" data-mod="19-performance"><span class="mnum">19</span><span class="mtitle">Performance Engineering</span><span class="mprog" data-mod="19-performance"></span></a></li><li class="side-part">Part IV · Systems and Expert</li><li class=""><a href="../modules/20-concurrency.html" data-mod="20-concurrency"><span class="mnum">20</span><span class="mtitle">★ Fearless Concurrency</span><span class="mprog" data-mod="20-concurrency"></span></a></li><li class=""><a href="../modules/21-async.html" data-mod="21-async"><span class="mnum">21</span><span class="mtitle">Async Rust: Futures, Executors and await</span><span class="mprog" data-mod="21-async"></span></a></li><li class=""><a href="../modules/22-unsafe-rust.html" data-mod="22-unsafe-rust"><span class="mnum">22</span><span class="mtitle">★ Unsafe Rust</span><span class="mprog" data-mod="22-unsafe-rust"></span></a></li><li class=""><a href="../modules/23-ffi-and-interop.html" data-mod="23-ffi-and-interop"><span class="mnum">23</span><span class="mtitle">FFI and Interoperability</span><span class="mprog" data-mod="23-ffi-and-interop"></span></a></li><li class=""><a href="../modules/24-macros.html" data-mod="24-macros"><span class="mnum">24</span><span class="mtitle">Macros</span><span class="mprog" data-mod="24-macros"></span></a></li><li class=""><a href="../modules/25-advanced-traits-and-types.html" data-mod="25-advanced-traits-and-types"><span class="mnum">25</span><span class="mtitle">Advanced Traits and Types</span><span class="mprog" data-mod="25-advanced-traits-and-types"></span></a></li><li class=""><a href="../modules/26-io-files-processes.html" data-mod="26-io-files-processes"><span class="mnum">26</span><span class="mtitle">I/O, Files, Processes and Networking</span><span class="mprog" data-mod="26-io-files-processes"></span></a></li><li class="side-part">Part V · Capstone and Practice</li><li class=""><a href="../modules/27-capstone-language.html" data-mod="27-capstone-language"><span class="mnum">27</span><span class="mtitle">Capstone: Building a Programming Language</span><span class="mprog" data-mod="27-capstone-language"></span></a></li><li class=""><a href="../modules/28-rust-in-practice.html" data-mod="28-rust-in-practice"><span class="mnum">28</span><span class="mtitle">Rust in Practice</span><span class="mprog" data-mod="28-rust-in-practice"></span></a></li><li class="side-part">Part VI · The Complete Picture</li><li class="active"><a href="../modules/29-atomics-and-memory-ordering.html" data-mod="29-atomics-and-memory-ordering"><span class="mnum">29</span><span class="mtitle">Atomics, Memory Ordering and the Processor</span><span class="mprog" data-mod="29-atomics-and-memory-ordering"></span></a></li><li class=""><a href="../modules/30-build-your-own-locks.html" data-mod="30-build-your-own-locks"><span class="mnum">30</span><span class="mtitle">Build Your Own Locks, Channels and Arc</span><span class="mprog" data-mod="30-build-your-own-locks"></span></a></li><li class=""><a href="../modules/31-web-server.html" data-mod="31-web-server"><span class="mnum">31</span><span class="mtitle">A Web Server from Scratch</span><span class="mprog" data-mod="31-web-server"></span></a></li><li class=""><a href="../modules/32-storage-engine.html" data-mod="32-storage-engine"><span class="mnum">32</span><span class="mtitle">A Storage Engine: Your Own Key-Value Database</span><span class="mprog" data-mod="32-storage-engine"></span></a></li><li class=""><a href="../modules/33-emulator-time-signals.html" data-mod="33-emulator-time-signals"><span class="mnum">33</span><span class="mtitle">Close to the Machine: A Processor, Clocks, Signals and Processes</span><span class="mprog" data-mod="33-emulator-time-signals"></span></a></li><li class=""><a href="../modules/34-no-std-and-kernels.html" data-mod="34-no-std-and-kernels"><span class="mnum">34</span><span class="mtitle">Without an Operating System: no_std, Allocators and Kernels</span><span class="mprog" data-mod="34-no-std-and-kernels"></span></a></li><li class=""><a href="../modules/35-design-patterns.html" data-mod="35-design-patterns"><span class="mnum">35</span><span class="mtitle">Objects, Patterns and the Shape of Good Rust</span><span class="mprog" data-mod="35-design-patterns"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a> · <a href="../glossary.html">Glossary</a> · <a href="../five-books.html">Five books</a> · <a href="../bookshelf.html">Bookshelf</a> · <a href="../playground.html">Playground</a> · <a href="../arena.html">Practice Arena</a> · <a href="../progress.html">Progress</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="29-atomics-and-memory-ordering">
+  <div class="module-hero">
+    <div class="kicker">Module 29 <span class="pill focus">★ In depth</span><span class="pill">⏱ 14 h</span><span class="pill">4 quizzes</span><span class="pill">3 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>Atomics, Memory Ordering and the Processor</h1>
+    <p class="lede">What really happens when two cores touch the same memory, and how to stay in control.</p><details class="covers"><summary>Everything this module covers</summary><p>What happens below a Mutex. Atomic operations and compare-exchange loops; why processors and compilers reorder memory accesses; happens-before, Relaxed, Release, Acquire and SeqCst; fences; how x86-64 and ARM64 implement all this; caches, false sharing and contention. The project explores every possible interleaving of small programs under three memory models.</p></details>
+    <div class="mod-score" data-mod="29-atomics-and-memory-ordering"></div>
+  </div>
+  <details class="toc"><summary>In this module: 8 sections</summary><div class="pathbar" role="group" aria-label="How much to show"><button type="button" data-path="all">Everything</button><button type="button" data-path="first">First reading only</button></div><p class="small muted">New to Rust? Choose <b>First reading only</b>: the more advanced sections fold away until you want them.</p><ul class="toclist"><li class=""><a href="#29-1-atomic-operations">29.1 Atomic operations</a> <span class="muted small">4 min</span></li><li class=""><a href="#29-2-the-compare-exchange-loop">29.2 The compare-exchange loop</a> <span class="muted small">18 min</span></li><li class=""><a href="#29-3-ordering-why-other-threads-see-things-late">29.3 Ordering: why other threads see things late</a> <span class="muted small">21 min</span></li><li class="t2"><a href="#29-4-what-the-processor-does">29.4 What the processor does</a> <span class="muted small">2 min</span></li><li class="t2"><a href="#29-5-caches-when-sharing-nothing-is-still-sharing">29.5 Caches: when sharing nothing is still sharing</a> <span class="muted small">17 min</span></li><li class=""><a href="#this-module-on-one-page">This module on one page</a> <span class="muted small">1 min</span></li><li class=""><a href="#module-project-every-possible-outcome">Module project: every possible outcome</a> <span class="muted small">9 min</span></li><li class=""><a href="#five-books-one-chapter">Five books, one chapter</a> <span class="muted small">1 min</span></li></ul></details>
+  <p>Module 20 showed how to share data safely with locks and <button type="button" class="gl" data-g="channel">channels</button>. This module goes one level down, to the operations from which locks are built. You need it to write your own synchronisation, to read other people's, and to understand why one shared counter can slow a whole program down.</p>
+<div class="startcard"><div class="sc-h">In plain words</div><p>Two people keep notes on a shared whiteboard, but each first scribbles on a private notepad and copies it over later. So the other person may see the notes late, or in a different order. Memory ordering is the set of agreements about when notes must be copied.</p><div class="sc-h">When you finish, you can</div><ul><li>use <code>fetch_add</code> and compare-exchange loops correctly</li><li>pair a Release store with an Acquire load, and say what that guarantees</li><li>explain false sharing and fix it</li></ul><div class="sc-h">Words you will meet <span class="sc-tip">tap one for its meaning</span></div><div class="chips"><button type="button" class="gl chip" data-g="atomic">atomic</button><button type="button" class="gl chip" data-g="compare-exchange">compare-and-exchange</button><button type="button" class="gl chip" data-g="memory-ordering">memory ordering</button><button type="button" class="gl chip" data-g="happens-before">happens-before</button><button type="button" class="gl chip" data-g="acquire-ordering">Acquire ordering</button><button type="button" class="gl chip" data-g="release-ordering">Release ordering</button><button type="button" class="gl chip" data-g="store-buffer">store buffer</button><button type="button" class="gl chip" data-g="false-sharing">false sharing</button><button type="button" class="gl chip" data-g="cache-line">cache line</button><button type="button" class="gl chip" data-g="fence">fence</button></div></div>
+<section class="msec" data-second="0"><h2 id="29-1-atomic-operations"><a class="anchor" href="#29-1-atomic-operations">#</a>29.1 Atomic operations</h2><div class="sec-meta">about 4 min</div>
+<p><code>counter += 1</code> looks like one step, but it's three: load, add, store. If two <button type="button" class="gl" data-g="thread">threads</button> interleave them, one addition disappears. An <strong><button type="button" class="gl" data-g="atomic">atomic</button></strong> operation can't be interleaved: other threads see it entirely or not at all.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicU32</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">careless</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AtomicU32</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">correct</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AtomicU32</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">thread</span><span class="p">::</span><span class="n">scope</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">4</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">s</span><span class="p">.</span><span class="n">spawn</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">100_000</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">careless</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span><span class="w">      </span><span class="c1">// two atomic operations…</span>
+</span><span class="ln"><span class="w">                </span><span class="n">careless</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="n">old</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span><span class="w">      </span><span class="c1">// …are not one</span>
+</span><span class="ln"><span class="w">                </span><span class="n">correct</span><span class="p">.</span><span class="n">fetch_add</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"fetch_add gives {}"</span><span class="p">,</span><span class="w"> </span><span class="n">correct</span><span class="p">.</span><span class="n">into_inner</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"load + store lost updates: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">careless</span><span class="p">.</span><span class="n">into_inner</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">400_000</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::sync::atomic::{AtomicU32, Ordering};
+use std::thread;
+
+fn main() {
+    let careless = AtomicU32::new(0);
+    let correct = AtomicU32::new(0);
+    thread::scope(|s| {
+        for _ in 0..4 {
+            s.spawn(|| for _ in 0..100_000 {
+                let old = careless.load(Ordering::Relaxed);      // two atomic operations…
+                careless.store(old + 1, Ordering::Relaxed);      // …are not one
+                correct.fetch_add(1, Ordering::Relaxed);
+            });
+        }
+    });
+    println!(&quot;fetch_add gives {}&quot;, correct.into_inner());
+    println!(&quot;load + store lost updates: {}&quot;, careless.into_inner() &lt; 400_000);
+}</textarea></div>
+<p>The second line normally says <code>true</code>. There's no <button type="button" class="gl" data-g="data-race">data race</button> and no <button type="button" class="gl" data-g="undefined-behaviour">undefined behaviour</button> here, only a wrong result: safe Rust prevents the first two, not the third.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Effect</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>load</code>, <code>store</code></td>
+<td>read, write</td>
+<td>the value, nothing</td>
+</tr>
+<tr>
+<td><code>swap(x)</code></td>
+<td>write x</td>
+<td>the old value</td>
+</tr>
+<tr>
+<td><code>fetch_add</code>, <code>fetch_sub</code>, <code>fetch_and</code>, <code>fetch_or</code>, <code>fetch_max</code> …</td>
+<td>change in one step</td>
+<td>the <strong>old</strong> value</td>
+</tr>
+<tr>
+<td><code>compare_exchange(old, new, …)</code></td>
+<td>write <code>new</code> only if the value is <code>old</code></td>
+<td><code>Ok(old)</code> or <code>Err(actual)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Atomics work through a shared <button type="button" class="gl" data-g="reference">reference</button> (<code>&amp;AtomicU32</code>), so they're another kind of <button type="button" class="gl" data-g="interior-mutability">interior mutability</button>, like <code>Cell</code>, but usable from several threads.</p>
+<div class="quiz" data-qid="29-atomics-and-memory-ordering-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p><code>x</code> is 5. What does <code>let y = x.fetch_add(2, Relaxed);</code> leave behind?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="29-atomics-and-memory-ordering-q1"><span class="opt-text">y = 7, x = 7</span></label><label class="opt" data-correct="1"><input type="radio" name="29-atomics-and-memory-ordering-q1"><span class="opt-text">y = 5, x = 7</span></label><label class="opt" data-correct="0"><input type="radio" name="29-atomics-and-memory-ordering-q1"><span class="opt-text">y = 5, x = 5</span></label><label class="opt" data-correct="0"><input type="radio" name="29-atomics-and-memory-ordering-q1"><span class="opt-text">y = 2, x = 7</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>All <code>fetch_</code> operations return the value from before the change. That's what makes them useful for handing out unique numbers.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="29-2-the-compare-exchange-loop"><a class="anchor" href="#29-2-the-compare-exchange-loop">#</a>29.2 The compare-exchange loop</h2><div class="sec-meta">about 18 min</div>
+<p>There's no <code>fetch_multiply</code> and no <code>fetch_add_but_stop_at_100</code>. With <strong><button type="button" class="gl" data-g="compare-exchange">compare-exchange</button></strong> you can build any such operation:</p>
+<ol>
+<li>Load the current value.</li>
+<li>Calculate the new one, in private.</li>
+<li>Store it, <em>provided nobody has changed the value in the meantime</em>.</li>
+<li>If somebody has, start again with the value they left.</li>
+</ol>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicU32</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">add_capped</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">AtomicU32</span><span class="p">,</span><span class="w"> </span><span class="n">by</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">cap</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">new</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">seen</span><span class="p">.</span><span class="n">saturating_add</span><span class="p">(</span><span class="n">by</span><span class="p">).</span><span class="n">min</span><span class="p">(</span><span class="n">cap</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">compare_exchange_weak</span><span class="p">(</span><span class="n">seen</span><span class="p">,</span><span class="w"> </span><span class="n">new</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">new</span><span class="p">,</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">actual</span><span class="p">,</span><span class="w">        </span><span class="c1">// somebody was faster: use their value</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AtomicU32</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">95</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">add_capped</span><span class="p">(</span><span class="o">&amp;</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">),</span><span class="w"> </span><span class="n">add_capped</span><span class="p">(</span><span class="o">&amp;</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::sync::atomic::{AtomicU32, Ordering};
+
+fn add_capped(a: &amp;AtomicU32, by: u32, cap: u32) -&gt; u32 {
+    let mut seen = a.load(Ordering::Relaxed);
+    loop {
+        let new = seen.saturating_add(by).min(cap);
+        match a.compare_exchange_weak(seen, new, Ordering::Relaxed, Ordering::Relaxed) {
+            Ok(_) =&gt; return new,
+            Err(actual) =&gt; seen = actual,        // somebody was faster: use their value
+        }
+    }
+}
+
+fn main() {
+    let level = AtomicU32::new(95);
+    println!(&quot;{} {}&quot;, add_capped(&amp;level, 3, 100), add_capped(&amp;level, 3, 100));
+}</textarea></div>
+<p><strong>Weak or strong?</strong> <code>compare_exchange_weak</code> may fail although the value matches, because on ARM the hardware instruction pair can be interrupted. In a loop that costs nothing, and the code is faster there. Use the strong version when a failure means a real decision and there's no loop.</p>
+<p><code>fetch_update</code> packs the loop into one call: <code>a.fetch_update(Relaxed, Relaxed, |x| (x &lt; 100).then_some(x + 1))</code>.</p>
+<aside class="callout warn"><div class="callout-title">The value came back: the ABA problem</div><p>Compare-exchange checks whether the value is <em>the same</em>, not whether it was <em>untouched</em>. It could have changed from A to B and back to A. For counters that's harmless. For pointers it isn't: the old address may now belong to a different object. That's why <button type="button" class="gl" data-g="lock-free">lock-free</button> linked structures are hard, and why you should take them from a library such as <code>crossbeam</code>.</p></aside>
+<div class="exercise" data-eid="29-atomics-and-memory-ordering-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Tickets, but only so many</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>A concert has a limited number of seats. Write <code>fn reserve(left: &amp;AtomicU32, n: u32) -&gt; bool</code>: if at least <code>n</code> seats are left, take them all at once and return true. Otherwise change nothing and return false. The number must never go below zero, whatever the threads do.</p>
+<details class="hintbox"><summary>Need a hint?</summary><div><p>Use the loop above, or <code>fetch_update</code> with <code>checked_sub</code>.</p></div></details></div><textarea class="ex-starter" hidden>use std::sync::atomic::{AtomicU32, Ordering};
+
+fn reserve(left: &amp;AtomicU32, n: u32) -&gt; bool {
+    left.fetch_sub(n, Ordering::Relaxed) &gt;= n
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let left = AtomicU32::new(10);
+    check!(reserve(&amp;left, 4));
+    check!(!reserve(&amp;left, 7));
+    check_eq!(left.load(Ordering::Relaxed), 6);
+    check!(reserve(&amp;left, 6));
+    check!(!reserve(&amp;left, 1));
+    let left = AtomicU32::new(1000);
+    let sold: u32 = std::thread::scope(|s| {
+        let hs: Vec&lt;_&gt; = (0..4).map(|_| s.spawn(|| (0..400).filter(|_| reserve(&amp;left, 3)).count() as u32)).collect();
+        hs.into_iter().map(|h| h.join().unwrap()).sum()
+    });
+    check_eq!((sold, left.into_inner()), (333, 1));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check!(reserve(&amp;left, 4));</code></li><li><code>check!(!reserve(&amp;left, 7));</code></li><li><code>check_eq!(left.load(Ordering::Relaxed), 6);</code></li><li><code>check!(reserve(&amp;left, 6));</code></li><li><code>check!(!reserve(&amp;left, 1));</code></li><li><code>check_eq!((sold, left.into_inner()), (333, 1));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AtomicU32</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">reserve</span><span class="p">(</span><span class="o">&amp;</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="o">!</span><span class="n">reserve</span><span class="p">(</span><span class="o">&amp;</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">left</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">),</span><span class="w"> </span><span class="mi">6</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="n">reserve</span><span class="p">(</span><span class="o">&amp;</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="o">!</span><span class="p">(</span><span class="o">!</span><span class="n">reserve</span><span class="p">(</span><span class="o">&amp;</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AtomicU32</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">1000</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">sold</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">::</span><span class="n">scope</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">hs</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="mi">4</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">spawn</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="mi">400</span><span class="p">).</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="n">reserve</span><span class="p">(</span><span class="o">&amp;</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)).</span><span class="n">count</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">)).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="n">hs</span><span class="p">.</span><span class="n">into_iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">h</span><span class="o">|</span><span class="w"> </span><span class="n">h</span><span class="p">.</span><span class="n">join</span><span class="p">().</span><span class="n">unwrap</span><span class="p">()).</span><span class="n">sum</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">sold</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="n">into_inner</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="mi">333</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let left = AtomicU32::new(10);
+    check!(reserve(&amp;left, 4));
+    check!(!reserve(&amp;left, 7));
+    check_eq!(left.load(Ordering::Relaxed), 6);
+    check!(reserve(&amp;left, 6));
+    check!(!reserve(&amp;left, 1));
+    let left = AtomicU32::new(1000);
+    let sold: u32 = std::thread::scope(|s| {
+        let hs: Vec&lt;_&gt; = (0..4).map(|_| s.spawn(|| (0..400).filter(|_| reserve(&amp;left, 3)).count() as u32)).collect();
+        hs.into_iter().map(|h| h.join().unwrap()).sum()
+    });
+    check_eq!((sold, left.into_inner()), (333, 1));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicU32</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">reserve</span><span class="p">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">AtomicU32</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">rest</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">seen</span><span class="p">.</span><span class="n">checked_sub</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="n">compare_exchange_weak</span><span class="p">(</span><span class="n">seen</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">actual</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::sync::atomic::{AtomicU32, Ordering};
+
+fn reserve(left: &amp;AtomicU32, n: u32) -&gt; bool {
+    let mut seen = left.load(Ordering::Relaxed);
+    loop {
+        let Some(rest) = seen.checked_sub(n) else {
+            return false;
+        };
+        match left.compare_exchange_weak(seen, rest, Ordering::Relaxed, Ordering::Relaxed) {
+            Ok(_) =&gt; return true,
+            Err(actual) =&gt; seen = actual,
+        }
+    }
+}</textarea></div><ul>
+<li><strong>L6–L8</strong> Too few seats: leave without having written anything. The starter subtracted first and asked later, so the number wrapped around to four billion.</li>
+<li><strong>L9</strong> Commit only if the number is still the one we decided on.</li>
+<li><strong>L11</strong> Another buyer came first. Decide again with the new number.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="0"><h2 id="29-3-ordering-why-other-threads-see-things-late"><a class="anchor" href="#29-3-ordering-why-other-threads-see-things-late">#</a>29.3 Ordering: why other threads see things late</h2><div class="sec-meta">about 21 min</div>
+<p>Two mechanisms change the order of memory accesses. The <strong><button type="button" class="gl" data-g="compiler">compiler</button></strong> <button type="button" class="gl" data-g="move">moves</button> loads and stores when a single thread can't tell the difference. The <strong>processor</strong> does too: a store first goes into a private <em><button type="button" class="gl" data-g="store-buffer">store buffer</button></em> and reaches the shared cache a little later, while the core is already loading something else.</p>
+<p>Within one thread you never notice. Across threads you do. So Rust lets you say which order matters, with a rule called <strong><button type="button" class="gl" data-g="happens-before">happens-before</button></strong>:</p>
+<blockquote>
+<p>If a load with <strong>Acquire</strong> reads a value that was written by a store with <strong>Release</strong>, then everything the writing thread did <em>before</em> the store is visible to the reading thread <em>after</em> the load.</p>
+</blockquote>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicBool</span><span class="p">,</span><span class="w"> </span><span class="n">AtomicU64</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">static</span><span class="w"> </span><span class="n">DATA</span><span class="p">:</span><span class="w"> </span><span class="nc">AtomicU64</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AtomicU64</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="k">static</span><span class="w"> </span><span class="n">READY</span><span class="p">:</span><span class="w"> </span><span class="nc">AtomicBool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AtomicBool</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">thread</span><span class="p">::</span><span class="n">scope</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">spawn</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">DATA</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span><span class="w">         </span><span class="c1">// 1. prepare</span>
+</span><span class="ln"><span class="w">            </span><span class="n">READY</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Release</span><span class="p">);</span><span class="w">      </span><span class="c1">// 2. publish everything above</span>
+</span><span class="ln"><span class="w">        </span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">spawn</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">while</span><span class="w"> </span><span class="o">!</span><span class="n">READY</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Acquire</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">     </span><span class="c1">// 3. see the flag, and all that came before it</span>
+</span><span class="ln"><span class="w">                </span><span class="n">thread</span><span class="p">::</span><span class="n">yield_now</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">DATA</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">));</span><span class="w">   </span><span class="c1">// 4. guaranteed to be 42</span>
+</span><span class="ln"><span class="w">        </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="p">});</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::thread;
+
+static DATA: AtomicU64 = AtomicU64::new(0);
+static READY: AtomicBool = AtomicBool::new(false);
+
+fn main() {
+    thread::scope(|s| {
+        s.spawn(|| {
+            DATA.store(42, Ordering::Relaxed);         // 1. prepare
+            READY.store(true, Ordering::Release);      // 2. publish everything above
+        });
+        s.spawn(|| {
+            while !READY.load(Ordering::Acquire) {     // 3. see the flag, and all that came before it
+                thread::yield_now();
+            }
+            println!(&quot;{}&quot;, DATA.load(Ordering::Relaxed));   // 4. guaranteed to be 42
+        });
+    });
+}</textarea></div>
+<p>Think of Release as <em>sealing an envelope</em> and Acquire as <em>opening it</em>. They work only as a pair, and only on the same variable. With <code>Relaxed</code> in steps 2 and 3, the program would be allowed to print 0, and on a phone with an ARM processor it sometimes would.</p>
+<table>
+<thead>
+<tr>
+<th>Ordering</th>
+<th>Use it for</th>
+<th>Promise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Relaxed</code></td>
+<td>counters, statistics, unique numbers</td>
+<td>this one variable is consistent; nothing about others</td>
+</tr>
+<tr>
+<td><code>Release</code> (store)</td>
+<td>publishing data, unlocking</td>
+<td>what came before is included</td>
+</tr>
+<tr>
+<td><code>Acquire</code> (load)</td>
+<td>receiving data, locking</td>
+<td>what was published is visible</td>
+</tr>
+<tr>
+<td><code>AcqRel</code></td>
+<td><code>fetch_…</code> and swaps that do both</td>
+<td>both</td>
+</tr>
+<tr>
+<td><code>SeqCst</code></td>
+<td>several variables whose <em>global</em> order matters</td>
+<td>all SeqCst operations have one order that everybody agrees on</td>
+</tr>
+</tbody>
+</table>
+<p><code>spawn</code> and <code>join</code>, locking and unlocking, and sending and receiving on a channel all create the same happens-before relation. That's why you never had to think about it in Module 20.</p>
+<div class="quiz" data-qid="29-atomics-and-memory-ordering-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A thread writes a big table and then sets <code>READY</code> with <code>Relaxed</code>. A reader loads <code>READY</code> with <code>Acquire</code>, sees <code>true</code>, and reads the table. Is that enough?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="29-atomics-and-memory-ordering-q2"><span class="opt-text">Yes, Acquire makes everything visible</span></label><label class="opt" data-correct="1"><input type="radio" name="29-atomics-and-memory-ordering-q2"><span class="opt-text">No. Without a Release store there's nothing for the Acquire load to pair with</span></label><label class="opt" data-correct="0"><input type="radio" name="29-atomics-and-memory-ordering-q2"><span class="opt-text">Yes, on every 64-bit processor</span></label><label class="opt" data-correct="0"><input type="radio" name="29-atomics-and-memory-ordering-q2"><span class="opt-text">No, both must be SeqCst</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>An envelope nobody has sealed can't be opened safely. The pair does the work, not either half.</p></div></div>
+<div class="quiz" data-qid="29-atomics-and-memory-ordering-q3" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>For which uses is <code>Relaxed</code> sufficient?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="29-atomics-and-memory-ordering-q3"><span class="opt-text">Counting how many requests were served, read after all threads have been joined</span></label><label class="opt" data-correct="1"><input type="checkbox" name="29-atomics-and-memory-ordering-q3"><span class="opt-text">Handing out unique IDs with <code>fetch_add</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="29-atomics-and-memory-ordering-q3"><span class="opt-text">A flag that says "the buffer is filled, you may read it"</span></label><label class="opt" data-correct="0"><input type="checkbox" name="29-atomics-and-memory-ordering-q3"><span class="opt-text">The state of a lock</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A counter is about one variable. A flag or a lock is about <em>other</em> data, and that's what Release and Acquire are for.</p></div></div>
+<div class="exercise" data-eid="29-atomics-and-memory-ordering-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Publish through a pointer-sized index</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p><code>Board</code> holds messages in a fixed <button type="button" class="gl" data-g="array">array</button> and a counter <code>ready</code> of how many are valid. One thread appends, others read. The starter has the right steps in the wrong order. Fix <code>post</code> and <code>read</code>, with the weakest sufficient orderings. (The test can't detect a wrong <em>ordering</em> on every processor, but it does detect the wrong <em>sequence</em>.)</p></div><textarea class="ex-starter" hidden>use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+
+struct Board { slots: [AtomicU64; 64], ready: AtomicUsize }
+
+impl Board {
+    fn new() -&gt; Self { Board { slots: [const { AtomicU64::new(0) }; 64], ready: AtomicUsize::new(0) } }
+    fn post(&amp;self, msg: u64) {
+        let n = self.ready.fetch_add(1, Ordering::Relaxed);
+        std::thread::yield_now();
+        self.slots[n].store(msg, Ordering::Relaxed);
+    }
+    fn read(&amp;self) -&gt; Vec&lt;u64&gt; {
+        let n = self.slots.len();
+        self.slots[..n].iter().map(|s| s.load(Ordering::Relaxed)).collect()
+    }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let b = Board::new();
+    check_eq!(b.read(), Vec::&lt;u64&gt;::new());
+    b.post(7);
+    check_eq!(b.read(), vec![7]);
+    let b = Board::new();
+    let bad = std::thread::scope(|s| {
+        s.spawn(|| for i in 1..=64 { b.post(i); std::thread::yield_now(); });
+        s.spawn(|| (0..2000).filter(|_| b.read().contains(&amp;0)).count()).join().unwrap()
+    });
+    check_eq!(bad, 0);
+    check_eq!(b.read(), (1..=64).collect::&lt;Vec&lt;u64&gt;&gt;());
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(b.read(), Vec::&lt;u64&gt;::new());</code></li><li><code>check_eq!(b.read(), vec![7]);</code></li><li><code>check_eq!(bad, 0);</code></li><li><code>check_eq!(b.read(), (1..=64).collect::&lt;Vec&lt;u64&gt;&gt;());</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Board</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="p">::</span><span class="n">new</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="mi">7</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">7</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Board</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">::</span><span class="n">scope</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">spawn</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">..=</span><span class="mi">64</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="n">i</span><span class="p">);</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">::</span><span class="n">yield_now</span><span class="p">();</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">spawn</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="mi">2000</span><span class="p">).</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">read</span><span class="p">().</span><span class="n">contains</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">0</span><span class="p">)).</span><span class="n">count</span><span class="p">()).</span><span class="n">join</span><span class="p">().</span><span class="n">unwrap</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">bad</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="o">..=</span><span class="mi">64</span><span class="p">).</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let b = Board::new();
+    check_eq!(b.read(), Vec::&lt;u64&gt;::new());
+    b.post(7);
+    check_eq!(b.read(), vec![7]);
+    let b = Board::new();
+    let bad = std::thread::scope(|s| {
+        s.spawn(|| for i in 1..=64 { b.post(i); std::thread::yield_now(); });
+        s.spawn(|| (0..2000).filter(|_| b.read().contains(&amp;0)).count()).join().unwrap()
+    });
+    check_eq!(bad, 0);
+    check_eq!(b.read(), (1..=64).collect::&lt;Vec&lt;u64&gt;&gt;());
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicU64</span><span class="p">,</span><span class="w"> </span><span class="n">AtomicUsize</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Board</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">slots</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="n">AtomicU64</span><span class="p">;</span><span class="w"> </span><span class="mi">64</span><span class="p">],</span><span class="w"> </span><span class="n">ready</span><span class="p">:</span><span class="w"> </span><span class="nc">AtomicUsize</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Board</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Board</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">slots</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">AtomicU64</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">};</span><span class="w"> </span><span class="mi">64</span><span class="p">],</span><span class="w"> </span><span class="n">ready</span><span class="p">:</span><span class="w"> </span><span class="nc">AtomicUsize</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">ready</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">slots</span><span class="p">[</span><span class="n">n</span><span class="p">].</span><span class="n">store</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">ready</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Release</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">ready</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Acquire</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">slots</span><span class="p">[</span><span class="o">..</span><span class="n">n</span><span class="p">].</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">)).</span><span class="n">collect</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+
+struct Board { slots: [AtomicU64; 64], ready: AtomicUsize }
+
+impl Board {
+    fn new() -&gt; Self { Board { slots: [const { AtomicU64::new(0) }; 64], ready: AtomicUsize::new(0) } }
+    fn post(&amp;self, msg: u64) {
+        let n = self.ready.load(Ordering::Relaxed);
+        self.slots[n].store(msg, Ordering::Relaxed);
+        self.ready.store(n + 1, Ordering::Release);
+    }
+    fn read(&amp;self) -&gt; Vec&lt;u64&gt; {
+        let n = self.ready.load(Ordering::Acquire);
+        self.slots[..n].iter().map(|s| s.load(Ordering::Relaxed)).collect()
+    }
+}</textarea></div><ul>
+<li><strong>L8</strong> There's only one writer, so nobody else changes <code>ready</code>, and <code>Relaxed</code> is enough to read our own number.</li>
+<li><strong>L9</strong> Write the message <em>before</em> announcing it.</li>
+<li><strong>L10</strong> Release: the message travels with the announcement.</li>
+<li><strong>L13</strong> Acquire: every slot below <code>n</code> is now certain to be filled.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="1"><h2 id="29-4-what-the-processor-does"><a class="anchor" href="#29-4-what-the-processor-does">#</a>29.4 What the processor does</h2><div class="sec-meta">about 2 min · <span class="second">second reading</span></div>
+<p>You don't need assembly to use atomics, but it explains their cost. This is what the usual operations become:</p>
+<table>
+<thead>
+<tr>
+<th>Rust</th>
+<th>x86-64</th>
+<th>ARM64</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>load(Relaxed)</code></td>
+<td><code>mov</code></td>
+<td><code>ldr</code></td>
+</tr>
+<tr>
+<td><code>load(Acquire)</code></td>
+<td><code>mov</code></td>
+<td><code>ldar</code> or <code>ldapr</code></td>
+</tr>
+<tr>
+<td><code>store(Relaxed)</code></td>
+<td><code>mov</code></td>
+<td><code>str</code></td>
+</tr>
+<tr>
+<td><code>store(Release)</code></td>
+<td><code>mov</code></td>
+<td><code>stlr</code></td>
+</tr>
+<tr>
+<td><code>store(SeqCst)</code></td>
+<td><code>xchg</code></td>
+<td><code>stlr</code></td>
+</tr>
+<tr>
+<td><code>fetch_add(…)</code></td>
+<td><code>lock xadd</code> (or <code>lock add</code>)</td>
+<td><code>ldadd</code>, or an <code>ldxr</code>/<code>stxr</code> loop</td>
+</tr>
+<tr>
+<td><code>compare_exchange</code></td>
+<td><code>lock cmpxchg</code></td>
+<td><code>cas</code>, or an <code>ldxr</code>/<code>stxr</code> loop</td>
+</tr>
+</tbody>
+</table>
+<p>Two lessons follow:</p>
+<ul>
+<li><strong>x86-64 forgives.</strong> Ordinary loads and stores already have Acquire and Release behaviour there. Code with a wrong <code>Relaxed</code> can pass every test on a PC and fail on a phone or an ARM server. (The compiler may still reorder it on the PC.)</li>
+<li><strong>The expensive part is moving the <button type="button" class="gl" data-g="cache-line">cache line</button>,</strong> not the instruction. An uncontended <code>fetch_add</code> takes a few nanoseconds. When several cores fight over it, it can take a hundred.</li>
+</ul>
+<p><strong><button type="button" class="gl" data-g="fence">Fences</button>.</strong> <code>fence(Release)</code> before a relaxed store has the effect of a Release store, for <em>all</em> later stores. It's useful when one barrier serves many variables. <code>fence(SeqCst)</code> is the only tool that also stops a store from being delayed past a later load: the "store buffering" case, which you'll meet in the project.</p>
+<div class="quiz" data-qid="29-atomics-and-memory-ordering-q4" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Your lock-free queue passes a week of tests on an x86-64 laptop. What have you shown about ARM64?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="29-atomics-and-memory-ordering-q4"><span class="opt-text">It's correct there, because Rust hides the differences</span></label><label class="opt" data-correct="1"><input type="radio" name="29-atomics-and-memory-ordering-q4"><span class="opt-text">Nothing: x86-64 hides exactly the mistakes that ARM64 reveals</span></label><label class="opt" data-correct="0"><input type="radio" name="29-atomics-and-memory-ordering-q4"><span class="opt-text">It works, but more slowly</span></label><label class="opt" data-correct="0"><input type="radio" name="29-atomics-and-memory-ordering-q4"><span class="opt-text">It can't be compiled there</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Use a tool that explores the reorderings: Miri simulates some, and the <code>loom</code> crate tries all interleavings of a small test.</p></div></div>
+</section><section class="msec" data-second="1"><h2 id="29-5-caches-when-sharing-nothing-is-still-sharing"><a class="anchor" href="#29-5-caches-when-sharing-nothing-is-still-sharing">#</a>29.5 Caches: when sharing nothing is still sharing</h2><div class="sec-meta">about 17 min · <span class="second">second reading</span></div>
+<p>Cores exchange memory in <strong>cache lines</strong>, usually 64 <button type="button" class="gl" data-g="byte">bytes</button>. Only one core at a time may write a line. If two threads update two <em>different</em> variables that happen to be in the same line, the line bounces between the cores as if they were sharing. That's <strong><button type="button" class="gl" data-g="false-sharing">false sharing</button></strong>: correct, but slow.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicU64</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">time</span><span class="p">::</span><span class="n">Instant</span><span class="p">;</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[repr(align(64))]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Padded</span><span class="p">(</span><span class="n">AtomicU64</span><span class="p">);</span><span class="w">                  </span><span class="c1">// alone in its cache line</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">time</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">AtomicU64</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">AtomicU64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u128</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Instant</span><span class="p">::</span><span class="n">now</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">thread</span><span class="p">::</span><span class="n">scope</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">s</span><span class="p">.</span><span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">3_000_000</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">fetch_add</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">start</span><span class="p">.</span><span class="n">elapsed</span><span class="p">().</span><span class="n">as_micros</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">near</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">AtomicU64</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">AtomicU64</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">)];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">far</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">Padded</span><span class="p">(</span><span class="n">AtomicU64</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span><span class="w"> </span><span class="n">Padded</span><span class="p">(</span><span class="n">AtomicU64</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">))];</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"same line:  {} µs"</span><span class="p">,</span><span class="w"> </span><span class="n">time</span><span class="p">(</span><span class="o">&amp;</span><span class="n">near</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="o">&amp;</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">]));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"own lines:  {} µs"</span><span class="p">,</span><span class="w"> </span><span class="n">time</span><span class="p">(</span><span class="o">&amp;</span><span class="n">far</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">far</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"sizes: {} and {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="n">size_of_val</span><span class="p">(</span><span class="o">&amp;</span><span class="n">near</span><span class="p">),</span><span class="w"> </span><span class="n">size_of_val</span><span class="p">(</span><span class="o">&amp;</span><span class="n">far</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
+use std::thread;
+
+#[repr(align(64))]
+struct Padded(AtomicU64);                  // alone in its cache line
+
+fn time(a: &amp;AtomicU64, b: &amp;AtomicU64) -&gt; u128 {
+    let start = Instant::now();
+    thread::scope(|s| {
+        for x in [a, b] {
+            s.spawn(move || for _ in 0..3_000_000 { x.fetch_add(1, Ordering::Relaxed); });
+        }
+    });
+    start.elapsed().as_micros()
+}
+
+fn main() {
+    let near = [AtomicU64::new(0), AtomicU64::new(0)];
+    let far = [Padded(AtomicU64::new(0)), Padded(AtomicU64::new(0))];
+    println!(&quot;same line:  {} µs&quot;, time(&amp;near[0], &amp;near[1]));
+    println!(&quot;own lines:  {} µs&quot;, time(&amp;far[0].0, &amp;far[1].0));
+    println!(&quot;sizes: {} and {} bytes&quot;, size_of_val(&amp;near), size_of_val(&amp;far));
+}</textarea></div>
+<p>The times depend on the machine. With two real cores, the first is usually several times larger. (With a single core, there's no difference.)</p>
+<p><strong>Rules for fast shared state:</strong></p>
+<ol>
+<li>Share less. Let each thread count for itself, and add up at the end.</li>
+<li>Reading is cheap: many cores can hold a copy of a line that nobody writes.</li>
+<li>Keep data that's <em>written by different threads</em> apart (<code>#[repr(align(64))]</code>, or 128 on some processors), and data that's <em>used together</em> close.</li>
+</ol>
+<div class="exercise" data-eid="29-atomics-and-memory-ordering-ex3"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A counter split into shards</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Build <code>Sharded</code>: 8 padded counters. <code>add(thread_no, n)</code> adds to counter <code>thread_no % 8</code>, and <code>sum()</code> returns the total. <code>Shard</code> must take up exactly 64 bytes.</p></div><textarea class="ex-starter" hidden>use std::sync::atomic::{AtomicU64, Ordering};
+
+struct Shard(AtomicU64);
+struct Sharded([Shard; 8]);
+
+impl Sharded {
+    fn new() -&gt; Self { Sharded([const { Shard(AtomicU64::new(0)) }; 8]) }
+    fn add(&amp;self, thread_no: usize, n: u64) { self.0[thread_no].0.fetch_add(n, Ordering::Relaxed); }
+    fn sum(&amp;self) -&gt; u64 { self.0[0].0.load(Ordering::Relaxed) }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(size_of::&lt;Shard&gt;(), 64);
+    check_eq!(align_of::&lt;Shard&gt;(), 64);
+    let c = Sharded::new();
+    std::thread::scope(|s| for t in 0..12usize { let c = &amp;c; s.spawn(move || for _ in 0..1000 { c.add(t, 2); }); });
+    check_eq!(c.sum(), 24_000);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 3 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(size_of::&lt;Shard&gt;(), 64);</code></li><li><code>check_eq!(align_of::&lt;Shard&gt;(), 64);</code></li><li><code>check_eq!(c.sum(), 24_000);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="n">Shard</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="mi">64</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">align_of</span><span class="p">::</span><span class="o">&lt;</span><span class="n">Shard</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="mi">64</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sharded</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">::</span><span class="n">scope</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">12</span><span class="k">usize</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">c</span><span class="p">;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">1000</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span><span class="w"> </span><span class="p">});</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">c</span><span class="p">.</span><span class="n">sum</span><span class="p">(),</span><span class="w"> </span><span class="mi">24_000</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(size_of::&lt;Shard&gt;(), 64);
+    check_eq!(align_of::&lt;Shard&gt;(), 64);
+    let c = Sharded::new();
+    std::thread::scope(|s| for t in 0..12usize { let c = &amp;c; s.spawn(move || for _ in 0..1000 { c.add(t, 2); }); });
+    check_eq!(c.sum(), 24_000);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicU64</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[repr(align(64))]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Shard</span><span class="p">(</span><span class="n">AtomicU64</span><span class="p">);</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Sharded</span><span class="p">([</span><span class="n">Shard</span><span class="p">;</span><span class="w"> </span><span class="mi">8</span><span class="p">]);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Sharded</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Sharded</span><span class="p">([</span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Shard</span><span class="p">(</span><span class="n">AtomicU64</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="p">};</span><span class="w"> </span><span class="mi">8</span><span class="p">])</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">thread_no</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="mi">0</span><span class="p">[</span><span class="n">thread_no</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">8</span><span class="p">].</span><span class="mf">0.</span><span class="n">fetch_add</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="mf">0.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="mf">0.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">)).</span><span class="n">sum</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::sync::atomic::{AtomicU64, Ordering};
+
+#[repr(align(64))]
+struct Shard(AtomicU64);
+struct Sharded([Shard; 8]);
+
+impl Sharded {
+    fn new() -&gt; Self { Sharded([const { Shard(AtomicU64::new(0)) }; 8]) }
+    fn add(&amp;self, thread_no: usize, n: u64) { self.0[thread_no % 8].0.fetch_add(n, Ordering::Relaxed); }
+    fn sum(&amp;self) -&gt; u64 { self.0.iter().map(|s| s.0.load(Ordering::Relaxed)).sum() }
+}</textarea></div><ul>
+<li><strong>L3</strong> The <button type="button" class="gl" data-g="alignment">alignment</button> also rounds up the size, so neighbours in the array never share a line.</li>
+<li><strong>L9</strong> More threads than shards is fine: they share, but rarely the same one.</li>
+<li><strong>L10</strong> The sum isn't a snapshot of one instant while others are still adding. For statistics, that's acceptable.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="0"><h2 id="this-module-on-one-page"><a class="anchor" href="#this-module-on-one-page">#</a>This module on one page</h2><div class="sec-meta">about 1 min</div>
+<ul>
+<li>A load followed by a store isn't atomic, even if each of them is.</li>
+<li><code>fetch_…</code> returns the old value. Everything else can be built from a compare-exchange loop.</li>
+<li>Release publishes, Acquire receives. They work as a pair on one variable.</li>
+<li><code>Relaxed</code> is for a value that stands alone.</li>
+<li>x86-64 hides ordering mistakes, ARM64 shows them.</li>
+<li>Contention is expensive because the cache line has to travel.</li>
+</ul>
+<p><strong>Common mistakes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if a.load() == 0 { a.store(1) }</code></td>
+<td><code>compare_exchange(0, 1, …)</code></td>
+</tr>
+<tr>
+<td><code>SeqCst</code> everywhere "to be safe"</td>
+<td>find the pairs; if you can't, use a <code>Mutex</code></td>
+</tr>
+<tr>
+<td>Counters of different threads in one array</td>
+<td>pad them to a cache line</td>
+</tr>
+</tbody>
+</table>
+</section><section class="msec" data-second="0"><h2 id="module-project-every-possible-outcome"><a class="anchor" href="#module-project-every-possible-outcome">#</a>Module project: every possible outcome</h2><div class="sec-meta">about 9 min</div>
+<p><strong>Goal.</strong> Tests run a program <em>once</em>. This project runs it in <strong>every possible way</strong>. Write an explorer for tiny two-thread programs of stores, loads and fences. It searches all interleavings under three memory models: <strong>sequential</strong> (stores take effect at once), <strong>store buffer</strong> (each thread's stores wait in a queue and arrive in order, as on x86-64), and <strong>unordered stores</strong> (stores to different addresses may arrive in any order, one of the freedoms that ARM64 has). Which results are possible in which model, and what does a fence change?</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">collections</span><span class="p">::{</span><span class="n">BTreeSet</span><span class="p">,</span><span class="w"> </span><span class="n">HashSet</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Clone, Copy)]</span>
+</span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="nc">Op</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Store</span><span class="p">(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="kt">u8</span><span class="p">),</span><span class="w"> </span><span class="n">Load</span><span class="p">(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">),</span><span class="w"> </span><span class="n">Fence</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Clone, Copy, PartialEq)]</span>
+</span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="nc">Model</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Sequential</span><span class="p">,</span><span class="w"> </span><span class="n">StoreBuffer</span><span class="p">,</span><span class="w"> </span><span class="n">UnorderedStores</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Clone, PartialEq, Eq, Hash)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">State</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">pc</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">usize</span><span class="p">;</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span>
+</span><span class="ln"><span class="w">    </span><span class="n">memory</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span>
+</span><span class="ln"><span class="w">    </span><span class="n">regs</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span>
+</span><span class="ln"><span class="w">    </span><span class="n">buffers</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="kt">u8</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">threads</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="n">Op</span><span class="p">];</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="n">model</span><span class="p">:</span><span class="w"> </span><span class="nc">Model</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">BTreeSet</span><span class="o">&lt;</span><span class="p">[</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">2</span><span class="p">]</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">pc</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">memory</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">regs</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">buffers</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="fm">vec!</span><span class="p">[],</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[]]</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HashSet</span><span class="p">::</span><span class="n">from</span><span class="p">([</span><span class="n">start</span><span class="p">.</span><span class="n">clone</span><span class="p">()]);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">todo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="n">start</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BTreeSet</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">todo</span><span class="p">.</span><span class="n">pop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">2</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">next</span><span class="p">.</span><span class="n">extend</span><span class="p">(</span><span class="n">run_one</span><span class="p">(</span><span class="o">&amp;</span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">threads</span><span class="p">[</span><span class="n">t</span><span class="p">],</span><span class="w"> </span><span class="n">model</span><span class="p">));</span>
+</span><span class="ln"><span class="w">            </span><span class="n">next</span><span class="p">.</span><span class="n">extend</span><span class="p">(</span><span class="n">flush_one</span><span class="p">(</span><span class="o">&amp;</span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">model</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">next</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">results</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">state</span><span class="p">.</span><span class="n">regs</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">seen</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">clone</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="n">todo</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">results</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">run_one</span><span class="p">(</span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">State</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">program</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="n">Op</span><span class="p">],</span><span class="w"> </span><span class="n">model</span><span class="p">:</span><span class="w"> </span><span class="nc">Model</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">op</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">program</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">state</span><span class="p">.</span><span class="n">pc</span><span class="p">[</span><span class="n">t</span><span class="p">])</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">state</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">pc</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">op</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Op</span><span class="p">::</span><span class="n">Store</span><span class="p">(</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Model</span><span class="p">::</span><span class="n">Sequential</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">memory</span><span class="p">[</span><span class="n">addr</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Op</span><span class="p">::</span><span class="n">Store</span><span class="p">(</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">buffers</span><span class="p">[</span><span class="n">t</span><span class="p">].</span><span class="n">push</span><span class="p">((</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Op</span><span class="p">::</span><span class="n">Load</span><span class="p">(</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">reg</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">own</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">buffers</span><span class="p">[</span><span class="n">t</span><span class="p">].</span><span class="n">iter</span><span class="p">().</span><span class="n">rev</span><span class="p">().</span><span class="n">find</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="o">*</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">addr</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">s</span><span class="p">.</span><span class="n">regs</span><span class="p">[</span><span class="n">reg</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">own</span><span class="p">.</span><span class="n">map_or</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">memory</span><span class="p">[</span><span class="n">addr</span><span class="p">],</span><span class="w"> </span><span class="o">|</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="o">*</span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Op</span><span class="p">::</span><span class="n">Fence</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">buffers</span><span class="p">[</span><span class="n">t</span><span class="p">].</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Op</span><span class="p">::</span><span class="n">Fence</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">flush_one</span><span class="p">(</span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">State</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">model</span><span class="p">:</span><span class="w"> </span><span class="nc">Model</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">buffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">state</span><span class="p">.</span><span class="n">buffers</span><span class="p">[</span><span class="n">t</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">candidates</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Model</span><span class="p">::</span><span class="n">UnorderedStores</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">buffer</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">buffer</span><span class="p">.</span><span class="n">len</span><span class="p">().</span><span class="n">min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="n">candidates</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">filter</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">i</span><span class="o">|</span><span class="w"> </span><span class="n">buffer</span><span class="p">[</span><span class="o">..</span><span class="n">i</span><span class="p">].</span><span class="n">iter</span><span class="p">().</span><span class="n">all</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="o">*</span><span class="n">a</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">buffer</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="mi">0</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">i</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">state</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">buffers</span><span class="p">[</span><span class="n">t</span><span class="p">].</span><span class="n">remove</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">s</span><span class="p">.</span><span class="n">memory</span><span class="p">[</span><span class="n">addr</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="n">s</span>
+</span><span class="ln"><span class="w">        </span><span class="p">})</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">collect</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">use</span><span class="w"> </span><span class="n">Op</span><span class="p">::</span><span class="o">*</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">X</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Y</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">tests</span><span class="p">:</span><span class="w"> </span><span class="p">[(</span><span class="o">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="n">Op</span><span class="p">];</span><span class="w"> </span><span class="mi">2</span><span class="p">]);</span><span class="w"> </span><span class="mi">4</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="s">"store buffering"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="n">Store</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">Load</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)],</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="n">Store</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">Load</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)]]),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="s">"  with fences"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="n">Store</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">Fence</span><span class="p">,</span><span class="w"> </span><span class="n">Load</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)],</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="n">Store</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">Fence</span><span class="p">,</span><span class="w"> </span><span class="n">Load</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)]]),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="s">"message passing"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="n">Store</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">Store</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)],</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="n">Load</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">Load</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)]]),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="s">"  with a fence"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="n">Store</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">Fence</span><span class="p">,</span><span class="w"> </span><span class="n">Store</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)],</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="n">Load</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">Load</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)]]),</span>
+</span><span class="ln"><span class="w">    </span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:&lt;17}{:&lt;24}{:&lt;24}unordered stores"</span><span class="p">,</span><span class="w"> </span><span class="s">"(r0, r1)"</span><span class="p">,</span><span class="w"> </span><span class="s">"sequential"</span><span class="p">,</span><span class="w"> </span><span class="s">"store buffer"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">threads</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">tests</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">print!</span><span class="p">(</span><span class="s">"{name:&lt;17}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="n">Model</span><span class="p">::</span><span class="n">Sequential</span><span class="p">,</span><span class="w"> </span><span class="n">Model</span><span class="p">::</span><span class="n">StoreBuffer</span><span class="p">,</span><span class="w"> </span><span class="n">Model</span><span class="p">::</span><span class="n">UnorderedStores</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">explore</span><span class="p">(</span><span class="n">threads</span><span class="p">,</span><span class="w"> </span><span class="n">model</span><span class="p">).</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="p">[</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">]</span><span class="o">|</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{a}{b}"</span><span class="p">)).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="fm">print!</span><span class="p">(</span><span class="s">"{:&lt;24}"</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="s">" "</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::collections::{BTreeSet, HashSet};
+
+#[derive(Clone, Copy)]
+enum Op { Store(usize, u8), Load(usize, usize), Fence }
+
+#[derive(Clone, Copy, PartialEq)]
+enum Model { Sequential, StoreBuffer, UnorderedStores }
+
+#[derive(Clone, PartialEq, Eq, Hash)]
+struct State {
+    pc: [usize; 2],
+    memory: [u8; 2],
+    regs: [u8; 2],
+    buffers: [Vec&lt;(usize, u8)&gt;; 2],
+}
+
+fn explore(threads: [&amp;[Op]; 2], model: Model) -&gt; BTreeSet&lt;[u8; 2]&gt; {
+    let start = State { pc: [0, 0], memory: [0, 0], regs: [0, 0], buffers: [vec![], vec![]] };
+    let mut seen = HashSet::from([start.clone()]);
+    let mut todo = vec![start];
+    let mut results = BTreeSet::new();
+
+    while let Some(state) = todo.pop() {
+        let mut next = Vec::new();
+        for t in 0..2 {
+            next.extend(run_one(&amp;state, t, threads[t], model));
+            next.extend(flush_one(&amp;state, t, model));
+        }
+        if next.is_empty() {
+            results.insert(state.regs);
+        }
+        for s in next {
+            if seen.insert(s.clone()) {
+                todo.push(s);
+            }
+        }
+    }
+    results
+}
+
+fn run_one(state: &amp;State, t: usize, program: &amp;[Op], model: Model) -&gt; Option&lt;State&gt; {
+    let op = *program.get(state.pc[t])?;
+    let mut s = state.clone();
+    s.pc[t] += 1;
+    match op {
+        Op::Store(addr, value) if model == Model::Sequential =&gt; s.memory[addr] = value,
+        Op::Store(addr, value) =&gt; s.buffers[t].push((addr, value)),
+        Op::Load(addr, reg) =&gt; {
+            let own = s.buffers[t].iter().rev().find(|(a, _)| *a == addr);
+            s.regs[reg] = own.map_or(s.memory[addr], |(_, v)| *v);
+        }
+        Op::Fence if !s.buffers[t].is_empty() =&gt; return None,
+        Op::Fence =&gt; {}
+    }
+    Some(s)
+}
+
+fn flush_one(state: &amp;State, t: usize, model: Model) -&gt; Vec&lt;State&gt; {
+    let buffer = &amp;state.buffers[t];
+    let candidates = if model == Model::UnorderedStores { buffer.len() } else { buffer.len().min(1) };
+    (0..candidates)
+        .filter(|&amp;i| buffer[..i].iter().all(|(a, _)| *a != buffer[i].0))
+        .map(|i| {
+            let mut s = state.clone();
+            let (addr, value) = s.buffers[t].remove(i);
+            s.memory[addr] = value;
+            s
+        })
+        .collect()
+}
+
+fn main() {
+    use Op::*;
+    const X: usize = 0;
+    const Y: usize = 1;
+    let tests: [(&amp;str, [&amp;[Op]; 2]); 4] = [
+        (&quot;store buffering&quot;, [&amp;[Store(X, 1), Load(Y, 0)], &amp;[Store(Y, 1), Load(X, 1)]]),
+        (&quot;  with fences&quot;, [&amp;[Store(X, 1), Fence, Load(Y, 0)], &amp;[Store(Y, 1), Fence, Load(X, 1)]]),
+        (&quot;message passing&quot;, [&amp;[Store(X, 1), Store(Y, 1)], &amp;[Load(Y, 0), Load(X, 1)]]),
+        (&quot;  with a fence&quot;, [&amp;[Store(X, 1), Fence, Store(Y, 1)], &amp;[Load(Y, 0), Load(X, 1)]]),
+    ];
+    println!(&quot;{:&lt;17}{:&lt;24}{:&lt;24}unordered stores&quot;, &quot;(r0, r1)&quot;, &quot;sequential&quot;, &quot;store buffer&quot;);
+    for (name, threads) in tests {
+        print!(&quot;{name:&lt;17}&quot;);
+        for model in [Model::Sequential, Model::StoreBuffer, Model::UnorderedStores] {
+            let text: Vec&lt;String&gt; = explore(threads, model).iter().map(|[a, b]| format!(&quot;{a}{b}&quot;)).collect();
+            print!(&quot;{:&lt;24}&quot;, text.join(&quot; &quot;));
+        }
+        println!();
+    }
+}</textarea></div>
+<p>Output (each pair is r0 and r1 at the end):</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">(r0, r1)         sequential              store buffer            unordered stores
+</span><span class="ln">store buffering  01 10 11                00 01 10 11             00 01 10 11
+</span><span class="ln">  with fences    01 10 11                01 10 11                01 10 11
+</span><span class="ln">message passing  00 01 11                00 01 11                00 01 10 11
+</span><span class="ln">  with a fence   00 01 11                00 01 11                00 01 11
+</span></code></pre><textarea class="raw" hidden>(r0, r1)         sequential              store buffer            unordered stores
+store buffering  01 10 11                00 01 10 11             00 01 10 11
+  with fences    01 10 11                01 10 11                01 10 11
+message passing  00 01 11                00 01 11                00 01 10 11
+  with a fence   00 01 11                00 01 11                00 01 11</textarea></div>
+<p><strong>Reading the table.</strong></p>
+<ul>
+<li><strong>Store buffering.</strong> Each thread writes its own flag and then looks at the other's. In a sequential world at least one of them sees a 1. With a store buffer, <code>00</code> appears: both looked before either store had arrived. Real x86-64 processors do that. A fence between the store and the load removes it.</li>
+<li><strong>Message passing.</strong> Thread 0 writes the data (X) and then the flag (Y). <code>10</code> means "flag seen, data missing". It can't happen with an ordered <button type="button" class="gl" data-g="buffer">buffer</button>, so x86-64 is safe, but it does with unordered stores. A fence between the two stores (the job of Release) repairs it.</li>
+</ul>
+<p><strong>Line by line.</strong></p>
+<ul>
+<li><strong>L10–L15</strong> The complete state of the little machine: both program counters, memory, <button type="button" class="gl" data-g="register">registers</button>, and a buffer per thread.</li>
+<li><strong>L19–L20</strong> A search over all states, like the <button type="button" class="gl" data-g="graph">graph</button> search of Module 18. <code>seen</code> keeps each state from being explored twice.</li>
+<li><strong>L25–L28</strong> In every state, each thread may execute its next instruction, or one of its buffered stores may reach memory. All choices are followed.</li>
+<li><strong>L29–L31</strong> Nothing left to do: this is one possible final result.</li>
+<li><strong>L46</strong> In the sequential model, a store goes straight to memory.</li>
+<li><strong>L48–L51</strong> A load first looks into the thread's <em>own</em> buffer, newest entry first. A thread always sees its own writes.</li>
+<li><strong>L52</strong> A fence can't run until the buffer is empty.</li>
+<li><strong>L60–L62</strong> With an ordered buffer only the oldest entry may leave. With unordered stores any may, except that two stores to the same address keep their order.</li>
+</ul>
+<p><strong>Not modelled:</strong> ARM64 can also carry out <em>loads</em> early, so on real hardware the reader needs Acquire as well. Add that as an exercise: let a thread execute a load before an earlier load of a different address.</p></div></details>
+</section><section class="msec" data-second="0"><h2 id="five-books-one-chapter"><a class="anchor" href="#five-books-one-chapter">#</a>Five books, one chapter</h2><div class="sec-meta">about 1 min</div>
+<div class="mergebox"><div class="sc-h">What they agree on</div><p>Atomics are the ground floor of all sharing. Know the pair Release and Acquire, and use the higher floors whenever you can.</p><div class="sc-h">What each book adds</div><ul class="mergelist"><li><a href="../five-books.html#five-atomics"><b>Atomics and Locks</b></a> is the authority. Its chapters on atomics, ordering and the processor follow this very path, with measurements on both x86-64 and ARM64.<div class="chaps"><span class="chap" title="Atomics">Ch. 2 <span class="muted">→ 29.1, 29.2</span></span> <span class="chap" title="Memory Ordering">Ch. 3 <span class="muted">→ 29.3, 29.4</span></span> <span class="chap" title="Understanding the Processor">Ch. 7 <span class="muted">→ 29.4, 29.5</span></span></div></li><li><a href="../five-books.html#five-rustaceans"><b>Rust for Rustaceans</b></a> gives a compact account of the memory model and of how to test concurrent code, including <code>loom</code>.<div class="chaps"><span class="chap" title="Concurrency (and Parallelism)">Ch. 10 <span class="muted">→ 29.3</span></span></div></li><li><a href="../five-books.html#five-progrust"><b>Programming Rust</b></a> shows atomics as a small tool: a flag for cancelling work, and a global counter.<div class="chaps"><span class="chap" title="Concurrency">Ch. 19 <span class="muted">→ 29.1</span></span></div></li><li><a href="../five-books.html#five-trpl"><b>The Rust Book</b></a> only mentions that they exist, and recommends locks and channels. For most programs that's the right advice.<div class="chaps"><span class="chap" title="Fearless Concurrency">Ch. 16 <span class="muted">→ 29.1</span></span></div></li></ul><div class="sc-h">Where they differ</div><p><em>Atomics and Locks</em> argues that <code>SeqCst</code> is hardly ever the right answer. Other texts suggest it as a safe default. The first view is the more useful one: an ordering you can't explain is a bug you haven't found.</p><p class="small muted">"Ch. 3 → 5.1" means: topics of Chapter 3 of that book are taught in section 5.1 here.</p></div>
+<p><strong>Further reading on this topic</strong></p>
+<ul class="booklist"><li><a href="../bookshelf.html#nomicon"><b>The Rustonomicon</b></a> <span class="muted">the Rust project</span> <span class="pill free">free online</span><div>Atomics. The C++ memory model as Rust uses it</div></li><li><a href="../bookshelf.html#perfbook"><b>The Rust Performance Book</b></a> <span class="muted">Nicholas Nethercote</span> <span class="pill free">free online</span><div>Parallelism. When sharing is worth it at all</div></li></ul></section>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="29-atomics-and-memory-ordering">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="28-rust-in-practice.html">← 28. Rust in Practice</a><a class="next" href="30-build-your-own-locks.html">30. Build Your Own Locks, Channels and Arc →</a></nav>
+</article><footer class="fivefoot"><p><b>The five books behind this course</b></p><ol><li><a href="../five-books.html#five-trpl">The Rust Programming Language</a> <span class="muted">Steve Klabnik, Carol Nichols and Chris Krycho</span></li><li><a href="../five-books.html#five-progrust">Programming Rust</a> <span class="muted">Jim Blandy, Jason Orendorff and Leonora Tindall</span></li><li><a href="../five-books.html#five-rustaceans">Rust for Rustaceans</a> <span class="muted">Jon Gjengset</span></li><li><a href="../five-books.html#five-atomics">Rust Atomics and Locks</a> <span class="muted">Mara Bos</span></li><li><a href="../five-books.html#five-inaction">Rust in Action</a> <span class="muted">Tim McNamara</span></li></ol></footer></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<div id="glpop" class="glpop" role="tooltip" hidden></div>
+<script src="../assets/glossary.js?v=1f6781e953" defer></script>
+<script src="../assets/search-index.js?v=1f6781e953" defer></script>
+<script src="../assets/memviz.js?v=1f6781e953" defer></script>
+<script src="../assets/widgets.js?v=1f6781e953" defer></script>
+<script src="../assets/app.js?v=1f6781e953" defer></script>
+</body>
+</html>

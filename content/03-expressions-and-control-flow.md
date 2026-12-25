@@ -4,9 +4,19 @@ part: Part I · Foundations
 focus: ★☆☆ Beginner
 time: 8 h
 summary: Rust is an expression language - blocks, if and match all produce values. Statements versus expressions; if/else as an expression; the three loops (loop, while, for), loop labels and break-with-value; ranges and iterating over arrays; and a first look at match, with literal, range and multiple patterns, guards and exhaustiveness checking. Project: Conway's Game of Life on a fixed grid.
+tag: Decide and repeat: if, match and loops, all of which can produce a value.
+first: 1,2,3,4,6
 ---
 
 Most of Rust's control flow is built from **expressions**: pieces of code that produce a value. This module shows how that one idea simplifies everything from `if` to loops, and introduces `match`, the construct you'll use most in Rust.
+
+:::start
+plain: A program is a recipe. Some steps depend on a question ("is the dough sticky?"), and some repeat until something is true. In Rust, a step like this also hands back a result, which you can store straight away.
+can: use `if`, `match` and the three loops
+can: return a value from a block or a loop
+can: write a small complete game
+words: expression, statement, match expression, pattern matching, half-open range, iterator, loop label
+:::
 
 ## 3.1 Statements and expressions
 
@@ -521,6 +531,131 @@ fn main() {
 - **L26** The result of a valid numeral is positive, so the conversion is safe.
 :::
 
+## 3.6 A first complete program: the guessing game
+
+Nearly every Rust book has a guessing game, because it uses so much of the language in twenty lines: a loop, input, parsing, and a `match` on a comparison.
+
+`a.cmp(&b)` returns an **`Ordering`**, which is one of three values: `Less`, `Equal` or `Greater`. A `match` on it can't forget a case. The Playground has no keyboard input, so this version takes its guesses from a list:
+
+```rust
+use std::cmp::Ordering;
+
+fn main() {
+    let secret = 42;
+    let typed = ["50", "abc", "25", "42", "7"];     // what the player types
+    let mut tries = 0;
+
+    for line in typed {
+        let guess: i32 = match line.trim().parse() {
+            Ok(n) => n,
+            Err(_) => {
+                println!("{line:>4}: please type a number");
+                continue;
+            }
+        };
+        tries += 1;
+        match guess.cmp(&secret) {
+            Ordering::Less => println!("{guess:>4}: too small"),
+            Ordering::Greater => println!("{guess:>4}: too big"),
+            Ordering::Equal => {
+                println!("{guess:>4}: right, after {tries} tries");
+                break;
+            }
+        }
+    }
+}
+```
+
+Three details are worth a second look:
+
+- **The first `match` is an expression.** Its `Ok` arm gives `guess` a value. Its `Err` arm never gives one, because `continue` jumps away. The compiler accepts that.
+- **Wrong input isn't a crash.** `parse` returns a `Result`, and you must say what happens on failure (Module 10).
+- **`break` ends the loop**, so the last guess is never read.
+
+On your own machine, replace the list by reading lines from the keyboard:
+
+```rust norun
+use std::io;
+
+fn main() {
+    let mut line = String::new();
+    io::stdin().read_line(&mut line).expect("could not read the line");
+    println!("you typed {:?}", line.trim());     // trim removes the newline
+}
+```
+
+:::quiz single
+Why does the arm `Err(_) => { …; continue; }` not need to return an `i32`?
+- [ ] Rust fills in 0
+- [x] `continue` never produces a value: control jumps to the next round
+- [ ] The semicolon converts it
+- [ ] `match` arms may have different types
+> The type of `continue` is `!` ("never"), which fits wherever any type is expected.
+:::
+
+:::exercise Let the computer guess
+Now swap roles. Write `fn guesses(secret: u32) -> u32` that finds `secret` (between 1 and 100) by always guessing the middle of the remaining range, and returns how many guesses it took. Middle means `low + (high - low) / 2`.
+:::hint Hint
+Too small: the answer is above the guess, so `low = guess + 1`. Too big: `high = guess - 1`.
+:::
+```rust starter
+fn guesses(secret: u32) -> u32 {
+    let mut count = 0;
+    for guess in 1..=100 {
+        count += 1;
+        if guess == secret { break; }
+    }
+    count
+}
+```
+```rust solution
+use std::cmp::Ordering;
+
+fn guesses(secret: u32) -> u32 {
+    let (mut low, mut high) = (1, 100);
+    let mut count = 0;
+    loop {
+        let guess = low + (high - low) / 2;
+        count += 1;
+        match guess.cmp(&secret) {
+            Ordering::Less => low = guess + 1,
+            Ordering::Greater => high = guess - 1,
+            Ordering::Equal => return count,
+        }
+    }
+}
+```
+```rust tests
+fn main() {
+    check_eq!(guesses(50), 1);
+    check_eq!(guesses(25), 2);
+    check_eq!(guesses(75), 2);
+    check!((1..=100).all(|s| guesses(s) <= 7));
+    check!((1..=100).any(|s| guesses(s) == 7));
+    cm::done();
+}
+```
+- **L4** The range that can still contain the answer.
+- **L7–L8** Guess the middle and count the guess.
+- **L9–L13** Every answer halves the range. Seven halvings are enough for 100 numbers, because 2⁷ = 128. The starter needed up to 100 guesses.
+:::
+
+## This module on one page
+
+- Almost everything is an expression. A block's value is its last line, without a semicolon.
+- `if` needs a `bool`: a number won't do.
+- `match` must cover every case.
+- `loop` repeats for ever and can return a value with `break value`. `while` tests first. `for` walks an iterator.
+- `0..n` excludes `n`; `0..=n` includes it.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| A stray `;` after the last expression ("expected `i32`, found `()`") | remove the semicolon |
+| `while i < v.len()` with indexing | `for x in &v` |
+| `break` leaves the wrong loop | label the outer loop: `'outer: for …` |
+
 ## Module project: Conway's Game of Life
 
 **Goal.** Simulate Conway's Game of Life on a 12 × 20 grid stored in a fixed-size 2D array, wrapping at the edges (a torus). Each generation, every cell looks at its 8 neighbours:
@@ -677,4 +812,21 @@ generation 2: 8 alive
   ····················
 population first changed at generation 52
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: `if`, `match` and loops produce values, and `match` makes you handle every case.
+trpl | starts with the guessing game and explains control flow afterwards.
+progrust | treats the whole expression language in one chapter, with a table of precedence.
+inaction | uses the loops to draw the Mandelbrot set and then to write a small `grep`.
+differ: The first book teaches `loop`, `while` and `for` in that order. The third starts with `for`, because that is what you'll write most.
+:::
+
+**Further reading on this topic**
+
+:::books
+rbe | Flow of Control | Every form, runnable
+cmdline | Chapter 1 | Exit codes and tests for tiny programs
 :::

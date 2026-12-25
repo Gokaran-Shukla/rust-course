@@ -4,9 +4,19 @@ part: Part V · Capstone and Practice
 focus: ★★★ Expert
 time: 16 h
 summary: Everything in the course, in one program. How languages are implemented - the pipeline from source text to tokens, syntax tree, bytecode and a virtual machine; a hand-written lexer; recursive-descent and Pratt parsing with precedence and associativity; abstract syntax trees as enums and passes over them such as constant folding; compiling to stack-machine bytecode with jump patching; and a VM with call frames, a value stack and good error messages. Project: Ferrite, a small but complete language with functions, recursion, loops, strings and line-numbered errors, in about 450 lines.
+tag: Build a language: the project where everything you've learned meets.
+first: 1,2,3
 ---
 
 Writing an interpreter is the classic test of a language and of a programmer. It exercises nearly everything from this course: enums and pattern matching for tokens and syntax trees, ownership and borrowing for passes over the tree, `Box` for recursive types, `Rc` for shared values, error handling with `Result` and `?`, collections for scopes and symbol tables, and performance thinking for the virtual machine. It's also genuinely useful: configuration languages, query languages, calculators, rule engines and simulation input formats are all small languages.
+
+:::start
+plain: A language is a translator with three desks. The first cuts the text into words, the second works out the structure of each sentence, the third does what it says.
+can: write a lexer and a parser by hand
+can: run code on a small virtual machine
+can: explain how operator precedence works
+words: token, lexer, parser, syntax tree, precedence, bytecode, virtual machine, garbage collection
+:::
 
 ## 27.1 The pipeline
 
@@ -570,6 +580,126 @@ fn main() {
 - **L13–L22** Operands first, then the operator. When the operator runs, its two inputs are the top two values on the stack, left below right; that is why `-` computes `a - b` correctly. The starter emitted the operator **before** its operands (prefix order), which a stack machine can't execute. Unknown operators become errors rather than silently compiling to `Mul`.
 :::
 
+## 27.6 Memory for your language: mark and sweep
+
+As soon as Ferrite has lists or objects that can point at each other, somebody has to free them. The language you write *in* has ownership, but the language you *build* probably hasn't. The classic answer is a **tracing garbage collector**, and in Rust it takes surprisingly little code if all objects live in one arena and refer to each other by index.
+
+1. **Mark.** Start at the *roots* (the VM's stack and the globals) and follow every link. Whatever you reach is alive.
+2. **Sweep.** Go through the arena once. What isn't marked is garbage: put its slot on a free list.
+
+```rust
+#[derive(Debug)]
+struct Obj { links: Vec<usize>, marked: bool }
+
+#[derive(Default)]
+struct Heap { slots: Vec<Option<Obj>>, free: Vec<usize> }
+
+impl Heap {
+    fn alloc(&mut self, links: Vec<usize>) -> usize {
+        let obj = Some(Obj { links, marked: false });
+        if let Some(i) = self.free.pop() { self.slots[i] = obj; i }
+        else { self.slots.push(obj); self.slots.len() - 1 }
+    }
+    fn collect(&mut self, roots: &[usize]) -> usize {
+        let mut todo = roots.to_vec();
+        while let Some(i) = todo.pop() {
+            let obj = self.slots[i].as_mut().expect("a link to a freed object");
+            if !obj.marked { obj.marked = true; todo.extend(&obj.links); }
+        }
+        let mut freed = 0;
+        for i in 0..self.slots.len() {
+            match &mut self.slots[i] {
+                Some(o) if o.marked => o.marked = false,        // ready for the next time
+                Some(_) => { self.slots[i] = None; self.free.push(i); freed += 1; }
+                None => {}
+            }
+        }
+        freed
+    }
+}
+
+fn main() {
+    let mut h = Heap::default();
+    let a = h.alloc(vec![]);
+    let b = h.alloc(vec![a]);
+    let c = h.alloc(vec![]);
+    let d = h.alloc(vec![c]);
+    h.slots[c].as_mut().unwrap().links.push(d);            // c <-> d, a cycle
+    println!("freed {}", h.collect(&[b]));                 // keeps b and a
+    println!("new object goes into slot {}", h.alloc(vec![]));
+}
+```
+
+The cycle `c ↔ d` disappears. Reference counting would have kept it for ever, because each still has one owner.
+
+**When to collect?** A common rule: when the heap has doubled since the last time. The program then pays a constant amount per allocated object on average.
+
+:::quiz single
+What happens if the VM forgets to list a value on its stack as a root?
+- [ ] Nothing, the collector finds it anyway
+- [x] A live object is freed, and a later use fails or finds a different object
+- [ ] The memory leaks
+- [ ] The compiler rejects the program
+> Too many roots only waste memory. A missing root is a bug, and typically one that appears rarely and far from its cause.
+:::
+
+:::exercise Growing threshold
+Write `Trigger`: `fn on_alloc(&mut self, live: usize) -> bool` is called with the number of objects now on the heap and returns whether to collect. The first threshold is 4. After a collection, `fn collected(&mut self, live: usize)` sets the next one to twice the survivors, but never below 4.
+```rust starter
+struct Trigger { next: usize }
+
+impl Trigger {
+    fn new() -> Self { Trigger { next: 4 } }
+    fn on_alloc(&mut self, live: usize) -> bool { live % 4 == 0 }
+    fn collected(&mut self, live: usize) { self.next = live; }
+}
+```
+```rust solution
+struct Trigger { next: usize }
+
+impl Trigger {
+    fn new() -> Self { Trigger { next: 4 } }
+    fn on_alloc(&mut self, live: usize) -> bool { live > self.next }
+    fn collected(&mut self, live: usize) { self.next = (2 * live).max(4); }
+}
+```
+```rust tests
+fn main() {
+    let mut t = Trigger::new();
+    check!(!t.on_alloc(4));
+    check!(t.on_alloc(5));
+    t.collected(1);
+    check!(!t.on_alloc(4));
+    t.collected(50);
+    check!(!t.on_alloc(100));
+    check!(t.on_alloc(101));
+    // every object survives: the number of collections must grow only like a logarithm
+    let (mut t, mut runs) = (Trigger::new(), 0);
+    for live in 1..=100_000 { if t.on_alloc(live) { runs += 1; t.collected(live); } }
+    check!(runs <= 16);
+    cm::done();
+}
+```
+- **L5** Collect only when the heap has outgrown the limit.
+- **L6** Twice the survivors: if everything survives, the pauses get rarer as the heap grows. The minimum avoids constant collections in a tiny heap.
+:::
+
+## This module on one page
+
+- Source text → tokens → tree → bytecode → result.
+- An enum per stage, and `match` to walk it.
+- Pratt parsing: each operator has a binding power, and one loop does the rest.
+- A stack machine needs no registers: operands are pushed, operators pop.
+- Report errors with line and column from the first day.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Doing everything in one pass | small stages, each with its own tests |
+| Left-associative `2 ^ 3 ^ 2` | a lower binding power on the right side |
+| `panic!` on bad user code | an error value with a position |
+
 ## Module project: Ferrite, a complete small language
 
 **Goal.** Put the pieces together into a working language called Ferrite with numbers, booleans, strings, `let` variables with block scoping, assignment, `if`/`else if`/`else`, `while`, functions with parameters, recursion and early `return` (callable before their definition), `print`, and `~` for string concatenation. Lex with line numbers; parse statements by recursive descent and expressions with Pratt binding powers; resolve every variable to a slot at compile time; compile to bytecode with backpatched jumps; run on a VM with call frames, a recursion limit and runtime errors that name the function and line. Print the disassembly of a small program, run a demo with primes, Fibonacci and Newton's method, and show the error messages for six broken programs.
@@ -1083,4 +1213,22 @@ fn down(n) { return down(n + 1); } print down(0); -> runtime error in down (line
 ```
 
 **Where to go next.** Closures (capturing variables in heap-allocated "upvalues"), arrays and maps with a garbage collector (or `Rc` plus cycle collection), a REPL, better error recovery (reporting several errors per run), static types with inference, and a register-based VM or a JIT. *Crafting Interpreters* by Robert Nystrom covers most of these in depth and translates naturally to Rust.
+:::
+
+## Five books, one chapter
+
+:::merge
+all: No book in this set builds a language, but each has a piece that this project uses.
+trpl | contributes the state of mind: enums for alternatives, `Box` for trees, tests for every stage.
+progrust | shows how a whole JSON document fits into one small enum, and how the compiler lays it out.
+inaction | runs a program on a hand-made processor, the closest relative of our virtual machine (Module 33 here).
+rustaceans | explains the interface questions that appear once your language is a library.
+differ: The standard text on this subject is *Crafting Interpreters* by Robert Nystrom, free online, with code in Java and C. After this module you can follow it and write everything in Rust.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Item 1 | Types that describe your syntax exactly
+perfbook | Type Sizes | Small tokens and tree nodes are fast ones
 :::

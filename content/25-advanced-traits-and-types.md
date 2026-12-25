@@ -4,9 +4,19 @@ part: Part IV · Systems and Expert
 focus: ★★★ Expert
 time: 14 h
 summary: The type system as a design tool. Associated types versus generic parameters, associated constants, generic associated types (GATs) and lending iterators; operator overloading with std::ops (Add, Mul, Index, Neg, AddAssign); newtypes, PhantomData and units of measure checked at compile time; the typestate pattern that turns protocol violations into compile errors; trait objects in depth - vtables, fat pointers, dyn compatibility, Any and downcasting; supertraits, blanket impls, the orphan rule, sealed traits; variance and the never type; impl Trait in argument and return position, ?Sized and dynamically sized types, and higher-ranked trait bounds (for<'a>). Project: a dimensional-analysis library where adding metres to seconds fails to compile.
+tag: Let types carry facts, and let the compiler prove them.
+first: 1,2,3
 ---
 
 By now you know traits as "interfaces" and generics as "templates". This module shows how far the type system can be pushed: types that carry information the compiler checks but that costs nothing at run time. Scientific codes benefit directly — units of measure, matrix shapes, and protocol states can all be checked before the program runs.
+
+:::start
+plain: Plugs are shaped so that you can't push a 12-volt cable into a mains socket. With types you can do the same: give metres and seconds different shapes, and nobody can add them by accident.
+can: use associated types and constants
+can: make illegal steps impossible with typestate
+can: understand trait objects from the inside
+words: associated type, operator overloading, newtype, phantom type, typestate, trait object, coherence, higher-ranked trait bound
+:::
 
 ## 25.1 Associated types, constants and GATs
 
@@ -934,6 +944,116 @@ fn main() {
 - **L12–L14** Composition: apply `f` first, then `g`. `move` transfers both closures into the returned closure, whose type is unnameable — exactly what return-position `impl Trait` is for. The starter applied them in the wrong order.
 :::
 
+## 25.7 The odd types: never, unsized, and function pointers
+
+**`!`, the never type,** is the type of an expression that never finishes: `return`, `break`, `continue`, `panic!`, an endless `loop`, `process::exit`. Because no value ever arrives, it fits where any type is expected. That's why both arms agree in `let n = match x { Some(n) => n, None => return };`. As a return type it's a promise to the caller:
+
+```rust
+fn fail(msg: &str) -> ! {
+    eprintln!("fatal: {msg}");
+    std::process::exit(2)
+}
+
+fn half(n: i32) -> i32 {
+    if n % 2 == 0 { n / 2 } else { fail("odd number") }     // both branches fit i32
+}
+
+fn main() {
+    println!("{}", half(8));
+}
+```
+
+**Unsized types** (`str`, `[T]`, `dyn Trait`) have a length known only at run time. You can't put one in a variable, only behind a pointer, and that pointer is twice as wide: it carries the length or the vtable. A struct may have one unsized field if it's the last. `Path` and `CStr` are built like that.
+
+**Function pointers.** Every function has its own invisible type of size zero, and so does every closure. The type `fn(i32) -> i32` is something else: a real pointer, one word, which can point to any function or *non-capturing* closure with that signature. It's what you need for tables, and for C.
+
+```rust
+use std::mem::size_of_val;
+
+fn double(x: i32) -> i32 { x * 2 }
+
+fn main() {
+    let table: [(&str, fn(i32) -> i32); 3] = [("double", double), ("negate", |x| -x), ("abs", i32::abs)];
+    for (name, f) in table { println!("{name}: {}", f(-21)); }
+    let k = 10;
+    let add_k = move |x: i32| x + k;                          // captures: not a fn pointer
+    println!("{} {} {}", size_of_val(&double), size_of_val(&table[0].1), size_of_val(&add_k));
+}
+```
+
+Tuple structs and enum variants are functions as well, so `.map(Some)` and `.map(Metres)` work.
+
+:::quiz single
+`size_of_val(&double)` prints 0. Why?
+- [ ] The function was removed by the optimiser
+- [x] The type of `double` identifies one particular function, so there's nothing to store
+- [ ] Functions live in static memory, which counts as size 0
+- [ ] It's a bug
+> The compiler knows from the type alone what to call. That's also why passing a function to a generic parameter can be inlined, and passing a `fn` pointer usually can't.
+:::
+
+:::exercise A dispatch table
+Write `fn run(program: &str) -> Result<i64, String>`. The words of the program are applied from left to right to a value that starts at 0. Known words are in a table of function pointers: `inc` (+1), `dbl` (×2), `neg` (−x), `sqr` (x²). An unknown word gives `Err("unknown word: …")`.
+```rust starter
+fn run(program: &str) -> Result<i64, String> {
+    let mut x = 0;
+    for w in program.split_whitespace() {
+        x = match w { "inc" => x + 1, "dbl" => x * 2, _ => x };
+    }
+    Ok(x)
+}
+```
+```rust solution
+type Op = fn(i64) -> i64;
+
+const TABLE: [(&str, Op); 4] = [
+    ("inc", |x| x + 1),
+    ("dbl", |x| x * 2),
+    ("neg", |x| -x),
+    ("sqr", |x| x * x),
+];
+
+fn run(program: &str) -> Result<i64, String> {
+    program.split_whitespace().try_fold(0, |x, word| {
+        let (_, op) = TABLE
+            .iter()
+            .find(|(name, _)| *name == word)
+            .ok_or_else(|| format!("unknown word: {word}"))?;
+        Ok(op(x))
+    })
+}
+```
+```rust tests
+fn main() {
+    check_eq!(run("inc inc dbl sqr"), Ok(16));
+    check_eq!(run("inc neg"), Ok(-1));
+    check_eq!(run(""), Ok(0));
+    check_eq!(run("inc fly dbl"), Err("unknown word: fly".to_string()));
+    cm::done();
+}
+```
+- **L1** A name for the pointer type.
+- **L3–L8** Closures that capture nothing turn into function pointers, even in a constant.
+- **L11** `try_fold` stops at the first error.
+- **L16** Call through the pointer.
+:::
+
+## This module on one page
+
+- An associated type: one answer per implementation. A generic parameter: many.
+- A newtype costs nothing at run time and prevents mix-ups.
+- Typestate: each state is a type, each step a method that consumes the old one.
+- `dyn Trait` is a data pointer plus a vtable pointer.
+- Coherence: there's at most one implementation of a trait for a type.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Type-level tricks where an `if` would do | the simplest tool that prevents the bug |
+| A generic method in a trait that you want as `dyn` | add `where Self: Sized` to it |
+| `fn` pointer for a capturing closure | `impl Fn`, or `Box<dyn Fn>` |
+
 ## Module project: dimensional analysis at compile time
 
 **Goal.** Build a units-of-measure library in which physical dimensions are part of the type. A `Quantity<L, M, T>` stores one `f64` (in SI units) and carries the exponents of length, mass and time as **const generic parameters**. Adding requires identical dimensions (so `metres + seconds` fails to compile); multiplying and dividing add or subtract exponents. The exponent arithmetic happens in the type system with a small trait trick, because stable Rust doesn't yet allow `Quantity<{L1 + L2}, …>` directly. Use it to compute kinetic energy, the work done by a force, and the period of a pendulum, and display results with their derived units.
@@ -1088,4 +1208,22 @@ pendulum period: 2.0000 s
 laps of a 400 m track: 105.4875
 units carried through: 0.0005 m s^-2; density of water 1000.0000 m^-3 kg
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Push knowledge into types, and mistakes turn into compile errors.
+trpl | closes with a chapter of these tools: associated types, supertraits, newtypes, the never type, function pointers (section 25.7 here).
+progrust | has a whole chapter on operators, with every trait you can implement.
+rustaceans | is the main source: dispatch, coherence, trait bounds, marker traits and existential types.
+inaction | explains trait objects by means of a small role-playing game.
+differ: The books of 2021 couldn't use generic associated types or `async fn` in traits. Both are stable now, so some of their workarounds are no longer needed.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Items 2, 6 and 12 | Newtypes, and when to choose trait objects
+nomicon | PhantomData | Why the compiler needs a marker at all
 :::

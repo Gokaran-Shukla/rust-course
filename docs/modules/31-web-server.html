@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Web Server from Scratch · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css?v=1f6781e953">
+<link rel="stylesheet" href="../assets/pygments.css?v=1f6781e953">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../five-books.html">Five Books</a>
+    <a href="../glossary.html">Glossary</a>
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="../modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="../modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class=""><a href="../modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li><li class=""><a href="../modules/12-collections.html" data-mod="12-collections"><span class="mnum">12</span><span class="mtitle">★ Collections</span><span class="mprog" data-mod="12-collections"></span></a></li><li class="side-part">Part III · Abstraction and Real Programs</li><li class=""><a href="../modules/13-generics-and-traits.html" data-mod="13-generics-and-traits"><span class="mnum">13</span><span class="mtitle">★ Generics and Traits</span><span class="mprog" data-mod="13-generics-and-traits"></span></a></li><li class=""><a href="../modules/14-closures-and-iterators.html" data-mod="14-closures-and-iterators"><span class="mnum">14</span><span class="mtitle">★ Closures and Iterators</span><span class="mprog" data-mod="14-closures-and-iterators"></span></a></li><li class=""><a href="../modules/15-smart-pointers.html" data-mod="15-smart-pointers"><span class="mnum">15</span><span class="mtitle">★ Smart Pointers and Interior Mutability</span><span class="mprog" data-mod="15-smart-pointers"></span></a></li><li class=""><a href="../modules/16-modules-cargo-testing.html" data-mod="16-modules-cargo-testing"><span class="mnum">16</span><span class="mtitle">Modules, Crates, Cargo, Testing and Documentation</span><span class="mprog" data-mod="16-modules-cargo-testing"></span></a></li><li class=""><a href="../modules/17-data-structures.html" data-mod="17-data-structures"><span class="mnum">17</span><span class="mtitle">★ Data Structures in Rust</span><span class="mprog" data-mod="17-data-structures"></span></a></li><li class=""><a href="../modules/18-algorithms.html" data-mod="18-algorithms"><span class="mnum">18</span><span class="mtitle">★ Algorithms and Complexity</span><span class="mprog" data-mod="18-algorithms"></span></a></li><li class=""><a href="../modules/19-performance.html" data-mod="19-performance"><span class="mnum">19</span><span class="mtitle">Performance Engineering</span><span class="mprog" data-mod="19-performance"></span></a></li><li class="side-part">Part IV · Systems and Expert</li><li class=""><a href="../modules/20-concurrency.html" data-mod="20-concurrency"><span class="mnum">20</span><span class="mtitle">★ Fearless Concurrency</span><span class="mprog" data-mod="20-concurrency"></span></a></li><li class=""><a href="../modules/21-async.html" data-mod="21-async"><span class="mnum">21</span><span class="mtitle">Async Rust: Futures, Executors and await</span><span class="mprog" data-mod="21-async"></span></a></li><li class=""><a href="../modules/22-unsafe-rust.html" data-mod="22-unsafe-rust"><span class="mnum">22</span><span class="mtitle">★ Unsafe Rust</span><span class="mprog" data-mod="22-unsafe-rust"></span></a></li><li class=""><a href="../modules/23-ffi-and-interop.html" data-mod="23-ffi-and-interop"><span class="mnum">23</span><span class="mtitle">FFI and Interoperability</span><span class="mprog" data-mod="23-ffi-and-interop"></span></a></li><li class=""><a href="../modules/24-macros.html" data-mod="24-macros"><span class="mnum">24</span><span class="mtitle">Macros</span><span class="mprog" data-mod="24-macros"></span></a></li><li class=""><a href="../modules/25-advanced-traits-and-types.html" data-mod="25-advanced-traits-and-types"><span class="mnum">25</span><span class="mtitle">Advanced Traits and Types</span><span class="mprog" data-mod="25-advanced-traits-and-types"></span></a></li><li class=""><a href="../modules/26-io-files-processes.html" data-mod="26-io-files-processes"><span class="mnum">26</span><span class="mtitle">I/O, Files, Processes and Networking</span><span class="mprog" data-mod="26-io-files-processes"></span></a></li><li class="side-part">Part V · Capstone and Practice</li><li class=""><a href="../modules/27-capstone-language.html" data-mod="27-capstone-language"><span class="mnum">27</span><span class="mtitle">Capstone: Building a Programming Language</span><span class="mprog" data-mod="27-capstone-language"></span></a></li><li class=""><a href="../modules/28-rust-in-practice.html" data-mod="28-rust-in-practice"><span class="mnum">28</span><span class="mtitle">Rust in Practice</span><span class="mprog" data-mod="28-rust-in-practice"></span></a></li><li class="side-part">Part VI · The Complete Picture</li><li class=""><a href="../modules/29-atomics-and-memory-ordering.html" data-mod="29-atomics-and-memory-ordering"><span class="mnum">29</span><span class="mtitle">Atomics, Memory Ordering and the Processor</span><span class="mprog" data-mod="29-atomics-and-memory-ordering"></span></a></li><li class=""><a href="../modules/30-build-your-own-locks.html" data-mod="30-build-your-own-locks"><span class="mnum">30</span><span class="mtitle">Build Your Own Locks, Channels and Arc</span><span class="mprog" data-mod="30-build-your-own-locks"></span></a></li><li class="active"><a href="../modules/31-web-server.html" data-mod="31-web-server"><span class="mnum">31</span><span class="mtitle">A Web Server from Scratch</span><span class="mprog" data-mod="31-web-server"></span></a></li><li class=""><a href="../modules/32-storage-engine.html" data-mod="32-storage-engine"><span class="mnum">32</span><span class="mtitle">A Storage Engine: Your Own Key-Value Database</span><span class="mprog" data-mod="32-storage-engine"></span></a></li><li class=""><a href="../modules/33-emulator-time-signals.html" data-mod="33-emulator-time-signals"><span class="mnum">33</span><span class="mtitle">Close to the Machine: A Processor, Clocks, Signals and Processes</span><span class="mprog" data-mod="33-emulator-time-signals"></span></a></li><li class=""><a href="../modules/34-no-std-and-kernels.html" data-mod="34-no-std-and-kernels"><span class="mnum">34</span><span class="mtitle">Without an Operating System: no_std, Allocators and Kernels</span><span class="mprog" data-mod="34-no-std-and-kernels"></span></a></li><li class=""><a href="../modules/35-design-patterns.html" data-mod="35-design-patterns"><span class="mnum">35</span><span class="mtitle">Objects, Patterns and the Shape of Good Rust</span><span class="mprog" data-mod="35-design-patterns"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a> · <a href="../glossary.html">Glossary</a> · <a href="../five-books.html">Five books</a> · <a href="../bookshelf.html">Bookshelf</a> · <a href="../playground.html">Playground</a> · <a href="../arena.html">Practice Arena</a> · <a href="../progress.html">Progress</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="31-web-server">
+  <div class="module-hero">
+    <div class="kicker">Module 31 <span class="pill focus">★ Project</span><span class="pill">⏱ 14 h</span><span class="pill">3 quizzes</span><span class="pill">2 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>A Web Server from Scratch</h1>
+    <p class="lede">Speak HTTP with your bare hands, and learn what every web framework does for you.</p><details class="covers"><summary>Everything this module covers</summary><p>What travels over the wire when a browser asks for a page, and how to answer it with nothing but the standard library. HTTP requests and responses as text; parsing without trust; routing with match; one thread, many threads, and a pool; timeouts, limits and shutting down without losing work. The project is a small notes service with an interface of its own, tested by its own client.</p></details>
+    <div class="mod-score" data-mod="31-web-server"></div>
+  </div>
+  <details class="toc"><summary>In this module: 8 sections</summary><div class="pathbar" role="group" aria-label="How much to show"><button type="button" data-path="all">Everything</button><button type="button" data-path="first">First reading only</button></div><p class="small muted">New to Rust? Choose <b>First reading only</b>: the more advanced sections fold away until you want them.</p><ul class="toclist"><li class=""><a href="#31-1-http-is-text">31.1 HTTP is text</a> <span class="muted small">2 min</span></li><li class=""><a href="#31-2-parsing-without-trust">31.2 Parsing without trust</a> <span class="muted small">18 min</span></li><li class=""><a href="#31-3-routing-is-a-match">31.3 Routing is a match</a> <span class="muted small">4 min</span></li><li class="t2"><a href="#31-4-from-one-thread-to-a-pool">31.4 From one thread to a pool</a> <span class="muted small">19 min</span></li><li class="t2"><a href="#31-5-timeouts-limits-and-closing-time">31.5 Timeouts, limits, and closing time</a> <span class="muted small">2 min</span></li><li class=""><a href="#this-module-on-one-page">This module on one page</a> <span class="muted small">1 min</span></li><li class=""><a href="#module-project-a-notes-service">Module project: a notes service</a> <span class="muted small">12 min</span></li><li class=""><a href="#five-books-one-chapter">Five books, one chapter</a> <span class="muted small">1 min</span></li></ul></details>
+  <p>Many Rust courses end with a web server, and for good reason: it needs parsing, errors, <button type="button" class="gl" data-g="owner">ownership</button>, <button type="button" class="gl" data-g="thread">threads</button> and tests, all at once. We use only the standard library. In your own projects you'll use a framework such as axum, and after this module you'll know what it takes off your hands.</p>
+<div class="startcard"><div class="sc-h">In plain words</div><p>A web server is a counter in an office. Someone comes with a form, you read it, do what it asks, and hand back an answer. With one clerk, everybody queues behind the slowest customer, so you open several counters. And at closing time you finish serving whoever is already inside.</p><div class="sc-h">When you finish, you can</div><ul><li>read and write an HTTP message by hand</li><li>route requests with a <code>match</code></li><li>serve many clients with a thread pool and stop cleanly</li></ul><div class="sc-h">Words you will meet <span class="sc-tip">tap one for its meaning</span></div><div class="chips"><button type="button" class="gl chip" data-g="http">HTTP</button><button type="button" class="gl chip" data-g="request">request</button><button type="button" class="gl chip" data-g="response">response</button><button type="button" class="gl chip" data-g="status-code">status code</button><button type="button" class="gl chip" data-g="http-header">HTTP header</button><button type="button" class="gl chip" data-g="tcp">TCP</button><button type="button" class="gl chip" data-g="socket">socket</button><button type="button" class="gl chip" data-g="port">port</button><button type="button" class="gl chip" data-g="thread-pool">thread pool</button><button type="button" class="gl chip" data-g="graceful-shutdown">graceful shutdown</button></div></div>
+<section class="msec" data-second="0"><h2 id="31-1-http-is-text"><a class="anchor" href="#31-1-http-is-text">#</a>31.1 HTTP is text</h2><div class="sec-meta">about 2 min</div>
+<p>A client opens a <button type="button" class="gl" data-g="tcp">TCP</button> connection and sends lines, each ended by <code>\r\n</code>. An empty line ends the headers, and the body may follow:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">POST /notes HTTP/1.1          &lt;- method, path, version
+</span><span class="ln">Host: example.org             &lt;- headers: name, colon, value
+</span><span class="ln">Content-Length: 8             &lt;- how many bytes of body follow
+</span><span class="ln">                              &lt;- empty line
+</span><span class="ln">buy milk
+</span></code></pre><textarea class="raw" hidden>POST /notes HTTP/1.1          &lt;- method, path, version
+Host: example.org             &lt;- headers: name, colon, value
+Content-Length: 8             &lt;- how many bytes of body follow
+                              &lt;- empty line
+buy milk</textarea></div>
+<p>The answer looks much the same: <code>HTTP/1.1 201 Created</code>, headers, an empty line, a body.</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2xx</td>
+<td>it worked</td>
+<td>200 OK, 201 Created, 204 No Content</td>
+</tr>
+<tr>
+<td>3xx</td>
+<td>look elsewhere</td>
+<td>301 <button type="button" class="gl" data-g="move">Moved</button> Permanently</td>
+</tr>
+<tr>
+<td>4xx</td>
+<td><em>you</em> made a mistake</td>
+<td>400 Bad <button type="button" class="gl" data-g="request">Request</button>, 404 Not Found, 405 <button type="button" class="gl" data-g="method">Method</button> Not Allowed</td>
+</tr>
+<tr>
+<td>5xx</td>
+<td><em>I</em> made a mistake</td>
+<td>500 Internal Server Error, 503 Service Unavailable</td>
+</tr>
+</tbody>
+</table>
+<p><strong>TCP is a stream, not a series of messages.</strong> One <code>write</code> by the sender may arrive in three pieces, or two may arrive together. That's why <code>Content-Length</code> exists: without it, the receiver couldn't know where the body ends.</p>
+<div class="quiz" data-qid="31-web-server-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A server reads once from the socket into a 1024-byte buffer and treats the result as the whole request. What's wrong?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="31-web-server-q1"><span class="opt-text">Nothing, if requests are short</span></label><label class="opt" data-correct="0"><input type="radio" name="31-web-server-q1"><span class="opt-text">1024 isn't a multiple of 1000</span></label><label class="opt" data-correct="1"><input type="radio" name="31-web-server-q1"><span class="opt-text">One <code>read</code> may return only a part of the request. It must read up to the empty line, and then as many bytes as <code>Content-Length</code> says</span></label><label class="opt" data-correct="0"><input type="radio" name="31-web-server-q1"><span class="opt-text">It should use UDP</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>It works on your own machine nearly every time, and fails on slow connections. That's the worst kind of bug.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="31-2-parsing-without-trust"><a class="anchor" href="#31-2-parsing-without-trust">#</a>31.2 Parsing without trust</h2><div class="sec-meta">about 18 min</div>
+<p>Everything in a request comes from a stranger. So the <button type="button" class="gl" data-g="parser">parser</button> takes any <code>impl Read</code> (easy to test, no network needed), returns a <code>Result</code>, and sets <strong>limits</strong> before it allocates.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">io</span><span class="p">::{</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">BufRead</span><span class="p">,</span><span class="w"> </span><span class="n">BufReader</span><span class="p">,</span><span class="w"> </span><span class="n">Read</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Head</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">method</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">read_head</span><span class="p">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="n">Read</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Head</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">why</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="o">|</span><span class="w"> </span><span class="n">io</span><span class="p">::</span><span class="n">Error</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">io</span><span class="p">::</span><span class="n">ErrorKind</span><span class="p">::</span><span class="n">InvalidData</span><span class="p">,</span><span class="w"> </span><span class="n">why</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BufReader</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">input</span><span class="p">.</span><span class="n">take</span><span class="p">(</span><span class="mi">8192</span><span class="p">));</span><span class="w">                  </span><span class="c1">// never more than 8 KB of headers</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">r</span><span class="p">.</span><span class="n">read_line</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="n">split_whitespace</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="nb">Some</span><span class="p">(</span><span class="n">m</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">p</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"HTTP/1.1"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">(),</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">(),</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">(),</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">())</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">bad</span><span class="p">(</span><span class="s">"bad request line"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">head</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Head</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">method</span><span class="p">:</span><span class="w"> </span><span class="nc">m</span><span class="p">.</span><span class="n">into</span><span class="p">(),</span><span class="w"> </span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">p</span><span class="p">.</span><span class="n">into</span><span class="p">(),</span><span class="w"> </span><span class="n">length</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">line</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">read_line</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">bad</span><span class="p">(</span><span class="s">"headers ended early"</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="n">trim_end</span><span class="p">().</span><span class="n">split_once</span><span class="p">(</span><span class="sc">':'</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">head</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">eq_ignore_ascii_case</span><span class="p">(</span><span class="s">"content-length"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">head</span><span class="p">.</span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="n">trim</span><span class="p">().</span><span class="n">parse</span><span class="p">().</span><span class="n">map_err</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="n">bad</span><span class="p">(</span><span class="s">"bad content-length"</span><span class="p">))</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="s">b"POST /a HTTP/1.1</span><span class="se">\r\n</span><span class="s">CONTENT-length: 5</span><span class="se">\r\n\r\n</span><span class="s">hello"</span><span class="p">[</span><span class="o">..</span><span class="p">],</span><span class="w"> </span><span class="s">b"GET / HTTP/1.1</span><span class="se">\r\n</span><span class="s">Host: x"</span><span class="p">,</span><span class="w"> </span><span class="s">b"</span><span class="se">\x16\x03\x01</span><span class="s">"</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="n">read_head</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">h</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{} {} with {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="p">.</span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="p">.</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="p">.</span><span class="n">length</span><span class="p">),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"rejected: {e}"</span><span class="p">),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::io::{self, BufRead, BufReader, Read};
+
+struct Head { method: String, path: String, length: usize }
+
+fn read_head(input: impl Read) -&gt; io::Result&lt;Head&gt; {
+    let bad = |why: &amp;str| io::Error::new(io::ErrorKind::InvalidData, why);
+    let mut r = BufReader::new(input.take(8192));                  // never more than 8 KB of headers
+    let mut line = String::new();
+    r.read_line(&amp;mut line)?;
+    let mut parts = line.split_whitespace();
+    let (Some(m), Some(p), Some(&quot;HTTP/1.1&quot;), None) = (parts.next(), parts.next(), parts.next(), parts.next()) else {
+        return Err(bad(&quot;bad request line&quot;));
+    };
+    let mut head = Head { method: m.into(), path: p.into(), length: 0 };
+    loop {
+        line.clear();
+        if r.read_line(&amp;mut line)? == 0 { return Err(bad(&quot;headers ended early&quot;)); }
+        let Some((name, value)) = line.trim_end().split_once(&#x27;:&#x27;) else { return Ok(head) };
+        if name.eq_ignore_ascii_case(&quot;content-length&quot;) {
+            head.length = value.trim().parse().map_err(|_| bad(&quot;bad content-length&quot;))?;
+        }
+    }
+}
+
+fn main() {
+    for raw in [&amp;b&quot;POST /a HTTP/1.1\r\nCONTENT-length: 5\r\n\r\nhello&quot;[..], b&quot;GET / HTTP/1.1\r\nHost: x&quot;, b&quot;\x16\x03\x01&quot;] {
+        match read_head(raw) {
+            Ok(h) =&gt; println!(&quot;{} {} with {} bytes&quot;, h.method, h.path, h.length),
+            Err(e) =&gt; println!(&quot;rejected: {e}&quot;),
+        }
+    }
+}</textarea></div>
+<ul>
+<li>Header names ignore case, so compare them with <code>eq_ignore_ascii_case</code>.</li>
+<li><code>take(8192)</code> stops a client that sends an endless header.</li>
+<li>The third input is what a browser sends when it tries HTTPS on a plain <button type="button" class="gl" data-g="http">HTTP</button> <button type="button" class="gl" data-g="port">port</button>. It isn't text, and it becomes a clean error.</li>
+</ul>
+<div class="exercise" data-eid="31-web-server-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Decode a path</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>In a URL, a space is written <code>%20</code>, and other <button type="button" class="gl" data-g="byte">bytes</button> likewise as <code>%</code> plus two hex digits. Write <code>fn decode(s: &amp;str) -&gt; Option&lt;String&gt;</code>. Return <code>None</code> for a broken escape, or if the result isn't valid <button type="button" class="gl" data-g="utf-8">UTF-8</button>.</p></div><textarea class="ex-starter" hidden>fn decode(s: &amp;str) -&gt; Option&lt;String&gt; {
+    Some(s.replace(&quot;%20&quot;, &quot; &quot;))
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(decode(&quot;/a%20b&quot;), Some(&quot;/a b&quot;.to_string()));
+    check_eq!(decode(&quot;/caf%C3%A9&quot;), Some(&quot;/café&quot;.to_string()));
+    check_eq!(decode(&quot;%2e%2E/x&quot;), Some(&quot;../x&quot;.to_string()));
+    check_eq!(decode(&quot;%4&quot;), None);
+    check_eq!(decode(&quot;%zz&quot;), None);
+    check_eq!(decode(&quot;%FF&quot;), None);
+    check_eq!(decode(&quot;%+1&quot;), None);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 7 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(decode(&quot;/a%20b&quot;), Some(&quot;/a b&quot;.to_string()));</code></li><li><code>check_eq!(decode(&quot;/caf%C3%A9&quot;), Some(&quot;/café&quot;.to_string()));</code></li><li><code>check_eq!(decode(&quot;%2e%2E/x&quot;), Some(&quot;../x&quot;.to_string()));</code></li><li><code>check_eq!(decode(&quot;%4&quot;), None);</code></li><li><code>check_eq!(decode(&quot;%zz&quot;), None);</code></li><li><code>check_eq!(decode(&quot;%FF&quot;), None);</code></li><li><code>check_eq!(decode(&quot;%+1&quot;), None);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode</span><span class="p">(</span><span class="s">"/a%20b"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"/a b"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode</span><span class="p">(</span><span class="s">"/caf%C3%A9"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"/café"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode</span><span class="p">(</span><span class="s">"%2e%2E/x"</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"../x"</span><span class="p">.</span><span class="n">to_string</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode</span><span class="p">(</span><span class="s">"%4"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode</span><span class="p">(</span><span class="s">"%zz"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode</span><span class="p">(</span><span class="s">"%FF"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">decode</span><span class="p">(</span><span class="s">"%+1"</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(decode(&quot;/a%20b&quot;), Some(&quot;/a b&quot;.to_string()));
+    check_eq!(decode(&quot;/caf%C3%A9&quot;), Some(&quot;/café&quot;.to_string()));
+    check_eq!(decode(&quot;%2e%2E/x&quot;), Some(&quot;../x&quot;.to_string()));
+    check_eq!(decode(&quot;%4&quot;), None);
+    check_eq!(decode(&quot;%zz&quot;), None);
+    check_eq!(decode(&quot;%FF&quot;), None);
+    check_eq!(decode(&quot;%+1&quot;), None);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">with_capacity</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">bytes</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bytes</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="sc">b'%'</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">out</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="k">continue</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">bytes</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="o">?</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">char</span><span class="p">).</span><span class="n">to_digit</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">bytes</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="o">?</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">char</span><span class="p">).</span><span class="n">to_digit</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">out</span><span class="p">.</span><span class="n">push</span><span class="p">((</span><span class="n">high</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">low</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">String</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="n">out</span><span class="p">).</span><span class="n">ok</span><span class="p">()</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn decode(s: &amp;str) -&gt; Option&lt;String&gt; {
+    let mut out = Vec::with_capacity(s.len());
+    let mut bytes = s.bytes();
+    while let Some(b) = bytes.next() {
+        if b != b&#x27;%&#x27; {
+            out.push(b);
+            continue;
+        }
+        let high = (bytes.next()? as char).to_digit(16)?;
+        let low = (bytes.next()? as char).to_digit(16)?;
+        out.push((high * 16 + low) as u8);
+    }
+    String::from_utf8(out).ok()
+}</textarea></div><ul>
+<li><strong>L2</strong> Collect bytes, not characters: <code>é</code> is made of two escapes.</li>
+<li><strong>L9–L10</strong> <code>?</code> leaves the function when the text ends too early or a digit isn't hexadecimal. (<code>u8::from_str_radix("+1", 16)</code> would have accepted the sign.)</li>
+<li><strong>L13</strong> Only now does it become text, and only if it's valid. Notice the third test: a decoded path can contain <code>..</code>, so check a path for that <em>after</em> decoding, before you open any file.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="0"><h2 id="31-3-routing-is-a-match"><a class="anchor" href="#31-3-routing-is-a-match">#</a>31.3 Routing is a match</h2><div class="sec-meta">about 4 min</div>
+<p>A router maps a method and a path to a function. Split the path at the slashes and use a <button type="button" class="gl" data-g="slice">slice</button> pattern:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="n">method</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">u16</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">parts</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">path</span><span class="p">.</span><span class="n">trim_matches</span><span class="p">(</span><span class="sc">'/'</span><span class="p">).</span><span class="n">split</span><span class="p">(</span><span class="sc">'/'</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="p">(</span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">as_slice</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="s">"GET"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">""</span><span class="p">])</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="s">"home"</span><span class="p">.</span><span class="n">into</span><span class="p">()),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="s">"GET"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">"users"</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">])</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">id</span><span class="p">.</span><span class="n">parse</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"user {n}"</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="mi">400</span><span class="p">,</span><span class="w"> </span><span class="s">"the id must be a number"</span><span class="p">.</span><span class="n">into</span><span class="p">()),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">},</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="s">"GET"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">"files"</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="w"> </span><span class="o">@</span><span class="w"> </span><span class="o">..</span><span class="p">])</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"file {}"</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="s">"/"</span><span class="p">))),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">""</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s">"users"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s">"files"</span><span class="p">,</span><span class="w"> </span><span class="o">..</span><span class="p">])</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="mi">405</span><span class="p">,</span><span class="w"> </span><span class="s">"wrong method"</span><span class="p">.</span><span class="n">into</span><span class="p">()),</span>
+</span><span class="ln"><span class="w">        </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="mi">404</span><span class="p">,</span><span class="w"> </span><span class="s">"nothing here"</span><span class="p">.</span><span class="n">into</span><span class="p">()),</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[(</span><span class="s">"GET"</span><span class="p">,</span><span class="w"> </span><span class="s">"/"</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"GET"</span><span class="p">,</span><span class="w"> </span><span class="s">"/users/7"</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"GET"</span><span class="p">,</span><span class="w"> </span><span class="s">"/users/me"</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"GET"</span><span class="p">,</span><span class="w"> </span><span class="s">"/files/a/b.txt"</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"PUT"</span><span class="p">,</span><span class="w"> </span><span class="s">"/users/7"</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"GET"</span><span class="p">,</span><span class="w"> </span><span class="s">"/x"</span><span class="p">)]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{m} {p}: {:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">route</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn route(method: &amp;str, path: &amp;str) -&gt; (u16, String) {
+    let parts: Vec&lt;&amp;str&gt; = path.trim_matches(&#x27;/&#x27;).split(&#x27;/&#x27;).collect();
+    match (method, parts.as_slice()) {
+        (&quot;GET&quot;, [&quot;&quot;]) =&gt; (200, &quot;home&quot;.into()),
+        (&quot;GET&quot;, [&quot;users&quot;, id]) =&gt; match id.parse::&lt;u32&gt;() {
+            Ok(n) =&gt; (200, format!(&quot;user {n}&quot;)),
+            Err(_) =&gt; (400, &quot;the id must be a number&quot;.into()),
+        },
+        (&quot;GET&quot;, [&quot;files&quot;, rest @ ..]) =&gt; (200, format!(&quot;file {}&quot;, rest.join(&quot;/&quot;))),
+        (_, [&quot;&quot; | &quot;users&quot; | &quot;files&quot;, ..]) =&gt; (405, &quot;wrong method&quot;.into()),
+        _ =&gt; (404, &quot;nothing here&quot;.into()),
+    }
+}
+
+fn main() {
+    for (m, p) in [(&quot;GET&quot;, &quot;/&quot;), (&quot;GET&quot;, &quot;/users/7&quot;), (&quot;GET&quot;, &quot;/users/me&quot;), (&quot;GET&quot;, &quot;/files/a/b.txt&quot;), (&quot;PUT&quot;, &quot;/users/7&quot;), (&quot;GET&quot;, &quot;/x&quot;)] {
+        println!(&quot;{m} {p}: {:?}&quot;, route(m, p));
+    }
+}</textarea></div>
+<p><code>route</code> doesn't know about <button type="button" class="gl" data-g="socket">sockets</button>. It's a plain function from a request to a <button type="button" class="gl" data-g="response">response</button>, and you can test hundreds of cases in a millisecond. Keep that separation: <strong>bytes at the edge, values in the middle</strong>.</p>
+<div class="quiz" data-qid="31-web-server-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A client sends <code>DELETE /users/7</code>, and the server only supports <code>GET</code> there. Which status fits?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="31-web-server-q2"><span class="opt-text">404</span></label><label class="opt" data-correct="1"><input type="radio" name="31-web-server-q2"><span class="opt-text">405</span></label><label class="opt" data-correct="0"><input type="radio" name="31-web-server-q2"><span class="opt-text">500</span></label><label class="opt" data-correct="0"><input type="radio" name="31-web-server-q2"><span class="opt-text">200 with an error text</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The path exists, the method doesn't. A 200 with an error inside would fool every tool that looks at the status.</p></div></div>
+</section><section class="msec" data-second="1"><h2 id="31-4-from-one-thread-to-a-pool"><a class="anchor" href="#31-4-from-one-thread-to-a-pool">#</a>31.4 From one thread to a pool</h2><div class="sec-meta">about 19 min · <span class="second">second reading</span></div>
+<p><strong>One thread.</strong> <code>for stream in listener.incoming() { handle(stream); }</code> is correct, but one slow client blocks everybody.</p>
+<p><strong>One thread per connection.</strong> Simple and good for a few hundred clients. But a stranger who opens 100 000 connections can exhaust your memory.</p>
+<p><strong>A pool.</strong> A fixed number of workers take connections from a queue. The load has a limit, and nothing is created per request.</p>
+<p><strong><button type="button" class="gl" data-g="async">Async</button>.</strong> Thousands of mostly idle connections on a few threads (Module 21).</p>
+<figure class="diagram dg-flow"><div class="svgbox"><svg class="dg" viewBox="0 0 373 170" width="373" role="img"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs><rect class="fproc" x="10" y="10" width="92" height="38" rx="20"/><text class="fproc-t" x="56" y="34" text-anchor="middle">listener</text><line class="farrow" x1="105" y1="29" x2="129" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="133.6" y="10" width="83" height="38" rx="20"/><text class="fproc-t" x="175" y="34" text-anchor="middle">channel</text><line class="farrow" x1="220" y1="29" x2="244" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="249.0" y="10" width="92" height="38" rx="20"/><text class="fproc-t" x="295" y="34" text-anchor="middle">worker 1</text><rect class="fproc" x="10" y="66" width="83" height="38" rx="20"/><text class="fproc-t" x="52" y="90" text-anchor="middle">channel</text><line class="farrow" x1="96" y1="85" x2="120" y2="85" marker-end="url(#ah)"/><rect class="fproc" x="125.39999999999999" y="66" width="92" height="38" rx="20"/><text class="fproc-t" x="171" y="90" text-anchor="middle">worker 2</text><rect class="fproc" x="10" y="122" width="83" height="38" rx="20"/><text class="fproc-t" x="52" y="146" text-anchor="middle">channel</text><line class="farrow" x1="96" y1="141" x2="120" y2="141" marker-end="url(#ah)"/><rect class="fproc" x="125.39999999999999" y="122" width="92" height="38" rx="20"/><text class="fproc-t" x="171" y="146" text-anchor="middle">worker 3</text></svg></div><figcaption>A pool: one listener, one queue, several workers</figcaption></figure>
+<p>The receiving end of a <button type="button" class="gl" data-g="channel">channel</button> can't be cloned, so the workers share it in an <code>Arc&lt;Mutex&lt;Receiver&lt;_&gt;&gt;&gt;</code>. One detail decides whether the pool is parallel at all:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::{</span><span class="n">Arc</span><span class="p">,</span><span class="w"> </span><span class="n">Mutex</span><span class="p">,</span><span class="w"> </span><span class="n">mpsc</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::{</span><span class="n">thread</span><span class="p">,</span><span class="w"> </span><span class="n">time</span><span class="p">::{</span><span class="n">Duration</span><span class="p">,</span><span class="w"> </span><span class="n">Instant</span><span class="p">}};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">hold_lock</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u128</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">tx</span><span class="p">,</span><span class="w"> </span><span class="n">rx</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mpsc</span><span class="p">::</span><span class="n">channel</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">rx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Mutex</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">rx</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pool</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="mi">4</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">rx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rx</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="n">thread</span><span class="p">::</span><span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">work</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span><span class="p">::</span><span class="n">from_millis</span><span class="p">(</span><span class="mi">30</span><span class="p">));</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">hold_lock</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="k">while</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">_job</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rx</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">recv</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">work</span><span class="p">();</span><span class="w"> </span><span class="p">}</span><span class="w">      </span><span class="c1">// the guard lives through the body!</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="n">job</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rx</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">recv</span><span class="p">();</span><span class="w">                        </span><span class="c1">// the guard ends with this statement</span>
+</span><span class="ln"><span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="n">job</span><span class="p">.</span><span class="n">is_err</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">break</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                    </span><span class="n">work</span><span class="p">();</span>
+</span><span class="ln"><span class="w">                </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Instant</span><span class="p">::</span><span class="n">now</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">8</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">tx</span><span class="p">.</span><span class="n">send</span><span class="p">(</span><span class="n">i</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">tx</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">pool</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">h</span><span class="p">.</span><span class="n">join</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">start</span><span class="p">.</span><span class="n">elapsed</span><span class="p">().</span><span class="n">as_millis</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">30</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"guard kept during the work: {} steps"</span><span class="p">,</span><span class="w"> </span><span class="n">run</span><span class="p">(</span><span class="kc">true</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"guard dropped first:        {} steps"</span><span class="p">,</span><span class="w"> </span><span class="n">run</span><span class="p">(</span><span class="kc">false</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::sync::{Arc, Mutex, mpsc};
+use std::{thread, time::{Duration, Instant}};
+
+fn run(hold_lock: bool) -&gt; u128 {
+    let (tx, rx) = mpsc::channel::&lt;u32&gt;();
+    let rx = Arc::new(Mutex::new(rx));
+    let pool: Vec&lt;_&gt; = (0..4).map(|_| {
+        let rx = rx.clone();
+        thread::spawn(move || {
+            let work = || thread::sleep(Duration::from_millis(30));
+            if hold_lock {
+                while let Ok(_job) = rx.lock().unwrap().recv() { work(); }      // the guard lives through the body!
+            } else {
+                loop {
+                    let job = rx.lock().unwrap().recv();                        // the guard ends with this statement
+                    if job.is_err() { break }
+                    work();
+                }
+            }
+        })
+    }).collect();
+    let start = Instant::now();
+    for i in 0..8 { tx.send(i).unwrap(); }
+    drop(tx);
+    for h in pool { h.join().unwrap(); }
+    start.elapsed().as_millis() / 30
+}
+
+fn main() {
+    println!(&quot;guard kept during the work: {} steps&quot;, run(true));
+    println!(&quot;guard dropped first:        {} steps&quot;, run(false));
+}</textarea></div>
+<p>Eight jobs, four workers: two steps with the right version, eight with the wrong one. In <code>while let</code>, the temporary guard lives until the end of the loop body, so only one worker works at a time.</p>
+<div class="exercise" data-eid="31-web-server-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A small pool</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Finish <code>Pool</code>. <code>execute</code> queues a job. <code>finish(self)</code> must wait until all queued jobs are done and return how many ran. A job that <button type="button" class="gl" data-g="panic">panics</button> must not take its worker down with it: catch it with <code>catch_unwind(AssertUnwindSafe(job))</code> and count it as well.</p></div><textarea class="ex-starter" hidden>use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::{Arc, Mutex, mpsc};
+use std::thread::{self, JoinHandle};
+
+type Job = Box&lt;dyn FnOnce() + Send&gt;;
+struct Pool { tx: mpsc::Sender&lt;Job&gt;, workers: Vec&lt;JoinHandle&lt;u32&gt;&gt; }
+
+impl Pool {
+    fn new(n: usize) -&gt; Pool {
+        let (tx, rx) = mpsc::channel::&lt;Job&gt;();
+        let rx = Arc::new(Mutex::new(rx));
+        let workers = (0..n).map(|_| {
+            let rx = Arc::clone(&amp;rx);
+            thread::spawn(move || {
+                let job = rx.lock().unwrap().recv();
+                match job { Ok(job) =&gt; { let _ = catch_unwind(AssertUnwindSafe(job)); 1 } Err(_) =&gt; 0 }
+            })
+        }).collect();
+        Pool { tx, workers }
+    }
+    fn execute(&amp;self, f: impl FnOnce() + Send + &#x27;static) { let _ = self.tx.send(Box::new(f)); }
+    fn finish(self) -&gt; u32 {
+        drop(self.tx);
+        self.workers.into_iter().map(|w| w.join().unwrap()).sum()
+    }
+}</textarea><textarea class="ex-tests" hidden>use std::sync::atomic::{AtomicU32, Ordering};
+fn main() {
+    let sum = Arc::new(AtomicU32::new(0));
+    let pool = Pool::new(3);
+    for i in 1..=50 { let s = sum.clone(); pool.execute(move || { s.fetch_add(i, Ordering::Relaxed); }); }
+    check_eq!(pool.finish(), 50);
+    check_eq!(sum.load(Ordering::Relaxed), 1275);
+    let pool = Pool::new(2);
+    let s = sum.clone();
+    for _ in 0..4 { pool.execute(|| std::panic::resume_unwind(Box::new(&quot;bad job&quot;))); }
+    pool.execute(move || { s.store(7, Ordering::Relaxed); });
+    check_eq!(pool.finish(), 5);
+    check_eq!(sum.load(Ordering::Relaxed), 7);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(pool.finish(), 50);</code></li><li><code>check_eq!(sum.load(Ordering::Relaxed), 1275);</code></li><li><code>check_eq!(pool.finish(), 5);</code></li><li><code>check_eq!(sum.load(Ordering::Relaxed), 7);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicU32</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">};</span>
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">AtomicU32</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pool</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">..=</span><span class="mi">50</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span><span class="w"> </span><span class="n">pool</span><span class="p">.</span><span class="n">execute</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">fetch_add</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span><span class="w"> </span><span class="p">});</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">pool</span><span class="p">.</span><span class="n">finish</span><span class="p">(),</span><span class="w"> </span><span class="mi">50</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">),</span><span class="w"> </span><span class="mi">1275</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pool</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">4</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">pool</span><span class="p">.</span><span class="n">execute</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">panic</span><span class="p">::</span><span class="n">resume_unwind</span><span class="p">(</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"bad job"</span><span class="p">)));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">pool</span><span class="p">.</span><span class="n">execute</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">pool</span><span class="p">.</span><span class="n">finish</span><span class="p">(),</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">sum</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">),</span><span class="w"> </span><span class="mi">7</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::sync::atomic::{AtomicU32, Ordering};
+fn main() {
+    let sum = Arc::new(AtomicU32::new(0));
+    let pool = Pool::new(3);
+    for i in 1..=50 { let s = sum.clone(); pool.execute(move || { s.fetch_add(i, Ordering::Relaxed); }); }
+    check_eq!(pool.finish(), 50);
+    check_eq!(sum.load(Ordering::Relaxed), 1275);
+    let pool = Pool::new(2);
+    let s = sum.clone();
+    for _ in 0..4 { pool.execute(|| std::panic::resume_unwind(Box::new(&quot;bad job&quot;))); }
+    pool.execute(move || { s.store(7, Ordering::Relaxed); });
+    check_eq!(pool.finish(), 5);
+    check_eq!(sum.load(Ordering::Relaxed), 7);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">panic</span><span class="p">::{</span><span class="n">AssertUnwindSafe</span><span class="p">,</span><span class="w"> </span><span class="n">catch_unwind</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::{</span><span class="n">Arc</span><span class="p">,</span><span class="w"> </span><span class="n">Mutex</span><span class="p">,</span><span class="w"> </span><span class="n">mpsc</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">::{</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">JoinHandle</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">type</span><span class="w"> </span><span class="nc">Job</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Box</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="nb">FnOnce</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Send</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Pool</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">tx</span><span class="p">:</span><span class="w"> </span><span class="nc">mpsc</span><span class="p">::</span><span class="n">Sender</span><span class="o">&lt;</span><span class="n">Job</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">workers</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">JoinHandle</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Pool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Pool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">tx</span><span class="p">,</span><span class="w"> </span><span class="n">rx</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mpsc</span><span class="p">::</span><span class="n">channel</span><span class="p">::</span><span class="o">&lt;</span><span class="n">Job</span><span class="o">&gt;</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">rx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Mutex</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">rx</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">workers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="n">n</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">rx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">rx</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">thread</span><span class="p">::</span><span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">done</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rx</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">recv</span><span class="p">();</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">job</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">done</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">catch_unwind</span><span class="p">(</span><span class="n">AssertUnwindSafe</span><span class="p">(</span><span class="n">job</span><span class="p">));</span>
+</span><span class="ln"><span class="w">                    </span><span class="n">done</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="p">})</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Pool</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">tx</span><span class="p">,</span><span class="w"> </span><span class="n">workers</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">FnOnce</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Send</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="o">'</span><span class="nb">static</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">tx</span><span class="p">.</span><span class="n">send</span><span class="p">(</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">f</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">finish</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">drop</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">tx</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">workers</span><span class="p">.</span><span class="n">into_iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">w</span><span class="o">|</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">join</span><span class="p">().</span><span class="n">unwrap</span><span class="p">()).</span><span class="n">sum</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::{Arc, Mutex, mpsc};
+use std::thread::{self, JoinHandle};
+
+type Job = Box&lt;dyn FnOnce() + Send&gt;;
+struct Pool { tx: mpsc::Sender&lt;Job&gt;, workers: Vec&lt;JoinHandle&lt;u32&gt;&gt; }
+
+impl Pool {
+    fn new(n: usize) -&gt; Pool {
+        let (tx, rx) = mpsc::channel::&lt;Job&gt;();
+        let rx = Arc::new(Mutex::new(rx));
+        let workers = (0..n).map(|_| {
+            let rx = Arc::clone(&amp;rx);
+            thread::spawn(move || {
+                let mut done = 0;
+                loop {
+                    let next = rx.lock().unwrap().recv();
+                    let Ok(job) = next else { return done };
+                    let _ = catch_unwind(AssertUnwindSafe(job));
+                    done += 1;
+                }
+            })
+        }).collect();
+        Pool { tx, workers }
+    }
+    fn execute(&amp;self, f: impl FnOnce() + Send + &#x27;static) { let _ = self.tx.send(Box::new(f)); }
+    fn finish(self) -&gt; u32 {
+        drop(self.tx);
+        self.workers.into_iter().map(|w| w.join().unwrap()).sum()
+    }
+}</textarea></div><ul>
+<li><strong>L16–L21</strong> A worker goes on until the channel is closed. The starter's workers did one job each and left.</li>
+<li><strong>L17</strong> The guard is a temporary of this <button type="button" class="gl" data-g="statement">statement</button>, so the lock is free again before the job runs.</li>
+<li><strong>L18</strong> <code>recv</code> fails only when the sender is gone <em>and</em> the queue is empty. So no queued job is lost.</li>
+<li><strong>L19</strong> A panic ends the job, not the worker.</li>
+<li><strong>L28</strong> <button type="button" class="gl" data-g="dropping">Dropping</button> the sender is the <button type="button" class="gl" data-g="signal">signal</button> to go home. Without it, <code>join</code> would wait for ever.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="1"><h2 id="31-5-timeouts-limits-and-closing-time"><a class="anchor" href="#31-5-timeouts-limits-and-closing-time">#</a>31.5 Timeouts, limits, and closing time</h2><div class="sec-meta">about 2 min · <span class="second">second reading</span></div>
+<p>A server lives among strangers and unreliable networks. Four settings separate a demo from a service:</p>
+<table>
+<thead>
+<tr>
+<th>Danger</th>
+<th>Protection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A client connects and says nothing</td>
+<td><code>stream.set_read_timeout(Some(5 s))</code></td>
+</tr>
+<tr>
+<td>An endless header or body</td>
+<td><code>take(limit)</code>, and a check of <code>Content-Length</code></td>
+</tr>
+<tr>
+<td>More clients than workers</td>
+<td>a bounded queue; when it's full, answer 503 at once</td>
+</tr>
+<tr>
+<td>A bug in one handler</td>
+<td><code>catch_unwind</code>, status 500, carry on</td>
+</tr>
+</tbody>
+</table>
+<p><strong><button type="button" class="gl" data-g="graceful-shutdown">Graceful shutdown</button></strong> has three steps: stop accepting, finish what has begun, then leave. The channel gives us the second one for free, as the exercise showed. The first is awkward with blocking sockets, because the listener sleeps in <code>accept</code>. A common trick: set a flag, then open one connection to yourself to wake it up. (Async runtimes let you wait for "a connection or a signal" directly.)</p>
+<div class="quiz" data-qid="31-web-server-q3" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about graceful shutdown are true?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="31-web-server-q3"><span class="opt-text">New connections are refused first</span></label><label class="opt" data-correct="0"><input type="checkbox" name="31-web-server-q3"><span class="opt-text">Workers are killed, so the program ends quickly</span></label><label class="opt" data-correct="1"><input type="checkbox" name="31-web-server-q3"><span class="opt-text">Requests that have been accepted still get their answer</span></label><label class="opt" data-correct="1"><input type="checkbox" name="31-web-server-q3"><span class="opt-text">There should be an upper limit on how long you wait</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A thread can't be killed in safe Rust anyway. The limit matters because one endless request would otherwise prevent every restart.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="this-module-on-one-page"><a class="anchor" href="#this-module-on-one-page">#</a>This module on one page</h2><div class="sec-meta">about 1 min</div>
+<ul>
+<li>HTTP/1.1 is lines of text ending in <code>\r\n</code>, an empty line, and a body of <code>Content-Length</code> bytes.</li>
+<li>TCP delivers a stream. Never assume that one <code>read</code> is one message.</li>
+<li>Limit everything that comes from outside <em>before</em> you allocate.</li>
+<li>A handler is a function from request to response: no sockets inside.</li>
+<li>A pool limits the load. Closing its channel ends it cleanly.</li>
+</ul>
+<p><strong>Common mistakes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>while let Ok(job) = rx.lock().unwrap().recv()</code></td>
+<td>bind the result first, so the lock is released</td>
+</tr>
+<tr>
+<td><code>unwrap()</code> on a client's input</td>
+<td>a 400 response</td>
+</tr>
+<tr>
+<td>Opening a file at a path from the URL</td>
+<td>reject <code>..</code> after decoding, or map names to known files</td>
+</tr>
+</tbody>
+</table>
+</section><section class="msec" data-second="0"><h2 id="module-project-a-notes-service"><a class="anchor" href="#module-project-a-notes-service">#</a>Module project: a notes service</h2><div class="sec-meta">about 12 min</div>
+<p><strong>Goal.</strong> Build a server with the paths <code>GET /notes</code>, <code>POST /notes</code> and <code>GET /notes/&lt;id&gt;</code>. Use a pool of four workers, limits and timeouts, correct <button type="button" class="gl" data-g="status-code">status codes</button> (201, 400, 404, 405), and a clean shutdown. Since the Playground can't show you a browser, the program contains its own client: it starts the server on a free port, sends eight requests over real TCP connections, prints the answers, and stops the server.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">collections</span><span class="p">::</span><span class="n">BTreeMap</span><span class="p">;</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">io</span><span class="p">::{</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">BufRead</span><span class="p">,</span><span class="w"> </span><span class="n">BufReader</span><span class="p">,</span><span class="w"> </span><span class="n">Read</span><span class="p">,</span><span class="w"> </span><span class="n">Write</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">net</span><span class="p">::{</span><span class="n">TcpListener</span><span class="p">,</span><span class="w"> </span><span class="n">TcpStream</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicBool</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::{</span><span class="n">Arc</span><span class="p">,</span><span class="w"> </span><span class="n">Mutex</span><span class="p">,</span><span class="w"> </span><span class="n">mpsc</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">;</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">time</span><span class="p">::</span><span class="n">Duration</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">MAX_BODY</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">64</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Request</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">method</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Response</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">status</span><span class="p">:</span><span class="w"> </span><span class="kt">u16</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">read_request</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="n">Read</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Request</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">why</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="o">|</span><span class="w"> </span><span class="n">io</span><span class="p">::</span><span class="n">Error</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">io</span><span class="p">::</span><span class="n">ErrorKind</span><span class="p">::</span><span class="n">InvalidData</span><span class="p">,</span><span class="w"> </span><span class="n">why</span><span class="p">.</span><span class="n">to_string</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">reader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BufReader</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">stream</span><span class="p">.</span><span class="n">take</span><span class="p">(</span><span class="n">MAX_BODY</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">8192</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">reader</span><span class="p">.</span><span class="n">read_line</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="n">split_whitespace</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="nb">Some</span><span class="p">(</span><span class="n">method</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">path</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"HTTP/1.1"</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">(),</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">(),</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">next</span><span class="p">())</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">bad</span><span class="p">(</span><span class="s">"bad request line"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">method</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span><span class="w"> </span><span class="n">path</span><span class="p">.</span><span class="n">to_string</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">line</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">reader</span><span class="p">.</span><span class="n">read_line</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">bad</span><span class="p">(</span><span class="s">"headers ended early"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="n">trim_end</span><span class="p">().</span><span class="n">split_once</span><span class="p">(</span><span class="sc">':'</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">break</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">eq_ignore_ascii_case</span><span class="p">(</span><span class="s">"content-length"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="n">trim</span><span class="p">().</span><span class="n">parse</span><span class="p">().</span><span class="n">map_err</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="n">bad</span><span class="p">(</span><span class="s">"bad content-length"</span><span class="p">))</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">MAX_BODY</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">bad</span><span class="p">(</span><span class="s">"body too large"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">length</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">reader</span><span class="p">.</span><span class="n">read_exact</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">body</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Ok</span><span class="p">(</span><span class="n">Request</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="p">})</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">write_response</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="n">Write</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Response</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">reason</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="mi">200</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"OK"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="mi">201</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"Created"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="mi">400</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"Bad Request"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="mi">404</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"Not Found"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="mi">405</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"Method Not Allowed"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"Internal Server Error"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">write!</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="s">"HTTP/1.1 {} {reason}</span><span class="se">\r\n</span><span class="s">Content-Length: {}</span><span class="se">\r\n</span><span class="s">Connection: close</span><span class="se">\r\n\r\n</span><span class="s">{}"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">body</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">body</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Default)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Notes</span><span class="p">(</span><span class="n">Mutex</span><span class="o">&lt;</span><span class="n">BTreeMap</span><span class="o">&lt;</span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="o">&gt;&gt;</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Notes</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">handle</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">req</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Request</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Response</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">reply</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="o">|</span><span class="w"> </span><span class="n">Response</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">parts</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">req</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">trim_matches</span><span class="p">(</span><span class="sc">'/'</span><span class="p">).</span><span class="n">split</span><span class="p">(</span><span class="sc">'/'</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="mf">0.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap_or_else</span><span class="p">(</span><span class="o">|</span><span class="n">e</span><span class="o">|</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">into_inner</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="p">(</span><span class="n">req</span><span class="p">.</span><span class="n">method</span><span class="p">.</span><span class="n">as_str</span><span class="p">(),</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">as_slice</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="p">(</span><span class="s">"GET"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">"notes"</span><span class="p">])</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">reply</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="n">notes</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{k}: {v}</span><span class="se">\n</span><span class="s">"</span><span class="p">)).</span><span class="n">collect</span><span class="p">()),</span>
+</span><span class="ln"><span class="w">            </span><span class="p">(</span><span class="s">"POST"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">"notes"</span><span class="p">])</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="kt">str</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="o">&amp;</span><span class="n">req</span><span class="p">.</span><span class="n">body</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="nb">Ok</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">text</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">notes</span><span class="p">.</span><span class="n">keys</span><span class="p">().</span><span class="n">next_back</span><span class="p">().</span><span class="n">map_or</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">k</span><span class="o">|</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">                    </span><span class="n">notes</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">to_string</span><span class="p">());</span>
+</span><span class="ln"><span class="w">                    </span><span class="n">reply</span><span class="p">(</span><span class="mi">201</span><span class="p">,</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{id}</span><span class="se">\n</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">                </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">reply</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span><span class="w"> </span><span class="s">"a note needs some text</span><span class="se">\n</span><span class="s">"</span><span class="p">.</span><span class="n">into</span><span class="p">()),</span>
+</span><span class="ln"><span class="w">            </span><span class="p">},</span>
+</span><span class="ln"><span class="w">            </span><span class="p">(</span><span class="s">"GET"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">"notes"</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">])</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">id</span><span class="p">.</span><span class="n">parse</span><span class="p">().</span><span class="n">ok</span><span class="p">().</span><span class="n">and_then</span><span class="p">(</span><span class="o">|</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="o">|</span><span class="w"> </span><span class="n">notes</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">id</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="nb">Some</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">reply</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{text}</span><span class="se">\n</span><span class="s">"</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">                </span><span class="nb">None</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">reply</span><span class="p">(</span><span class="mi">404</span><span class="p">,</span><span class="w"> </span><span class="s">"no such note</span><span class="se">\n</span><span class="s">"</span><span class="p">.</span><span class="n">into</span><span class="p">()),</span>
+</span><span class="ln"><span class="w">            </span><span class="p">},</span>
+</span><span class="ln"><span class="w">            </span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s">"notes"</span><span class="p">,</span><span class="w"> </span><span class="o">..</span><span class="p">])</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">reply</span><span class="p">(</span><span class="mi">405</span><span class="p">,</span><span class="w"> </span><span class="s">"GET or POST only</span><span class="se">\n</span><span class="s">"</span><span class="p">.</span><span class="n">into</span><span class="p">()),</span>
+</span><span class="ln"><span class="w">            </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">reply</span><span class="p">(</span><span class="mi">404</span><span class="p">,</span><span class="w"> </span><span class="s">"nothing here</span><span class="se">\n</span><span class="s">"</span><span class="p">.</span><span class="n">into</span><span class="p">()),</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">serve</span><span class="p">(</span><span class="n">listener</span><span class="p">:</span><span class="w"> </span><span class="nc">TcpListener</span><span class="p">,</span><span class="w"> </span><span class="n">workers</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">notes</span><span class="p">:</span><span class="w"> </span><span class="nc">Arc</span><span class="o">&lt;</span><span class="n">Notes</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">stop</span><span class="p">:</span><span class="w"> </span><span class="nc">Arc</span><span class="o">&lt;</span><span class="n">AtomicBool</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">tx</span><span class="p">,</span><span class="w"> </span><span class="n">rx</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mpsc</span><span class="p">::</span><span class="n">channel</span><span class="p">::</span><span class="o">&lt;</span><span class="n">TcpStream</span><span class="o">&gt;</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">rx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Mutex</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">rx</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">pool</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="n">workers</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">rx</span><span class="p">,</span><span class="w"> </span><span class="n">notes</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Arc</span><span class="p">::</span><span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">rx</span><span class="p">),</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">notes</span><span class="p">));</span>
+</span><span class="ln"><span class="w">            </span><span class="n">thread</span><span class="p">::</span><span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rx</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">recv</span><span class="p">();</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">break</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stream</span><span class="p">.</span><span class="n">set_read_timeout</span><span class="p">(</span><span class="nb">Some</span><span class="p">(</span><span class="n">Duration</span><span class="p">::</span><span class="n">from_secs</span><span class="p">(</span><span class="mi">5</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">                    </span><span class="kd">let</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">read_request</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stream</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                        </span><span class="nb">Ok</span><span class="p">(</span><span class="n">req</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">notes</span><span class="p">.</span><span class="n">handle</span><span class="p">(</span><span class="o">&amp;</span><span class="n">req</span><span class="p">),</span>
+</span><span class="ln"><span class="w">                        </span><span class="nb">Err</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Response</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">status</span><span class="p">:</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="nc">format</span><span class="o">!</span><span class="p">(</span><span class="s">"{e}</span><span class="se">\n</span><span class="s">"</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+</span><span class="ln"><span class="w">                    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">write_response</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">response</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                        </span><span class="fm">eprintln!</span><span class="p">(</span><span class="s">"client went away: {e}"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">                    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="p">})</span>
+</span><span class="ln"><span class="w">        </span><span class="p">})</span>
+</span><span class="ln"><span class="w">        </span><span class="p">.</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">stream</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">listener</span><span class="p">.</span><span class="n">incoming</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">stop</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ordering</span><span class="p">::</span><span class="n">Acquire</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">break</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stream</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">tx</span><span class="p">.</span><span class="n">send</span><span class="p">(</span><span class="n">stream</span><span class="p">).</span><span class="n">expect</span><span class="p">(</span><span class="s">"the workers are alive while tx exists"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">tx</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">worker</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">pool</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">worker</span><span class="p">.</span><span class="n">join</span><span class="p">().</span><span class="n">expect</span><span class="p">(</span><span class="s">"a worker panicked"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">ask</span><span class="p">(</span><span class="n">addr</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">head</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TcpStream</span><span class="p">::</span><span class="n">connect</span><span class="p">(</span><span class="n">addr</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">format!</span><span class="p">(</span><span class="s">"{head} HTTP/1.1</span><span class="se">\r\n</span><span class="s">Host: test</span><span class="se">\r\n</span><span class="s">Content-Length: {}</span><span class="se">\r\n\r\n</span><span class="s">{body}"</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">write_all</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">())</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">read_to_string</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">lines</span><span class="p">().</span><span class="n">next</span><span class="p">().</span><span class="n">unwrap_or</span><span class="p">(</span><span class="s">""</span><span class="p">).</span><span class="n">trim_start_matches</span><span class="p">(</span><span class="s">"HTTP/1.1 "</span><span class="p">).</span><span class="n">to_string</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">split_once</span><span class="p">(</span><span class="s">"</span><span class="se">\r\n\r\n</span><span class="s">"</span><span class="p">).</span><span class="n">map_or</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Ok</span><span class="p">(</span><span class="fm">format!</span><span class="p">(</span><span class="s">"{head:&lt;16} -&gt; {status}: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">.</span><span class="n">trim_end</span><span class="p">().</span><span class="n">replace</span><span class="p">(</span><span class="sc">'\n'</span><span class="p">,</span><span class="w"> </span><span class="s">" | "</span><span class="p">)))</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">listener</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TcpListener</span><span class="p">::</span><span class="n">bind</span><span class="p">(</span><span class="s">"127.0.0.1:0"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">addr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">listener</span><span class="p">.</span><span class="n">local_addr</span><span class="p">()</span><span class="o">?</span><span class="p">.</span><span class="n">to_string</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">stop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">AtomicBool</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="kc">false</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">stop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stop</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">thread</span><span class="p">::</span><span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">serve</span><span class="p">(</span><span class="n">listener</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">default</span><span class="p">(),</span><span class="w"> </span><span class="n">stop</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">(</span><span class="o">&amp;</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="s">"POST /notes"</span><span class="p">,</span><span class="w"> </span><span class="s">"buy milk"</span><span class="p">)</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">(</span><span class="o">&amp;</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="s">"POST /notes"</span><span class="p">,</span><span class="w"> </span><span class="s">"learn Rust"</span><span class="p">)</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">(</span><span class="o">&amp;</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="s">"GET /notes"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">)</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">(</span><span class="o">&amp;</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="s">"GET /notes/2"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">)</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">(</span><span class="o">&amp;</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="s">"GET /notes/9"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">)</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">(</span><span class="o">&amp;</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="s">"POST /notes"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">)</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">(</span><span class="o">&amp;</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="s">"DELETE /notes/1"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">)</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">(</span><span class="o">&amp;</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="s">"nonsense"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">)</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">stop</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Release</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TcpStream</span><span class="p">::</span><span class="n">connect</span><span class="p">(</span><span class="o">&amp;</span><span class="n">addr</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">server</span><span class="p">.</span><span class="n">join</span><span class="p">().</span><span class="n">expect</span><span class="p">(</span><span class="s">"the server panicked"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"server stopped cleanly"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Ok</span><span class="p">(())</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::collections::BTreeMap;
+use std::io::{self, BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, mpsc};
+use std::thread;
+use std::time::Duration;
+
+const MAX_BODY: usize = 64 * 1024;
+
+struct Request { method: String, path: String, body: Vec&lt;u8&gt; }
+
+struct Response { status: u16, body: String }
+
+fn read_request(stream: impl Read) -&gt; io::Result&lt;Request&gt; {
+    let bad = |why: &amp;str| io::Error::new(io::ErrorKind::InvalidData, why.to_string());
+    let mut reader = BufReader::new(stream.take(MAX_BODY as u64 + 8192));
+    let mut line = String::new();
+    reader.read_line(&amp;mut line)?;
+    let mut parts = line.split_whitespace();
+    let (Some(method), Some(path), Some(&quot;HTTP/1.1&quot;)) = (parts.next(), parts.next(), parts.next()) else {
+        return Err(bad(&quot;bad request line&quot;));
+    };
+    let (method, path) = (method.to_string(), path.to_string());
+    let mut length = 0;
+    loop {
+        line.clear();
+        if reader.read_line(&amp;mut line)? == 0 {
+            return Err(bad(&quot;headers ended early&quot;));
+        }
+        let Some((name, value)) = line.trim_end().split_once(&#x27;:&#x27;) else { break };
+        if name.eq_ignore_ascii_case(&quot;content-length&quot;) {
+            length = value.trim().parse().map_err(|_| bad(&quot;bad content-length&quot;))?;
+        }
+    }
+    if length &gt; MAX_BODY {
+        return Err(bad(&quot;body too large&quot;));
+    }
+    let mut body = vec![0; length];
+    reader.read_exact(&amp;mut body)?;
+    Ok(Request { method, path, body })
+}
+
+fn write_response(mut out: impl Write, r: &amp;Response) -&gt; io::Result&lt;()&gt; {
+    let reason = match r.status {
+        200 =&gt; &quot;OK&quot;,
+        201 =&gt; &quot;Created&quot;,
+        400 =&gt; &quot;Bad Request&quot;,
+        404 =&gt; &quot;Not Found&quot;,
+        405 =&gt; &quot;Method Not Allowed&quot;,
+        _ =&gt; &quot;Internal Server Error&quot;,
+    };
+    write!(out, &quot;HTTP/1.1 {} {reason}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}&quot;, r.status, r.body.len(), r.body)
+}
+
+#[derive(Default)]
+struct Notes(Mutex&lt;BTreeMap&lt;u32, String&gt;&gt;);
+
+impl Notes {
+    fn handle(&amp;self, req: &amp;Request) -&gt; Response {
+        let reply = |status, body: String| Response { status, body };
+        let parts: Vec&lt;&amp;str&gt; = req.path.trim_matches(&#x27;/&#x27;).split(&#x27;/&#x27;).collect();
+        let mut notes = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        match (req.method.as_str(), parts.as_slice()) {
+            (&quot;GET&quot;, [&quot;notes&quot;]) =&gt; reply(200, notes.iter().map(|(k, v)| format!(&quot;{k}: {v}\n&quot;)).collect()),
+            (&quot;POST&quot;, [&quot;notes&quot;]) =&gt; match std::str::from_utf8(&amp;req.body) {
+                Ok(text) if !text.is_empty() =&gt; {
+                    let id = notes.keys().next_back().map_or(1, |k| k + 1);
+                    notes.insert(id, text.to_string());
+                    reply(201, format!(&quot;{id}\n&quot;))
+                }
+                _ =&gt; reply(400, &quot;a note needs some text\n&quot;.into()),
+            },
+            (&quot;GET&quot;, [&quot;notes&quot;, id]) =&gt; match id.parse().ok().and_then(|id: u32| notes.get(&amp;id)) {
+                Some(text) =&gt; reply(200, format!(&quot;{text}\n&quot;)),
+                None =&gt; reply(404, &quot;no such note\n&quot;.into()),
+            },
+            (_, [&quot;notes&quot;, ..]) =&gt; reply(405, &quot;GET or POST only\n&quot;.into()),
+            _ =&gt; reply(404, &quot;nothing here\n&quot;.into()),
+        }
+    }
+}
+
+fn serve(listener: TcpListener, workers: usize, notes: Arc&lt;Notes&gt;, stop: Arc&lt;AtomicBool&gt;) {
+    let (tx, rx) = mpsc::channel::&lt;TcpStream&gt;();
+    let rx = Arc::new(Mutex::new(rx));
+    let pool: Vec&lt;_&gt; = (0..workers)
+        .map(|_| {
+            let (rx, notes) = (Arc::clone(&amp;rx), Arc::clone(&amp;notes));
+            thread::spawn(move || {
+                loop {
+                    let next = rx.lock().unwrap().recv();
+                    let Ok(stream) = next else { break };
+                    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+                    let response = match read_request(&amp;stream) {
+                        Ok(req) =&gt; notes.handle(&amp;req),
+                        Err(e) =&gt; Response { status: 400, body: format!(&quot;{e}\n&quot;) },
+                    };
+                    if let Err(e) = write_response(&amp;stream, &amp;response) {
+                        eprintln!(&quot;client went away: {e}&quot;);
+                    }
+                }
+            })
+        })
+        .collect();
+
+    for stream in listener.incoming() {
+        if stop.load(Ordering::Acquire) {
+            break;
+        }
+        if let Ok(stream) = stream {
+            tx.send(stream).expect(&quot;the workers are alive while tx exists&quot;);
+        }
+    }
+    drop(tx);
+    for worker in pool {
+        worker.join().expect(&quot;a worker panicked&quot;);
+    }
+}
+
+fn ask(addr: &amp;str, head: &amp;str, body: &amp;str) -&gt; io::Result&lt;String&gt; {
+    let mut s = TcpStream::connect(addr)?;
+    let request = format!(&quot;{head} HTTP/1.1\r\nHost: test\r\nContent-Length: {}\r\n\r\n{body}&quot;, body.len());
+    s.write_all(request.as_bytes())?;
+    let mut text = String::new();
+    s.read_to_string(&amp;mut text)?;
+    let status = text.lines().next().unwrap_or(&quot;&quot;).trim_start_matches(&quot;HTTP/1.1 &quot;).to_string();
+    let body = text.split_once(&quot;\r\n\r\n&quot;).map_or(&quot;&quot;, |(_, b)| b);
+    Ok(format!(&quot;{head:&lt;16} -&gt; {status}: {}&quot;, body.trim_end().replace(&#x27;\n&#x27;, &quot; | &quot;)))
+}
+
+fn main() -&gt; io::Result&lt;()&gt; {
+    let listener = TcpListener::bind(&quot;127.0.0.1:0&quot;)?;
+    let addr = listener.local_addr()?.to_string();
+    let stop = Arc::new(AtomicBool::new(false));
+    let server = {
+        let stop = Arc::clone(&amp;stop);
+        thread::spawn(move || serve(listener, 4, Arc::default(), stop))
+    };
+
+    println!(&quot;{}&quot;, ask(&amp;addr, &quot;POST /notes&quot;, &quot;buy milk&quot;)?);
+    println!(&quot;{}&quot;, ask(&amp;addr, &quot;POST /notes&quot;, &quot;learn Rust&quot;)?);
+    println!(&quot;{}&quot;, ask(&amp;addr, &quot;GET /notes&quot;, &quot;&quot;)?);
+    println!(&quot;{}&quot;, ask(&amp;addr, &quot;GET /notes/2&quot;, &quot;&quot;)?);
+    println!(&quot;{}&quot;, ask(&amp;addr, &quot;GET /notes/9&quot;, &quot;&quot;)?);
+    println!(&quot;{}&quot;, ask(&amp;addr, &quot;POST /notes&quot;, &quot;&quot;)?);
+    println!(&quot;{}&quot;, ask(&amp;addr, &quot;DELETE /notes/1&quot;, &quot;&quot;)?);
+    println!(&quot;{}&quot;, ask(&amp;addr, &quot;nonsense&quot;, &quot;&quot;)?);
+
+    stop.store(true, Ordering::Release);
+    let _ = TcpStream::connect(&amp;addr);
+    server.join().expect(&quot;the server panicked&quot;);
+    println!(&quot;server stopped cleanly&quot;);
+    Ok(())
+}</textarea></div>
+<p>Output:</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">POST /notes      -&gt; 201 Created: 1
+</span><span class="ln">POST /notes      -&gt; 201 Created: 2
+</span><span class="ln">GET /notes       -&gt; 200 OK: 1: buy milk | 2: learn Rust
+</span><span class="ln">GET /notes/2     -&gt; 200 OK: learn Rust
+</span><span class="ln">GET /notes/9     -&gt; 404 Not Found: no such note
+</span><span class="ln">POST /notes      -&gt; 400 Bad Request: a note needs some text
+</span><span class="ln">DELETE /notes/1  -&gt; 405 Method Not Allowed: GET or POST only
+</span><span class="ln">nonsense         -&gt; 400 Bad Request: bad request line
+</span><span class="ln">server stopped cleanly
+</span></code></pre><textarea class="raw" hidden>POST /notes      -&gt; 201 Created: 1
+POST /notes      -&gt; 201 Created: 2
+GET /notes       -&gt; 200 OK: 1: buy milk | 2: learn Rust
+GET /notes/2     -&gt; 200 OK: learn Rust
+GET /notes/9     -&gt; 404 Not Found: no such note
+POST /notes      -&gt; 400 Bad Request: a note needs some text
+DELETE /notes/1  -&gt; 405 Method Not Allowed: GET or POST only
+nonsense         -&gt; 400 Bad Request: bad request line
+server stopped cleanly</textarea></div>
+<ul>
+<li><strong>L15–L42</strong> The parser of section 31.2, plus the body. <code>take</code> limits everything that can ever be read from one client.</li>
+<li><strong>L36–L38</strong> The announced length is checked before the <button type="button" class="gl" data-g="buffer">buffer</button> is allocated.</li>
+<li><strong>L44–L54</strong> <code>Connection: close</code> tells the client that the response ends when the connection does. One request per connection keeps the program simple.</li>
+<li><strong>L56–L57</strong> All shared state is in one <button type="button" class="gl" data-g="struct">struct</button> with one lock.</li>
+<li><strong>L60–L81</strong> Routing with slice patterns. <code>req</code> goes in, <code>Response</code> comes out, and nothing here knows about the network.</li>
+<li><strong>L63</strong> If a handler ever panicked while holding the lock, the <button type="button" class="gl" data-g="mutex">mutex</button> would be "poisoned". Taking the data anyway keeps the service alive.</li>
+<li><strong>L92–L93</strong> Fetch the next connection. The guard is gone before the work starts.</li>
+<li><strong>L94</strong> A silent client is dropped after five seconds.</li>
+<li><strong>L99–L101</strong> If the client has left, there's nobody to tell. Log it and go on.</li>
+<li><strong>L107–L114</strong> Accept until the flag is set.</li>
+<li><strong>L115–L118</strong> Closing time: no more jobs, and wait for the workers to finish theirs.</li>
+<li><strong>L121–L130</strong> The client. It writes the whole request with one call and reads until the server closes.</li>
+<li><strong>L133</strong> Port 0 means "any free port", so two copies of the program never clash.</li>
+<li><strong>L150–L151</strong> Set the flag, then knock once to wake the listener.</li>
+</ul>
+<p><strong>Extensions.</strong> Add <code>DELETE</code>. Store the notes with the key-value store of Module 32. Then write the same service with <code>axum</code>, and compare the length of the two programs.</p></div></details>
+</section><section class="msec" data-second="0"><h2 id="five-books-one-chapter"><a class="anchor" href="#five-books-one-chapter">#</a>Five books, one chapter</h2><div class="sec-meta">about 1 min</div>
+<div class="mergebox"><div class="sc-h">What they agree on</div><p>Sockets, parsing, threads and ownership come together in one small server.</p><div class="sc-h">What each book adds</div><ul class="mergelist"><li><a href="../five-books.html#five-trpl"><b>The Rust Book</b></a> uses exactly this as its final project, and takes you from one thread to a pool with a graceful shutdown. Its slow steps and compiler errors are worth following once.<div class="chaps"><span class="chap" title="Final Project: Building a Multithreaded Web Server">Ch. 21 <span class="muted">→ 31.1, 31.3, 31.4, 31.5</span></span></div></li><li><a href="../five-books.html#five-inaction"><b>Rust in Action</b></a> comes from the other side: a client that goes down layer by layer, from a library call to raw TCP and even a virtual network device.<div class="chaps"><span class="chap" title="Networking">Ch. 8 <span class="muted">→ 31.1, 31.2</span></span></div></li><li><a href="../five-books.html#five-progrust"><b>Programming Rust</b></a> writes a small web service with a framework in its tour, and later an asynchronous chat server.<div class="chaps"><span class="chap" title="A Tour of Rust">Ch. 2 <span class="muted">→ 31.3</span></span> <span class="chap" title="Asynchronous Programming">Ch. 20 <span class="muted">→ 31.4</span></span></div></li><li><a href="../five-books.html#five-rustaceans"><b>Rust for Rustaceans</b></a> contributes the design questions: which types your interface exposes, and how to test it.<div class="chaps"><span class="chap" title="Designing Interfaces">Ch. 3 <span class="muted">→ 31.3</span></span></div></li></ul><div class="sc-h">Where they differ</div><p>The first server answers fixed pages, the second program only asks questions, the third lets a framework do the work. This module adds what a real service needs on top: limits, timeouts and status codes.</p><p class="small muted">"Ch. 3 → 5.1" means: topics of Chapter 3 of that book are taught in section 5.1 here.</p></div>
+<p><strong>Further reading on this topic</strong></p>
+<ul class="booklist"><li><a href="../bookshelf.html#zero2prod"><b>Zero to Production in Rust</b></a> <span class="muted">Luca Palmieri</span> <div>the whole book. The same subject with today's professional tools</div></li><li><a href="../bookshelf.html#asyncbook"><b>Asynchronous Programming in Rust</b></a> <span class="muted">the Rust project</span> <span class="pill free">free online</span><div>Final project. A web server made asynchronous</div></li></ul></section>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="31-web-server">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="30-build-your-own-locks.html">← 30. Build Your Own Locks, Channels and Arc</a><a class="next" href="32-storage-engine.html">32. A Storage Engine: Your Own Key-Value Database →</a></nav>
+</article><footer class="fivefoot"><p><b>The five books behind this course</b></p><ol><li><a href="../five-books.html#five-trpl">The Rust Programming Language</a> <span class="muted">Steve Klabnik, Carol Nichols and Chris Krycho</span></li><li><a href="../five-books.html#five-progrust">Programming Rust</a> <span class="muted">Jim Blandy, Jason Orendorff and Leonora Tindall</span></li><li><a href="../five-books.html#five-rustaceans">Rust for Rustaceans</a> <span class="muted">Jon Gjengset</span></li><li><a href="../five-books.html#five-atomics">Rust Atomics and Locks</a> <span class="muted">Mara Bos</span></li><li><a href="../five-books.html#five-inaction">Rust in Action</a> <span class="muted">Tim McNamara</span></li></ol></footer></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<div id="glpop" class="glpop" role="tooltip" hidden></div>
+<script src="../assets/glossary.js?v=1f6781e953" defer></script>
+<script src="../assets/search-index.js?v=1f6781e953" defer></script>
+<script src="../assets/memviz.js?v=1f6781e953" defer></script>
+<script src="../assets/widgets.js?v=1f6781e953" defer></script>
+<script src="../assets/app.js?v=1f6781e953" defer></script>
+</body>
+</html>

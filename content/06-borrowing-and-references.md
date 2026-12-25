@@ -4,9 +4,19 @@ part: Part II · Ownership and Memory
 focus: ★★★ Essential
 time: 14 h
 summary: Using a value without owning it. Shared references (&T) and mutable references (&mut T); the borrowing rule - many readers or one writer, never both - and the memory bugs it prevents; how long a borrow lasts (non-lexical lifetimes) and why references can never dangle; borrowing in function signatures, &str and &[T] parameters, and reborrowing; and a catalogue of borrow-checker errors with their standard fixes. Project: a linear-equation solver working in place on borrowed rows.
+tag: Look without taking: references, and the rule that makes them safe.
+first: 1,2,3,4
 ---
 
 Module 5 ended with a clumsy pattern: to let a function look at a `String`, we moved it in and moved it back out. **Borrowing** fixes that. A **reference** lets code use a value without taking ownership, and the **borrow checker** proves, at compile time, that every reference is valid for as long as it's used. This module is where Rust's safety guarantees are actually enforced.
+
+:::start
+plain: Borrowing is lending a document. Many people may read it at the same time. But if someone is editing, nobody else may read or write until the editor is finished.
+can: choose between `&T`, `&mut T` and `T` for a parameter
+can: explain the "many readers or one writer" rule
+can: repair the most common borrow-checker errors
+words: reference, borrow, mutable reference, dereference, borrow checker, dangling pointer, aliasing, iterator invalidation
+:::
 
 ## 6.1 References
 
@@ -580,6 +590,120 @@ fn main() {
 - **L5–L6** Add into the first half and clear the second. The starter did the opposite — added the first half into the second and cleared the first — which is why the direction of data flow is worth naming in variable names.
 :::
 
+## 6.6 A field guide to borrow-checker errors
+
+Four errors make up most of the arguments with the borrow checker. Learn the pattern once and you'll recognise it immediately.
+
+**1. "Cannot borrow as mutable because it is also borrowed as immutable" (E0502).** A reader is still active when the writer arrives.
+
+```rust error E0502
+fn main() {
+    let mut v = vec![1, 2, 3];
+    let first = &v[0];
+    v.push(4);                    // may move all elements to a new place
+    println!("{first}");
+}
+```
+
+*Repair:* finish reading first, or copy the small value out: `let first = v[0];`.
+
+**2. "Cannot borrow as mutable more than once" (E0499).** Two writers. *Repair:* use them one after the other, or split the data (`split_at_mut`, or two different fields).
+
+**3. "Borrowed value does not live long enough" (E0597).** The reference outlives its owner. *Repair:* move the owner to the outer scope, or return an owned value.
+
+**4. "Cannot move out of borrowed content" (E0507).** You tried to take something that was only lent to you. *Repair:* `clone` it, `mem::take` it, or borrow it.
+
+**The same field through a method.** The checker sees fields separately, but it doesn't look *inside* a method. A method call with `&mut self` borrows the whole struct:
+
+```rust
+struct Log { lines: Vec<String>, count: usize }
+
+impl Log {
+    fn bump(&mut self) { self.count += 1; }
+
+    fn scan(&mut self) {
+        // for line in &self.lines { if line.contains("error") { self.bump(); } }  // E0502
+        for line in &self.lines {
+            if line.contains("error") { self.count += 1; }     // a different field: accepted
+        }
+    }
+}
+
+fn main() {
+    let mut log = Log { lines: vec!["ok".into(), "error 7".into()], count: 0 };
+    log.scan();
+    log.bump();
+    println!("{}", log.count);
+}
+```
+
+*Repair:* touch the field directly, as here, or compute the answer first and call the method afterwards.
+
+:::quiz single
+Why does `v.push(4)` conflict with a reference to `v[0]`, which it doesn't change?
+- [ ] `push` always changes element 0
+- [x] `push` may move the elements to a larger block, which would leave the reference dangling
+- [ ] References to integers aren't allowed
+- [ ] It's a limitation that a newer compiler will lift
+> This bug, called iterator invalidation, is common in C++. Rust turns it into a compile error.
+:::
+
+:::exercise Count and mark
+`flag_errors` should replace every line that contains `"error"` by its upper-case form and return how many it changed. The starter works on a copy, so the caller never sees the change. Change the lines in place.
+```rust starter
+fn flag_errors(lines: &mut Vec<String>) -> usize {
+    let mut changed = 0;
+    for mut line in lines.clone() {
+        if line.contains("error") {
+            line = line.to_uppercase();
+            changed += line.len().min(1);
+        }
+    }
+    changed
+}
+```
+```rust solution
+fn flag_errors(lines: &mut [String]) -> usize {
+    let mut changed = 0;
+    for line in lines.iter_mut() {
+        if line.contains("error") {
+            *line = line.to_uppercase();
+            changed += 1;
+        }
+    }
+    changed
+}
+```
+```rust tests
+fn main() {
+    let mut l = vec!["ok".to_string(), "error 7".to_string(), "an error".to_string()];
+    check_eq!(flag_errors(&mut l), 2);
+    check_eq!(l, vec!["ok", "ERROR 7", "AN ERROR"]);
+    check_eq!(flag_errors(&mut l), 0);
+    cm::done();
+}
+```
+- **L1** The function changes elements but never adds or removes any, so a mutable slice is enough.
+- **L3** `iter_mut` lends one element at a time for writing.
+- **L5** `line.to_uppercase()` reads the old text and builds a new `String`. The `*` stores it in the caller's vector, and the old one is dropped.
+:::
+
+## This module on one page
+
+- `&T` reads, `&mut T` writes, `T` takes over.
+- At any moment: any number of `&T`, **or** exactly one `&mut T`.
+- A borrow ends at its last use, not at the closing brace.
+- A reference can never outlive what it points to.
+- Method calls add `&` or `&mut` for you.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Holding a reference while the collection grows | keep an index, or copy the value |
+| `&String`, `&Vec<T>` as parameters | `&str`, `&[T]` |
+| `&mut` where nothing changes | `&` |
+
 ## Module project: a linear-equation solver, in place
 
 **Goal.** Solve systems of linear equations **A x = b** with Gaussian elimination and partial pivoting, entirely **in place** on borrowed data: the solver receives `&mut` access to the matrix rows and the right-hand side, swaps rows, and eliminates using two rows at once — one read, one written — obtained with `split_at_mut`. It returns the solution vector, or `None` for a singular system. Every function signature states exactly what it borrows and what it changes.
@@ -699,4 +823,22 @@ second system: None
 ```
 
 The tiny errors in the last digits of `x` are ordinary floating-point rounding (Module 2); the check confirms all three equations to six decimals.
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Shared or mutable, never both. That single rule prevents dangling pointers, iterator invalidation and data races.
+trpl | states the two rules and lets you break them one at a time.
+progrust | draws a value's "tree of ownership" and shows what a borrow freezes in it.
+inaction | meets references as the first repair for an ownership error.
+rustaceans | shows what the rule buys: the optimiser may assume that nobody else changes the data.
+differ: The first three present the borrow checker as protection. The fourth presents it as information for the compiler. Both are true, and the second explains why unsafe code must obey the rule as well.
+:::
+
+**Further reading on this topic**
+
+:::books
+rbe | Borrowing | Mutability, aliasing and the `ref` pattern
+effective | Item 15 | Understanding the borrow checker, with strategies
 :::

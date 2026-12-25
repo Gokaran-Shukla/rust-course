@@ -4,9 +4,19 @@ part: Part I · Foundations
 focus: ★☆☆ Beginner
 time: 8 h
 summary: What Rust is and why it exists; how rustc turns source into machine code (parsing, type and borrow checking, LLVM); Cargo, crates and the edition system; the anatomy of a Rust program; printing and formatting with println! and format!; comments and doc comments; and reading compiler errors, the most useful skill for a new Rust programmer. Project: a formatted receipt printer.
+tag: Meet Rust: what the compiler does for you, and why its error messages are your best teacher.
+first: 1,2,3,5,6
 ---
 
 Rust is a systems programming language: like C and C++ it compiles to native machine code, has no garbage collector, and gives you control over memory layout. Unlike C and C++, it **proves at compile time** that your program has no dangling pointers, no data races and no use of freed memory. It does this with a set of rules about **ownership** and **borrowing** that the compiler checks. This module shows the machinery; the rules themselves are the heart of Part II.
+
+:::start
+plain: Rust is like a careful editor who reads your text before it's printed. It refuses to print a page with a dangerous mistake, but it tells you exactly which line is wrong, and usually how to fix it.
+can: compile and run a Rust program
+can: explain what the compiler checks and what only shows up at run time
+can: read a compiler error from top to bottom and act on it
+words: compiler, crate, Cargo, macro, borrow checker, undefined behaviour, panic, release build
+:::
 
 ## 1.1 Why Rust exists
 
@@ -459,6 +469,119 @@ fn main() {
 - **L3** `{:<12.12}` means left-align in width 12 *and* truncate to at most 12 characters (for strings, the precision is a maximum length). `{:>4}` right-aligns the quantity; `{:>9.2}` right-aligns the total with 2 decimals. The starter used plain `{}`, so nothing lined up and the total printed as `7` instead of `7.00`.
 :::
 
+## 1.6 Reading compiler errors, and finding bugs
+
+Beginners often read only the first line of an error. A Rust error has five parts, and the useful ones come later. Here is a program with a mistake:
+
+```rust error E0384
+fn main() {
+    let total = 10;
+    total = total + 5;
+    println!("{total}");
+}
+```
+
+The compiler answers with something like this:
+
+```text
+error[E0384]: cannot assign twice to immutable variable `total`
+ --> src/main.rs:3:5
+  |
+2 |     let total = 10;
+  |         ----- first assignment to `total`
+3 |     total = total + 5;
+  |     ^^^^^^^^^^^^^^^^^ cannot assign twice to immutable variable
+  |
+help: consider making this binding mutable
+  |
+2 |     let mut total = 10;
+  |         +++
+```
+
+| Part | What it tells you |
+|---|---|
+| `error[E0384]` | the kind of mistake; `rustc --explain E0384` prints a page about it |
+| `src/main.rs:3:5` | file, line, column |
+| `^^^^^` | the exact code that was refused |
+| `-----` | the *earlier* code that makes it wrong. Read this one twice |
+| `help:` | a suggested change, often correct |
+
+**Fix the first error first.** One mistake can cause ten messages, and the later ones may vanish by themselves.
+
+Once a program compiles, its remaining bugs are wrong results. The quickest tool is the `dbg!` macro. It prints the file, the line, the expression and its value to standard error, and then **returns the value**, so you can wrap it around part of an expression:
+
+```rust
+fn area(w: i32, h: i32) -> i32 {
+    dbg!(w) * dbg!(h + 1)      // prints both, then multiplies them
+}
+
+fn main() {
+    println!("{}", area(3, 4));
+}
+```
+
+The output is 15 where you expected 12, and the line `h + 1 = 5` shows why. Remove `dbg!` when you're done.
+
+:::quiz single
+A compile prints 14 errors. What is the best first step?
+- [x] Fix the first one and compile again
+- [ ] Fix the last one, because it's the most recent
+- [ ] Add `mut` to every variable
+- [ ] Switch to a release build
+> Later errors are often consequences of the first.
+:::
+
+:::quiz single
+What does `let y = dbg!(x * 2) + 1;` do when `x` is 5?
+- [ ] It prints 11 and sets `y` to 11
+- [x] It prints `x * 2 = 10` to standard error and sets `y` to 11
+- [ ] It doesn't compile, because `dbg!` returns nothing
+- [ ] It stops the program in a debugger
+> `dbg!` hands its value back, so the surrounding expression carries on.
+:::
+
+:::exercise Find the bug
+`mean_of_three` should return the average of three numbers. It compiles, but the answer is wrong. Find out why. (Wrap parts of the expression in `dbg!` and run it.)
+:::hint Hint
+Which operation happens first, `+` or `/`?
+:::
+```rust starter
+fn mean_of_three(a: f64, b: f64, c: f64) -> f64 {
+    a + b + c / 3.0
+}
+```
+```rust solution
+fn mean_of_three(a: f64, b: f64, c: f64) -> f64 {
+    (a + b + c) / 3.0
+}
+```
+```rust tests
+fn main() {
+    check_approx!(mean_of_three(3.0, 3.0, 3.0), 3.0, 1e-12);
+    check_approx!(mean_of_three(1.0, 2.0, 6.0), 3.0, 1e-12);
+    check_approx!(mean_of_three(-1.0, 0.0, 1.0), 0.0, 1e-12);
+    cm::done();
+}
+```
+- **L2** Division binds tighter than addition, so the starter divided only `c`. The brackets make the sum happen first.
+:::
+
+## This module on one page
+
+- `rustc` turns source into a native program. `cargo` builds projects and fetches libraries.
+- The compiler rejects memory errors and data races *before* the program runs.
+- A panic is a controlled stop. It isn't undefined behaviour.
+- Debug builds check more; release builds run faster.
+- Read an error completely: code, place, both underlined parts, help.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Measuring speed in a debug build | `cargo run --release` |
+| Forgetting the `!` in `println!` | it's a macro, so the `!` is part of the call |
+| Reading only the first line of an error | look for the `help:` at the end |
+
 ## Module project: a formatted receipt
 
 **Goal.** Bring the module together in one program: print a shop receipt from a list of items, with aligned columns, a subtotal, a tax line, a discount when the subtotal passes a threshold, and a total, plus a summary line printed to standard error. Use only what this module introduced (plus a simple `for` loop over an array, which Module 3 covers in depth).
@@ -558,4 +681,21 @@ TOTAL                               51.56
 ```
 
 **Extensions.** Raise the coffee beans' quantity to 2 so the discount line appears; add a "you saved" line; read the tax rate from a command-line argument with `std::env::args()` (Module 26).
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Rust gives you the control of C without its memory errors, and Cargo is there from the first minute.
+trpl | gets you from installation to a first Cargo project, one command at a time.
+progrust | opens with the case for the language: what undefined behaviour has cost C and C++, and how types prevent it.
+inaction | is frank about the downsides (compile times, strictness, the size of the language) and shows where Rust fits best.
+differ: *The Rust Book* teaches by small steps, *Programming Rust* starts with a fast tour of complete programs. If the tour feels too quick, that's normal: come back to it after Module 7.
+:::
+
+**Further reading on this topic**
+
+:::books
+rbe | Hello World | Tiny programs to run and change
+effective | Item 29 | Listening to Clippy, the compiler's helpful cousin
 :::

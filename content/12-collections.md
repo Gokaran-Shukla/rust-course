@@ -4,6 +4,8 @@ part: Part II · Ownership and Memory
 focus: ★★★ Essential
 time: 12 h
 summary: The standard library's data structures and their costs. Vec in depth - growth, capacity and amortised O(1) pushes, and the operations that are secretly O(n); VecDeque as a ring buffer; HashMap and HashSet - hashing, the entry API, borrowed lookups and unspecified order; BTreeMap and BTreeSet for ordered data and range queries; BinaryHeap as a priority queue; and how to choose. Project: a stock-exchange limit order book with a matching engine.
+tag: Vec, HashMap and friends: which one to pick, and what each operation costs.
+first: 1,2,4,5
 ---
 
 Choosing the right collection is the biggest single performance decision in most programs. The standard library offers a small, excellent set. All of them **own** their elements — dropping the collection drops everything in it — and all of them store their elements on the heap.
@@ -16,6 +18,14 @@ Choosing the right collection is the biggest single performance decision in most
 | `BTreeMap<K, V>` / `BTreeSet<T>` | B-tree, sorted | ordered iteration, range queries, nearest key |
 | `BinaryHeap<T>` | binary max-heap | priority queues, top-k |
 | `LinkedList<T>` | doubly linked list | almost never (Module 17 explains why) |
+
+:::start
+plain: A list, a phone book, a pile and a queue at a counter all store things, but each is quick at something different. Picking the right one is often the easiest way to make a program fast.
+can: choose a collection for a task
+can: use the `entry` API to count and group
+can: state the cost of the common operations
+words: vector, capacity, amortised, hash map, hash function, B-tree, hash set, priority queue, iterator invalidation
+:::
 
 ## 12.1 Vec in depth
 
@@ -593,6 +603,132 @@ fn main() {
 - **L14** `into_sorted_vec` returns ascending order; the starter's plain iteration returned the heap's internal order.
 :::
 
+## 12.6 Your own type as a key
+
+A `HashMap` key needs `Eq` and `Hash`, a `BTreeMap` key needs `Ord`. Deriving is usually right:
+
+```rust
+use std::collections::HashMap;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+struct Cell { x: i32, y: i32 }
+
+fn main() {
+    let mut visits: HashMap<Cell, u32> = HashMap::new();
+    for step in [(0, 0), (1, 0), (0, 0)] {
+        *visits.entry(Cell { x: step.0, y: step.1 }).or_default() += 1;
+    }
+    println!("{:?}", visits[&Cell { x: 0, y: 0 }]);
+}
+```
+
+There's one law: **if two keys are equal, their hashes must be equal.** A map finds the bucket by hash first and compares only inside that bucket. Break the law and a key you've stored can't be found again. So if you write `PartialEq` by hand, write `Hash` by hand too, over the same data:
+
+```rust
+use std::collections::HashSet;
+use std::hash::{Hash, Hasher};
+
+#[derive(Debug, Clone)]
+struct Email(String);                       // equal without regard to case
+
+impl PartialEq for Email {
+    fn eq(&self, o: &Self) -> bool { self.0.eq_ignore_ascii_case(&o.0) }
+}
+impl Eq for Email {}
+impl Hash for Email {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        for b in self.0.bytes() { state.write_u8(b.to_ascii_lowercase()); }
+        state.write_u8(0xff);               // marks the end, so ("ab","c") differs from ("a","bc")
+    }
+}
+
+fn main() {
+    let mut seen = HashSet::new();
+    println!("{}", seen.insert(Email("Ada@Example.org".into())));
+    println!("{}", seen.insert(Email("ada@example.org".into())));
+}
+```
+
+**Floats can't be keys**, because NaN isn't equal to itself. Use an integer (a scaled value, or `to_bits` if you know what you're doing).
+
+**Which hasher?** The standard one resists attackers who send keys chosen to collide. That costs time. For trusted small keys, a crate such as `rustc-hash` can be noticeably faster. Measure first (Module 19).
+
+:::quiz single
+You derive `Hash` but write a `PartialEq` that ignores case. What goes wrong?
+- [ ] It doesn't compile
+- [x] "Ada" and "ada" are equal but usually hash differently, so a lookup can miss
+- [ ] All lookups become slow, but they stay correct
+- [ ] Only `BTreeMap` is affected
+> The compiler can't check the law. (Clippy warns about this combination.)
+:::
+
+:::exercise Undirected edges
+In an undirected graph, the edge 1–2 is the same as 2–1. Make `Edge` behave like that as a key: implement `PartialEq` and `Hash` by hand so that the order of the ends doesn't matter.
+:::hint Hint
+Compare and hash the pair (smaller, larger).
+:::
+```rust starter
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+struct Edge(u32, u32);
+```
+```rust solution
+use std::hash::{Hash, Hasher};
+
+#[derive(Debug, Clone, Copy)]
+struct Edge(u32, u32);
+
+impl Edge {
+    fn key(&self) -> (u32, u32) {
+        (self.0.min(self.1), self.0.max(self.1))
+    }
+}
+
+impl PartialEq for Edge {
+    fn eq(&self, other: &Edge) -> bool {
+        self.key() == other.key()
+    }
+}
+
+impl Eq for Edge {}
+
+impl Hash for Edge {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.key().hash(state);
+    }
+}
+```
+```rust tests
+use std::collections::HashSet;
+fn main() {
+    check_eq!(Edge(1, 2), Edge(2, 1));
+    check!(Edge(1, 2) != Edge(1, 3));
+    let set: HashSet<Edge> = [Edge(1, 2), Edge(2, 1), Edge(3, 3), Edge(2, 3)].into_iter().collect();
+    check_eq!(set.len(), 3);
+    check!((0..50).all(|i| set.contains(&Edge(2, 1)) || i > 50));
+    cm::done();
+}
+```
+- **L6–L10** One function defines the normal form of an edge.
+- **L14, L22** Equality and hash both use it, so they can never disagree.
+- **L18** `Eq` has no methods. It's a promise that every value equals itself.
+:::
+
+## This module on one page
+
+- Start with `Vec`. It wins surprisingly often, because its elements lie side by side.
+- `HashMap` for lookups by key, `BTreeMap` when you need order or ranges.
+- `VecDeque` for queues, `BinaryHeap` for "always the largest next".
+- `entry(k).or_default()` counts and groups with one lookup.
+- `HashMap` has no order, and its order differs between runs.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `v.remove(0)` in a loop | `VecDeque::pop_front` |
+| `if m.contains_key(&k) { … m[&k] … }` | `if let Some(v) = m.get(&k)` |
+| Relying on the order of a `HashMap` | `BTreeMap`, or sort the keys |
+
 ## Module project: a limit order book
 
 **Goal.** Build the core of a stock exchange: a **limit order book** with a matching engine. Buy orders (bids) and sell orders (asks) rest in the book at their limit prices; an incoming order trades against the best opposite prices first and, at each price, against the oldest orders first (**price-time priority**). Whatever isn't filled rests in the book. Orders can be cancelled by id.
@@ -762,4 +898,21 @@ sell 50 @ 98.00 traded 1 times:
              |       10 @ 101.50
              |       10 @ 98.00
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: `Vec`, `String` and `HashMap` cover most needs. Know the cost of the rest before you reach for them.
+trpl | teaches these three thoroughly and only mentions the others.
+progrust | is the reference: every standard collection, every method worth knowing, and hashing your own types (section 12.6 here).
+inaction | compares `HashMap` and `BTreeMap` while building an index for a database on disk.
+differ: *The Rust Book* leaves out `BTreeMap`, `VecDeque` and `BinaryHeap`. Modules 17 and 18 here show what they look like inside.
+:::
+
+**Further reading on this topic**
+
+:::books
+perfbook | Hashing; Standard Library Types | Faster hashers, and small habits that save time
+rbe | Std library types | Vectors, strings, maps and sets
 :::

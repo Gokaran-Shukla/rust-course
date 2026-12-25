@@ -4,9 +4,19 @@ part: Part III · Abstraction and Real Programs
 focus: ★★☆ Core
 time: 10 h
 summary: Organising real programs. The module system - mod, files and directories, paths, use, pub and pub(crate), re-exports and designing a public API; packages, crates, Cargo.toml, dependencies, features, profiles and workspaces; unit tests, integration tests, should_panic and Result-returning tests; documentation comments, doctests and rustdoc; and property-based testing with shrinking. Project: your own cargo-test-style test runner, with panic capture, timing and a report.
+tag: From one file to a real project: modules, dependencies, tests and documentation.
+first: 1,2,3,5
 ---
 
 A single file is fine for small programs. Real projects need structure: modules to group code and hide details, crates to share it, tests to keep it correct, and documentation to explain it. Rust's tooling for all four is built in.
+
+:::start
+plain: A module is a room with a door: things inside are private until you mark them `pub`. A crate is a house. Cargo is the builder who fetches the material, puts it together and runs the inspections.
+can: organise code in modules and files
+can: add dependencies and understand version numbers
+can: write unit, integration and documentation tests
+words: module system, crate, visibility, Cargo, dependency, semantic versioning, unit test, integration test, test double
+:::
 
 ## 16.1 Modules, paths and visibility
 
@@ -646,6 +656,136 @@ fn main() {
 - The last test shows the limit of greedy shrinking: for "n is even", the smallest failing input is 1, but from 156 249 both 78 124 (half) and 156 248 (one less) are even, so the search stops there. Real shrinkers try more candidates (n − 2, n / 4, …) and backtrack.
 :::
 
+## 16.6 Testing code that talks to the outside world
+
+A function that reads the clock, the network or a file is hard to test: the result changes from run to run. The usual cure is to **pass the outside world in** as a trait. In production you hand over the real thing, in a test a **test double** that you control.
+
+```rust
+use std::cell::RefCell;
+
+trait Mailer { fn send(&self, to: &str, text: &str) -> Result<(), String>; }
+
+fn remind(users: &[(&str, u32)], mailer: &impl Mailer) -> usize {
+    users
+        .iter()
+        .filter(|(_, days)| *days > 30)
+        .filter(|(name, days)| mailer.send(name, &format!("{days} days without a login")).is_ok())
+        .count()
+}
+
+struct FakeMailer { sent: RefCell<Vec<String>>, broken_for: &'static str }
+
+impl Mailer for FakeMailer {
+    fn send(&self, to: &str, _text: &str) -> Result<(), String> {
+        if to == self.broken_for { return Err("mailbox full".into()); }
+        self.sent.borrow_mut().push(to.to_string());
+        Ok(())
+    }
+}
+
+fn main() {
+    let fake = FakeMailer { sent: RefCell::new(vec![]), broken_for: "eve" };
+    let n = remind(&[("ada", 40), ("bob", 3), ("eve", 90)], &fake);
+    println!("{n} sent, to {:?}", fake.sent.borrow());
+}
+```
+
+The double records what was asked of it, and can fail on demand. No e-mail is sent, and the failure path gets tested too. (The `RefCell` is needed because `send` takes `&self`.)
+
+**Kinds of tests in a project:**
+
+| Kind | Where | Sees | Good for |
+|---|---|---|---|
+| Unit test | `mod tests` in the same file | private items too | small functions, edge cases |
+| Integration test | `tests/*.rs` | the public API only | using the crate as a customer would |
+| Doc test | `///` comments | the public API | keeping examples true |
+| Property test | anywhere, with `proptest` | | rules that hold for all inputs |
+
+**Useful switches:** `cargo test name` runs the matching tests, `-- --nocapture` shows their output, `-- --test-threads=1` runs them one after the other, and `#[ignore]` marks slow ones that you start with `-- --ignored`.
+
+**Code that runs before your code.** A file `build.rs` next to `Cargo.toml` is compiled and run *before* the crate. It can generate source files, find C libraries, or pass settings on. It talks to Cargo by printing lines:
+
+```rust norun
+// build.rs
+fn main() {
+    println!("cargo::rerun-if-changed=build.rs");
+    println!("cargo::rustc-env=BUILD_KIND=nightly-run");       // env!("BUILD_KIND") in the crate
+}
+```
+
+:::quiz single
+Your function calls `SystemTime::now()` and returns "good morning" or "good evening". What makes it testable?
+- [ ] Running the test twice a day
+- [ ] Marking the test `#[ignore]`
+- [x] Taking the hour (or a clock trait) as a parameter
+- [ ] Changing the system clock in the test
+> Separate the decision from the source of the data. The part that reads the clock is then one trivial line.
+:::
+
+:::exercise Retry with a fake clock
+Write `fn retry<C: Clock>(clock: &C, tries: u32, mut f: impl FnMut() -> Result<i32, String>) -> Result<i32, String>`. Call `f` up to `tries` times. After each failure *except the last*, sleep 100 ms, then 200, then 400, and so on. Return the first success or the last error. The tests use a clock that only writes down the pauses.
+```rust starter
+trait Clock { fn sleep(&self, ms: u64); }
+
+fn retry<C: Clock>(clock: &C, tries: u32, mut f: impl FnMut() -> Result<i32, String>) -> Result<i32, String> {
+    for _ in 0..tries {
+        if let Ok(v) = f() { return Ok(v); }
+        clock.sleep(100);
+    }
+    Err("gave up".into())
+}
+```
+```rust solution
+trait Clock { fn sleep(&self, ms: u64); }
+
+fn retry<C: Clock>(clock: &C, tries: u32, mut f: impl FnMut() -> Result<i32, String>) -> Result<i32, String> {
+    let mut pause = 100;
+    for _ in 1..tries {
+        if let Ok(v) = f() {
+            return Ok(v);
+        }
+        clock.sleep(pause);
+        pause *= 2;
+    }
+    f()
+}
+```
+```rust tests
+struct Fake(std::cell::RefCell<Vec<u64>>);
+impl Clock for Fake { fn sleep(&self, ms: u64) { self.0.borrow_mut().push(ms); } }
+fn main() {
+    let c = Fake(Default::default());
+    let mut n = 0;
+    check_eq!(retry(&c, 5, || { n += 1; if n == 3 { Ok(n) } else { Err(format!("e{n}")) } }), Ok(3));
+    check_eq!(*c.0.borrow(), vec![100, 200]);
+    let c = Fake(Default::default());
+    let mut n = 0;
+    check_eq!(retry(&c, 4, || { n += 1; Err(format!("e{n}")) }), Err("e4".to_string()));
+    check_eq!(*c.0.borrow(), vec![100, 200, 400]);
+    cm::done();
+}
+```
+- **L5** One attempt fewer than allowed: these are the ones that may be followed by a pause.
+- **L9–L10** Doubling the pause ("exponential backoff") gives an overloaded service time to recover.
+- **L12** The last attempt. Its result is the answer, success or not, and nobody waits after it.
+:::
+
+## This module on one page
+
+- Everything is private until it says `pub`.
+- `mod name;` loads `name.rs` or `name/mod.rs`. `use` only shortens names.
+- Cargo reads `1.2.3` as "1.2.3 or any later 1.x".
+- `cargo test` runs unit, integration and doc tests.
+- Commit `Cargo.lock` for programs, and usually for libraries as well.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `pub` on everything | `pub(crate)` where the crate is enough |
+| Writing `mod x;` in two files | once; elsewhere `use crate::x` |
+| Logic in `main.rs`, so tests can't reach it | put it in `lib.rs`, keep `main` thin |
+
 ## Module project: a cargo-test-style test runner
 
 **Goal.** Build a small test framework of the kind `cargo test` provides: tests are registered as `(name, fn())` pairs organised by module; the runner runs each one, catches panics with `std::panic::catch_unwind` (silencing the default panic message with a custom hook), measures each test's time, supports a name filter and `#[should_panic]`-style expectations, and prints a report with failures and a summary line. The library code being tested is organised into modules with `pub`, `pub(crate)` and a re-export.
@@ -808,4 +948,22 @@ failures:
 
 test result: FAILED. 1 passed; 1 failed; 6 filtered out; slowest: stats::median_wrong
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Hide details behind modules, let Cargo manage the rest, and test through the interface people will use.
+trpl | gives the subject three chapters: modules, tests, and more about Cargo and publishing.
+progrust | follows one growing library from a single file to a workspace on crates.io.
+inaction | documents a small crate and splits a database into a library and two programs.
+rustaceans | goes on where others stop: features, workspaces, conditional compilation, test harnesses, fuzzing and performance tests.
+differ: *The Rust Book* waits until chapter 11 to test. This course has tested your code since the first exercise.
+:::
+
+**Further reading on this topic**
+
+:::books
+zero2prod | Chapters 3 and 4 | Integration tests and logging for a real service
+effective | Items 21 to 27 and 30 | Dependencies, visibility, documentation and tests
 :::

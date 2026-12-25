@@ -4,9 +4,19 @@ part: Part IV · Systems and Expert
 focus: ★★★ Essential
 time: 14 h
 summary: Threads without data races. Spawning and joining threads, move closures and scoped threads that borrow local data; the Send and Sync traits that let the compiler reject unsafe sharing; Arc, Mutex, RwLock, poisoning and avoiding deadlock; message passing with channels, backpressure and worker pipelines; atomics, memory ordering, OnceLock and LazyLock. Project: a thread pool built from scratch, rendering the Mandelbrot set in parallel.
+tag: Threads that the compiler checks: data races don't compile.
+first: 1,3,4
 ---
 
 Concurrent programming is notoriously hard: two threads touching the same data at the same time, with at least one writing, is a **data race** — undefined behaviour in C and C++, and the source of bugs that appear once a month in production. Rust's ownership and borrowing rules, extended with two traits, **Send** and **Sync**, make data races **compile errors**. You still have to think about deadlocks and logic races, but an entire class of memory corruption is gone. The Rust community calls this *fearless concurrency*.
+
+:::start
+plain: Several cooks in one kitchen get dinner ready sooner, unless two of them salt the same soup. Rust makes the cooks agree beforehand who touches which pot, and it checks the agreement before the kitchen opens.
+can: start threads and collect their results
+can: share data with `Arc` and `Mutex`, or send it through channels
+can: avoid deadlocks
+words: thread, data race, Send trait, Sync trait, mutex, channel, deadlock, condition variable, atomic
+:::
 
 ## 20.1 Threads
 
@@ -697,6 +707,160 @@ fn main() {
 - **L13–L19** `Relaxed` is enough for independent statistics; the three loads aren't a consistent snapshot of one instant (a `record` may land between them), which is acceptable for monitoring.
 :::
 
+## 20.6 Waiting without wasting time: Condvar, park and Barrier
+
+A thread that has nothing to do should sleep. Asking "is it ready yet?" in a loop burns a whole core. Rust offers three ways to sleep until something happens.
+
+**`Condvar`** (condition variable) belongs to a `Mutex`. `wait` does two things as one step: it unlocks the mutex and goes to sleep. When woken, it locks again before returning. Here is a queue that holds at most a few items, so that a fast producer waits for a slow consumer:
+
+```rust
+use std::collections::VecDeque;
+use std::sync::{Condvar, Mutex};
+use std::thread;
+
+struct Bounded<T> { items: Mutex<VecDeque<T>>, limit: usize, not_empty: Condvar, not_full: Condvar }
+
+impl<T> Bounded<T> {
+    fn new(limit: usize) -> Self {
+        Bounded { items: Mutex::new(VecDeque::new()), limit, not_empty: Condvar::new(), not_full: Condvar::new() }
+    }
+    fn put(&self, x: T) {
+        let guard = self.items.lock().unwrap();
+        let mut q = self.not_full.wait_while(guard, |q| q.len() == self.limit).unwrap();
+        q.push_back(x);
+        self.not_empty.notify_one();
+    }
+    fn take(&self) -> T {
+        let guard = self.items.lock().unwrap();
+        let mut q = self.not_empty.wait_while(guard, |q| q.is_empty()).unwrap();
+        let x = q.pop_front().unwrap();
+        self.not_full.notify_one();
+        x
+    }
+}
+
+fn main() {
+    let queue = Bounded::new(2);
+    let total: u32 = thread::scope(|s| {
+        s.spawn(|| for i in 1..=100 { queue.put(i) });
+        s.spawn(|| (0..100).map(|_| queue.take()).sum()).join().unwrap()
+    });
+    println!("{total}");
+}
+```
+
+:::warn Always wait for a condition
+A thread may wake without being notified (a *spurious wake-up*), or another thread may be quicker. So `wait` belongs in a loop that tests the condition again. `wait_while` is that loop.
+:::
+
+**`thread::park`** puts the current thread to sleep until somebody calls `unpark` on its handle. It needs no mutex, and it remembers one early `unpark`, so the signal isn't lost. It may also wake for no reason: loop around it.
+
+**`Barrier::new(n)`** lets n threads wait for each other, for example at the end of each step of a simulation.
+
+| You want to wait for … | Use |
+|---|---|
+| a thread to finish | `join` |
+| the next message | a channel |
+| any condition on shared data | `Mutex` + `Condvar` |
+| one particular thread's signal | `park` / `unpark` |
+| everybody to reach the same point | `Barrier` |
+| a value computed once | `OnceLock`, `LazyLock` |
+
+Channels solve most of these cases with less thinking. The standard library's `sync_channel(n)` is a bounded queue already.
+
+:::quiz single
+Why does `Condvar::wait` take the `MutexGuard`?
+- [ ] To check that you own a mutex at all
+- [x] So it can unlock and fall asleep as one step. Otherwise a notification could slip in between and be lost
+- [ ] To make the mutex fair
+- [ ] It doesn't, it takes the `Mutex`
+> If the thread unlocked first and slept afterwards, the producer could notify in the gap, and the consumer would sleep for ever.
+:::
+
+:::exercise A countdown latch
+Write `Latch`: it starts with a count. `done()` lowers it by one. `wait()` sleeps until it reaches zero, and returns at once if it's already there. Extra calls of `done()` at zero do nothing.
+```rust starter
+use std::sync::{Condvar, Mutex};
+
+struct Latch { left: Mutex<u32>, zero: Condvar }
+
+impl Latch {
+    fn new(n: u32) -> Self { Latch { left: Mutex::new(n), zero: Condvar::new() } }
+    fn done(&self) {
+        let mut left = self.left.lock().unwrap();
+        *left = left.saturating_sub(1);
+        self.zero.notify_all();
+    }
+    fn wait(&self) {
+        let _left = self.left.lock().unwrap();
+    }
+}
+```
+```rust solution
+use std::sync::{Condvar, Mutex};
+
+struct Latch { left: Mutex<u32>, zero: Condvar }
+
+impl Latch {
+    fn new(n: u32) -> Self { Latch { left: Mutex::new(n), zero: Condvar::new() } }
+    fn done(&self) {
+        let mut left = self.left.lock().unwrap();
+        *left = left.saturating_sub(1);
+        if *left == 0 {
+            self.zero.notify_all();
+        }
+    }
+    fn wait(&self) {
+        let left = self.left.lock().unwrap();
+        let _done = self.zero.wait_while(left, |n| *n > 0).unwrap();
+    }
+}
+```
+```rust tests
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::Duration;
+fn main() {
+    let latch = Latch::new(3);
+    let finished = AtomicU32::new(0);
+    let seen = std::thread::scope(|s| {
+        for i in 0..3u64 {
+            let (latch, finished) = (&latch, &finished);
+            s.spawn(move || {
+                std::thread::sleep(Duration::from_millis(20 * (i + 1)));
+                finished.fetch_add(1, Ordering::SeqCst);
+                latch.done();
+            });
+        }
+        latch.wait();
+        finished.load(Ordering::SeqCst)
+    });
+    check_eq!(seen, 3);
+    latch.done();
+    latch.wait();
+    check_eq!(*latch.left.lock().unwrap(), 0);
+    cm::done();
+}
+```
+- **L10–L12** Only the last one needs to wake the waiting threads. All of them, because several may be waiting.
+- **L16** Sleep while the count is positive. If it's zero already, `wait_while` returns immediately.
+:::
+
+## This module on one page
+
+- `thread::scope` lets threads borrow local data.
+- `Send`: may move to another thread. `Sync`: may be shared between threads.
+- `Arc<Mutex<T>>` for shared state, channels for handing over ownership.
+- Hold a lock as briefly as possible, and take several locks always in the same order.
+- No data races doesn't mean no deadlocks, and no wrong order of events.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `Rc` in a thread | `Arc` |
+| Keeping a lock while doing slow I/O | copy what you need, unlock, then work |
+| A loop that waits by testing a flag | `Condvar`, channel or `park` |
+
 ## Module project: a thread pool and a parallel Mandelbrot renderer
 
 **Goal.** Build a reusable **thread pool**: a fixed set of worker threads pulling jobs (boxed closures) from a shared channel. Workers share the receiver through `Arc<Mutex<Receiver<Job>>>`; `execute` sends a job; dropping the pool closes the channel and joins every worker, so shutdown is graceful and automatic (RAII). Use it to render the **Mandelbrot set** row by row in parallel, with results sent back over a second channel, and compare the time with a single-threaded render.
@@ -852,4 +1016,23 @@ serial 4.97ms, 4 threads 3.15ms
 ```
 
 Rows near the middle of the set cost thousands of iterations per pixel while rows at the edges cost a few, so the workers receive uneven work; pulling jobs from a shared queue (rather than giving each thread a fixed block of rows) balances that automatically. The first output line comes from the pool's `Drop`, which runs at the end of the inner block, before the image is printed; the uneven job counts show that some workers were busy with expensive rows while others picked up several cheap ones. (With only 28 small rows, thread start-up and hand-off costs limit the speed-up; real workloads have far more work per job.)
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Ownership and the traits `Send` and `Sync` turn data races into compile errors.
+trpl | shows the errors first, and lets each one lead to the next tool.
+progrust | organises the topic by style: fork and join, channels, shared state.
+rustaceans | asks why concurrency is hard at all: correctness, performance and scalability.
+atomics | is the best single chapter on the basics, with the clearest explanation of condition variables and parking (section 20.6 here).
+inaction | draws many small pictures and measures how the number of threads changes the time.
+differ: The books from 2021 use external crates for scoped threads. Today `std::thread::scope` is built in, and this course uses it from the start.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Item 17 | Being wary of shared-state parallelism
+nomicon | Concurrency | Data races, `Send` and `Sync` in detail
 :::

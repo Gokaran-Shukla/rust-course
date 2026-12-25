@@ -4,9 +4,19 @@ part: Part IV · Systems and Expert
 focus: ★★★ Expert
 time: 10 h
 summary: Talking to code written in other languages. The C ABI, extern blocks (unsafe extern and safe items in edition 2024) and calling C functions including callbacks; data across the boundary - repr(C) types, C strings with CString and CStr, and who frees what; exposing Rust to C with #[unsafe(no_mangle)] extern "C" functions, opaque handles via Box::into_raw, error codes and out-parameters, and panics at the boundary; and the wider ecosystem - bindgen, cbindgen, cxx, PyO3 for Python and wasm-bindgen for WebAssembly. Project: a C-compatible statistics library, called through its C API and combined with the C library's qsort.
+tag: Talk to C, and through C to everybody else.
+first: 1,2,3
 ---
 
 Rust rarely lives alone. Operating systems, databases, graphics drivers, numerical libraries and decades of existing code expose **C interfaces**, and almost every language — Python, Ruby, Java, Go, Swift — can call C. The **foreign function interface (FFI)** lets Rust call C and be called as if it were C. Everything crossing the boundary is unchecked by the compiler, so FFI code is `unsafe` by nature; the craft is to keep it thin and wrap it in safe Rust.
+
+:::start
+plain: Two people without a common mother tongue often talk in simple English. For programming languages, that common tongue is C. It has no polite forms: no ownership, no lengths, no errors. You have to agree on those separately.
+can: call a C function from Rust
+can: offer Rust functions to C and Python
+can: decide who frees what
+words: foreign function interface, ABI, linker, null-terminated string, opaque pointer, callback, unwinding
+:::
 
 ## 23.1 Calling C
 
@@ -495,6 +505,167 @@ fn main() {
 - **L15** Write the result only on success.
 :::
 
+## 23.5 Wrapping a C library: raw layer, safe layer
+
+Serious bindings have two layers, often two crates. The first, by custom named `something-sys`, contains only declarations. The second offers a normal Rust interface and holds every safety argument.
+
+**Layer 1 is usually generated.** The tool **bindgen** reads a C header and writes the `extern` block for you, which avoids typing mistakes that no compiler would notice. (In the other direction, **cbindgen** writes a C header for your Rust code.) A `build.rs` runs it and tells the linker what to link:
+
+```rust norun
+// build.rs
+fn main() {
+    println!("cargo::rustc-link-lib=z");                  // link with libz
+    println!("cargo::rerun-if-changed=wrapper.h");
+    // bindgen::Builder::default().header("wrapper.h").generate()? … writes bindings.rs
+}
+```
+
+**Layer 2 answers five questions for each function:**
+
+| Question | A safe answer in Rust |
+|---|---|
+| Who frees the result? | a struct with `Drop` |
+| Can a pointer be null? | `Option`, or an error |
+| How long must the arguments live? | a lifetime in the wrapper |
+| How is failure reported? | `Result`, built from the return code and `errno` |
+| May several threads call it? | implement `Send`/`Sync` only if the C documentation says so |
+
+Here is a complete example with the C library that every program already has. `strtol` reports the end of the number through an out-parameter and an overflow through `errno`:
+
+```rust
+use std::ffi::{CString, c_char, c_int, c_long};
+use std::io;
+
+unsafe extern "C" {
+    fn strtol(s: *const c_char, end: *mut *mut c_char, base: c_int) -> c_long;
+}
+
+#[derive(Debug, PartialEq)]
+enum ParseError { Nul, NoDigits, TooBig }
+
+/// Reads a number at the start of `text`; returns it and the number of bytes used.
+fn parse_long(text: &str, base: i32) -> Result<(i64, usize), ParseError> {
+    assert!(base == 0 || (2..=36).contains(&base), "unsupported base");
+    let c = CString::new(text).map_err(|_| ParseError::Nul)?;
+    let mut end = std::ptr::null_mut();
+    // SAFETY: `c` is null-terminated and outlives the call; `end` is a valid place to write to.
+    let value = unsafe { strtol(c.as_ptr(), &mut end, base) };
+    let failed = io::Error::last_os_error().raw_os_error() == Some(34);      // ERANGE on Linux
+    // SAFETY: strtol sets `end` to a position inside the same string.
+    let used = unsafe { end.offset_from(c.as_ptr()) } as usize;
+    if used == 0 { return Err(ParseError::NoDigits); }
+    if failed && (value == c_long::MAX || value == c_long::MIN) { return Err(ParseError::TooBig); }
+    Ok((value, used))
+}
+
+fn main() {
+    println!("{:?}", parse_long("42 apples", 10));
+    println!("{:?}", parse_long("ff", 16));
+    println!("{:?}", parse_long("apples", 10));
+    println!("{:?}", parse_long("99999999999999999999999", 10));
+}
+```
+
+Nothing in the signature of `parse_long` shows that C is involved. That's the goal.
+
+:::quiz single
+A C function returns `char *` with the note "the caller must free it with `lib_free`". What should the wrapper return?
+- [ ] `CString::from_raw(ptr)`
+- [ ] `&'static CStr`
+- [x] A `String` copied from it (after calling `lib_free`), or a struct whose `Drop` calls `lib_free`
+- [ ] The raw pointer, with a comment
+> `CString::from_raw` would free it with Rust's allocator, which didn't allocate it. Memory goes back to where it came from.
+:::
+
+:::exercise Close it exactly once
+The "C library" below hands out handles that must be closed exactly once. Write the safe layer: `Handle::open` returns `None` for a negative result, `read` calls `c_read`, and dropping a `Handle` closes it. The starter never closes anything.
+```rust starter
+mod clib {                                 // pretend this is C
+    use std::cell::RefCell;
+    thread_local! { pub static LOG: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) }; }
+    pub unsafe extern "C" fn c_open(id: i32) -> i32 {
+        LOG.with(|l| l.borrow_mut().push(format!("open {id}")));
+        if id > 9 { -1 } else { id }
+    }
+    pub unsafe extern "C" fn c_read(h: i32) -> i32 { h * 100 }
+    pub unsafe extern "C" fn c_close(h: i32) { LOG.with(|l| l.borrow_mut().push(format!("close {h}"))); }
+}
+
+struct Handle(i32);
+
+impl Handle {
+    fn open(id: i32) -> Option<Handle> { Some(Handle(unsafe { clib::c_open(id) })) }
+    fn read(&self) -> i32 { unsafe { clib::c_read(self.0) } }
+}
+```
+```rust solution
+mod clib {                                 // pretend this is C
+    use std::cell::RefCell;
+    thread_local! { pub static LOG: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) }; }
+    pub unsafe extern "C" fn c_open(id: i32) -> i32 {
+        LOG.with(|l| l.borrow_mut().push(format!("open {id}")));
+        if id > 9 { -1 } else { id }
+    }
+    pub unsafe extern "C" fn c_read(h: i32) -> i32 { h * 100 }
+    pub unsafe extern "C" fn c_close(h: i32) { LOG.with(|l| l.borrow_mut().push(format!("close {h}"))); }
+}
+
+struct Handle(i32);
+
+impl Handle {
+    fn open(id: i32) -> Option<Handle> {
+        // SAFETY: c_open accepts any number.
+        let h = unsafe { clib::c_open(id) };
+        (h >= 0).then(|| Handle(h))
+    }
+    fn read(&self) -> i32 {
+        // SAFETY: self.0 came from a successful open and is still open.
+        unsafe { clib::c_read(self.0) }
+    }
+}
+
+impl Drop for Handle {
+    fn drop(&mut self) {
+        // SAFETY: this is the only close: Handle isn't Clone, and drop runs once.
+        unsafe { clib::c_close(self.0) }
+    }
+}
+```
+```rust tests
+fn log() -> Vec<String> { clib::LOG.with(|l| std::mem::take(&mut *l.borrow_mut())) }
+fn main() {
+    {
+        let a = Handle::open(3).unwrap();
+        let b = Handle::open(4).unwrap();
+        check_eq!(a.read() + b.read(), 700);
+    }
+    check_eq!(log(), vec!["open 3", "open 4", "close 4", "close 3"]);
+    let bad = Handle::open(10).is_none();
+    check!(bad);
+    check_eq!(log(), vec!["open 10"]);
+    cm::done();
+}
+```
+- **L18** Translate C's "negative means failure" into an `Option`. The closure matters: `then_some(Handle(h))` would build a `Handle(-1)` first and drop it again, which closes a handle that was never opened.
+- **L26–L31** The type owns the handle, so `Drop` is the one place that closes it.
+:::
+
+## This module on one page
+
+- `extern "C"` fixes the calling convention, `#[repr(C)]` the layout.
+- Strings need `CString` (to C) and `CStr` (from C).
+- Memory is freed by the side that allocated it.
+- A panic must not cross into C: catch it, or let it abort.
+- Two layers: raw declarations below, a safe interface above.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `CString::new(s).unwrap().as_ptr()` kept in a variable | bind the `CString` first, or it's freed at once |
+| `usize` for a C `int` | the types in `std::ffi`: `c_int`, `c_long`, … |
+| Writing the declarations by hand | bindgen |
+
 ## Module project: a C-compatible statistics library
 
 **Goal.** Write a small library with a C API — the kind you'd compile as a `cdylib` and call from C, Python or anything else — and then play the role of the C client from Rust, calling it only through its `extern "C"` functions and raw pointers. The library keeps an opaque `Stats` handle, accepts batches of values through pointer-and-length pairs, reports mean, variance and percentiles via out-parameters and error codes, sorts with the C library's `qsort`, and catches panics at the boundary. The C header it would export is shown at the end.
@@ -670,4 +841,22 @@ int    stats_percentile(Stats *s, double p, double *out);
 int    stats_name(const Stats *s, char *buf, size_t cap);
 void   stats_free(Stats *s);
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: C is the common language. Match its layout, agree on who frees what, and hide all of it behind a safe interface.
+progrust | wraps a real library, libgit2, twice: first raw, then safe (the method of section 23.5 here).
+rustaceans | covers linking, symbols, callbacks, and which safety promises can cross the border.
+inaction | calls the operating system through `libc` to set the clock and to receive signals.
+trpl | shows only the two basic forms, inside its section on unsafe Rust.
+differ: Older texts write `extern "C" { … }` and `#[no_mangle]`. In the 2024 edition these are `unsafe extern "C"` and `#[unsafe(no_mangle)]`.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Items 34 and 35 | Controlling what crosses the border, and preferring bindgen
+nomicon | Foreign Function Interface | Callbacks, nullable pointers, unwinding
 :::

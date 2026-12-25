@@ -4,6 +4,8 @@ part: Part II · Ownership and Memory
 focus: ★★★ Essential
 time: 12 h
 summary: Rust separates bugs from expected failures. panic! for unrecoverable errors, unwinding and when panicking is right; Result<T, E> and its combinators; the ? operator and how it converts errors with From; designing your own error types with Display, std::error::Error and error sources; Box<dyn Error> and the anyhow/thiserror crates; and error-handling patterns for collections of fallible operations. Project: a configuration-file parser that reports every error with its line number.
+tag: Failure is a value, not a surprise. Handle it, pass it on, or stop on purpose.
+first: 1,2,3,4
 ---
 
 Things go wrong: files are missing, input is malformed, networks drop. Rust has no exceptions. It divides failures into two kinds and gives each its own mechanism:
@@ -12,6 +14,14 @@ Things go wrong: files are missing, input is malformed, networks drop. Rust has 
 - **Recoverable errors** — a missing file, bad user input — are ordinary **values** of type `Result<T, E>`, which the type system forces you to handle.
 
 Because errors are values with types, you can see from a function's signature whether it can fail and how.
+
+:::start
+plain: If you ask someone to fetch a parcel, they come back with the parcel or with a note saying why not. In Rust the function's type tells you beforehand that a note is possible, and the compiler reminds you to read it.
+can: decide between a panic and a `Result`
+can: pass errors on with `?`
+can: design an error type for your own code
+words: Result type, panic, unwrap, propagate, question-mark operator, error type, source error, backtrace
+:::
 
 ## 10.1 panic!: for bugs
 
@@ -624,6 +634,137 @@ fn main() {
 - **L12** Succeed only if nothing went wrong. The starter stopped at the first error, so the user would have to fix the file one mistake at a time.
 :::
 
+## 10.6 Which error type? Enumerated or opaque
+
+When your function can fail in several ways, you have two honest designs.
+
+**An enum with one variant per cause.** The caller can react differently to each. Choose it for a **library**, or whenever somebody will write `match` on it.
+
+**An opaque error**, `Box<dyn std::error::Error>` (or `anyhow::Error`). It can be shown and logged, but you can't easily tell the causes apart. Choose it for an **application**, where most errors end up as a message on the screen anyway.
+
+The two meet in the middle: an opaque error can be opened again with `downcast_ref`, if you know what you're looking for.
+
+```rust
+use std::error::Error;
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+enum ConfigError { Missing(&'static str), BadPort(String) }
+
+impl fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ConfigError::Missing(key) => write!(f, "missing setting `{key}`"),
+            ConfigError::BadPort(text) => write!(f, "`{text}` is not a port number"),
+        }
+    }
+}
+
+impl Error for ConfigError {}
+
+fn port(cfg: &str) -> Result<u16, ConfigError> {                  // library style
+    let text = cfg.lines().find_map(|l| l.strip_prefix("port=")).ok_or(ConfigError::Missing("port"))?;
+    text.parse().map_err(|_| ConfigError::BadPort(text.to_string()))
+}
+
+fn start(cfg: &str) -> Result<String, Box<dyn Error>> {            // application style
+    let p = port(cfg)?;
+    Ok(format!("listening on {p}"))
+}
+
+fn main() {
+    for cfg in ["port=80", "host=x", "port=many"] {
+        match start(cfg) {
+            Ok(msg) => println!("{msg}"),
+            Err(e) => match e.downcast_ref::<ConfigError>() {
+                Some(ConfigError::Missing(k)) => println!("using the default for {k}"),
+                _ => println!("error: {e}"),
+            },
+        }
+    }
+}
+```
+
+**Three habits of good error messages:**
+
+- Say what the program was *trying to do*, not only what went wrong: "reading settings.toml: file not found".
+- Write them in lower case without a final full stop, because they're often joined together.
+- Don't print *and* return an error. The place that decides also reports, once.
+
+:::quiz multi
+Which situations call for a panic rather than a `Result`?
+- [x] An index that your own algorithm guarantees to be valid isn't
+- [ ] The user typed letters instead of a number
+- [ ] A file doesn't exist
+- [x] An internal table that must never be empty is empty
+> Panics are for bugs. Users and disks fail in normal operation, and the caller should decide what to do then.
+:::
+
+:::exercise Collect all the causes
+An error can carry its cause (`source()`), and that cause another one. Write `fn chain(e: &dyn Error) -> String` that joins the messages from the outermost to the innermost with `": "`. It must work for a chain of any length.
+```rust starter
+use std::error::Error;
+
+fn chain(e: &dyn Error) -> String {
+    match e.source() {
+        Some(inner) => format!("{e}: {inner}"),
+        None => e.to_string(),
+    }
+}
+```
+```rust solution
+use std::error::Error;
+
+fn chain(e: &dyn Error) -> String {
+    let mut text = e.to_string();
+    let mut next = e.source();
+    while let Some(inner) = next {
+        text.push_str(": ");
+        text.push_str(&inner.to_string());
+        next = inner.source();
+    }
+    text
+}
+```
+```rust tests
+#[derive(Debug)]
+struct Layer(&'static str, Option<Box<Layer>>);
+impl std::fmt::Display for Layer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str(self.0) }
+}
+impl std::error::Error for Layer {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        self.1.as_ref().map(|b| &**b as &(dyn std::error::Error + 'static))
+    }
+}
+fn main() {
+    let e = Layer("loading user 7", Some(Box::new(Layer("reading cache", Some(Box::new(Layer("disk full", None)))))));
+    check_eq!(chain(&e), "loading user 7: reading cache: disk full");
+    check_eq!(chain(&Layer("alone", None)), "alone");
+    cm::done();
+}
+```
+- **L4** Start with the outermost message.
+- **L5–L6** `source()` is a linked list of causes. `while let` follows it to the end; the starter stopped after one step.
+- **L9** Move to the next cause.
+:::
+
+## This module on one page
+
+- Bugs panic. Expected failures return `Result`.
+- `?` returns early with the error and converts it with `From`.
+- `expect("why this can't fail")` is better than `unwrap()`.
+- Libraries define error enums. Applications often use `Box<dyn Error>` or `anyhow`.
+- `main` may return a `Result`, and then an error sets the exit code.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `unwrap()` on user input or files | `?`, or a `match` with a message |
+| `Result<T, String>` in a library | an enum that implements `Error` |
+| `let _ = write(…)` to silence a warning | handle it, or say in a comment why it may be ignored |
+
 ## Module project: a configuration parser with precise errors
 
 **Goal.** Parse an INI-style configuration (sections in `[brackets]`, `key = value` lines, `#` comments) into a validated `Settings` struct. Every problem is reported with its **line number**, using an error enum with `Display`, `Error` and `source()`. Syntax errors are collected so that **all** of them are reported at once; semantic validation (types, ranges, required keys) happens afterwards on the parsed table and also reports each problem. The program parses one good and one bad file.
@@ -804,4 +945,22 @@ loaded: demo on port 8080, 4 workers, debug true
   line 1: invalid value for `debug` (expected true or false, found `yes`)
   4 problem(s) found
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Put failure in the return type, pass it on with `?`, and keep panics for bugs.
+trpl | compares panic and `Result`, and ends with guidelines for choosing.
+progrust | covers printing, combining, ignoring and defining errors, and what happens during a panic.
+inaction | shows the older style with a global error variable first, then why `Result` is better, and later wraps several error types into one.
+rustaceans | is short and sharp: enumerated or opaque errors, and what each promises to the caller (section 10.6 here).
+differ: The books from 2021 write conversions by hand or box everything. In today's code, `thiserror` for libraries and `anyhow` for applications are the usual tools, and both do what you see here.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Items 3, 4 and 18 | Idiomatic error types, and when not to panic
+zero2prod | Chapter 8 | Errors in a real web service: for operators and for users
 :::

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Without an Operating System: no_std, Allocators and Kernels · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css?v=1f6781e953">
+<link rel="stylesheet" href="../assets/pygments.css?v=1f6781e953">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../five-books.html">Five Books</a>
+    <a href="../glossary.html">Glossary</a>
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="../modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="../modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class=""><a href="../modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li><li class=""><a href="../modules/12-collections.html" data-mod="12-collections"><span class="mnum">12</span><span class="mtitle">★ Collections</span><span class="mprog" data-mod="12-collections"></span></a></li><li class="side-part">Part III · Abstraction and Real Programs</li><li class=""><a href="../modules/13-generics-and-traits.html" data-mod="13-generics-and-traits"><span class="mnum">13</span><span class="mtitle">★ Generics and Traits</span><span class="mprog" data-mod="13-generics-and-traits"></span></a></li><li class=""><a href="../modules/14-closures-and-iterators.html" data-mod="14-closures-and-iterators"><span class="mnum">14</span><span class="mtitle">★ Closures and Iterators</span><span class="mprog" data-mod="14-closures-and-iterators"></span></a></li><li class=""><a href="../modules/15-smart-pointers.html" data-mod="15-smart-pointers"><span class="mnum">15</span><span class="mtitle">★ Smart Pointers and Interior Mutability</span><span class="mprog" data-mod="15-smart-pointers"></span></a></li><li class=""><a href="../modules/16-modules-cargo-testing.html" data-mod="16-modules-cargo-testing"><span class="mnum">16</span><span class="mtitle">Modules, Crates, Cargo, Testing and Documentation</span><span class="mprog" data-mod="16-modules-cargo-testing"></span></a></li><li class=""><a href="../modules/17-data-structures.html" data-mod="17-data-structures"><span class="mnum">17</span><span class="mtitle">★ Data Structures in Rust</span><span class="mprog" data-mod="17-data-structures"></span></a></li><li class=""><a href="../modules/18-algorithms.html" data-mod="18-algorithms"><span class="mnum">18</span><span class="mtitle">★ Algorithms and Complexity</span><span class="mprog" data-mod="18-algorithms"></span></a></li><li class=""><a href="../modules/19-performance.html" data-mod="19-performance"><span class="mnum">19</span><span class="mtitle">Performance Engineering</span><span class="mprog" data-mod="19-performance"></span></a></li><li class="side-part">Part IV · Systems and Expert</li><li class=""><a href="../modules/20-concurrency.html" data-mod="20-concurrency"><span class="mnum">20</span><span class="mtitle">★ Fearless Concurrency</span><span class="mprog" data-mod="20-concurrency"></span></a></li><li class=""><a href="../modules/21-async.html" data-mod="21-async"><span class="mnum">21</span><span class="mtitle">Async Rust: Futures, Executors and await</span><span class="mprog" data-mod="21-async"></span></a></li><li class=""><a href="../modules/22-unsafe-rust.html" data-mod="22-unsafe-rust"><span class="mnum">22</span><span class="mtitle">★ Unsafe Rust</span><span class="mprog" data-mod="22-unsafe-rust"></span></a></li><li class=""><a href="../modules/23-ffi-and-interop.html" data-mod="23-ffi-and-interop"><span class="mnum">23</span><span class="mtitle">FFI and Interoperability</span><span class="mprog" data-mod="23-ffi-and-interop"></span></a></li><li class=""><a href="../modules/24-macros.html" data-mod="24-macros"><span class="mnum">24</span><span class="mtitle">Macros</span><span class="mprog" data-mod="24-macros"></span></a></li><li class=""><a href="../modules/25-advanced-traits-and-types.html" data-mod="25-advanced-traits-and-types"><span class="mnum">25</span><span class="mtitle">Advanced Traits and Types</span><span class="mprog" data-mod="25-advanced-traits-and-types"></span></a></li><li class=""><a href="../modules/26-io-files-processes.html" data-mod="26-io-files-processes"><span class="mnum">26</span><span class="mtitle">I/O, Files, Processes and Networking</span><span class="mprog" data-mod="26-io-files-processes"></span></a></li><li class="side-part">Part V · Capstone and Practice</li><li class=""><a href="../modules/27-capstone-language.html" data-mod="27-capstone-language"><span class="mnum">27</span><span class="mtitle">Capstone: Building a Programming Language</span><span class="mprog" data-mod="27-capstone-language"></span></a></li><li class=""><a href="../modules/28-rust-in-practice.html" data-mod="28-rust-in-practice"><span class="mnum">28</span><span class="mtitle">Rust in Practice</span><span class="mprog" data-mod="28-rust-in-practice"></span></a></li><li class="side-part">Part VI · The Complete Picture</li><li class=""><a href="../modules/29-atomics-and-memory-ordering.html" data-mod="29-atomics-and-memory-ordering"><span class="mnum">29</span><span class="mtitle">Atomics, Memory Ordering and the Processor</span><span class="mprog" data-mod="29-atomics-and-memory-ordering"></span></a></li><li class=""><a href="../modules/30-build-your-own-locks.html" data-mod="30-build-your-own-locks"><span class="mnum">30</span><span class="mtitle">Build Your Own Locks, Channels and Arc</span><span class="mprog" data-mod="30-build-your-own-locks"></span></a></li><li class=""><a href="../modules/31-web-server.html" data-mod="31-web-server"><span class="mnum">31</span><span class="mtitle">A Web Server from Scratch</span><span class="mprog" data-mod="31-web-server"></span></a></li><li class=""><a href="../modules/32-storage-engine.html" data-mod="32-storage-engine"><span class="mnum">32</span><span class="mtitle">A Storage Engine: Your Own Key-Value Database</span><span class="mprog" data-mod="32-storage-engine"></span></a></li><li class=""><a href="../modules/33-emulator-time-signals.html" data-mod="33-emulator-time-signals"><span class="mnum">33</span><span class="mtitle">Close to the Machine: A Processor, Clocks, Signals and Processes</span><span class="mprog" data-mod="33-emulator-time-signals"></span></a></li><li class="active"><a href="../modules/34-no-std-and-kernels.html" data-mod="34-no-std-and-kernels"><span class="mnum">34</span><span class="mtitle">Without an Operating System: no_std, Allocators and Kernels</span><span class="mprog" data-mod="34-no-std-and-kernels"></span></a></li><li class=""><a href="../modules/35-design-patterns.html" data-mod="35-design-patterns"><span class="mnum">35</span><span class="mtitle">Objects, Patterns and the Shape of Good Rust</span><span class="mprog" data-mod="35-design-patterns"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a> · <a href="../glossary.html">Glossary</a> · <a href="../five-books.html">Five books</a> · <a href="../bookshelf.html">Bookshelf</a> · <a href="../playground.html">Playground</a> · <a href="../arena.html">Practice Arena</a> · <a href="../progress.html">Progress</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="34-no-std-and-kernels">
+  <div class="module-hero">
+    <div class="kicker">Module 34 <span class="pill focus">★ In depth</span><span class="pill">⏱ 14 h</span><span class="pill">4 quizzes</span><span class="pill">2 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>Without an Operating System: no_std, Allocators and Kernels</h1>
+    <p class="lede">Write Rust for places where nobody has prepared anything: chips, boot code, kernels.</p><details class="covers"><summary>Everything this module covers</summary><p>What&#x27;s left of Rust when there&#x27;s nothing below it. core, alloc and std; panic handlers and entry points; talking to hardware through volatile registers; writing a global allocator; interrupts and critical sections; how a small kernel starts. The project is an allocator on a fixed block of memory that really runs a program with strings, vectors and maps.</p></details>
+    <div class="mod-score" data-mod="34-no-std-and-kernels"></div>
+  </div>
+  <details class="toc"><summary>In this module: 8 sections</summary><div class="pathbar" role="group" aria-label="How much to show"><button type="button" data-path="all">Everything</button><button type="button" data-path="first">First reading only</button></div><p class="small muted">New to Rust? Choose <b>First reading only</b>: the more advanced sections fold away until you want them.</p><ul class="toclist"><li class=""><a href="#34-1-three-libraries-not-one">34.1 Three libraries, not one</a> <span class="muted small">5 min</span></li><li class=""><a href="#34-2-starting-from-nothing">34.2 Starting from nothing</a> <span class="muted small">3 min</span></li><li class=""><a href="#34-3-talking-to-hardware-volatile">34.3 Talking to hardware: volatile</a> <span class="muted small">17 min</span></li><li class="t2"><a href="#34-4-writing-an-allocator">34.4 Writing an allocator</a> <span class="muted small">20 min</span></li><li class="t2"><a href="#34-5-interrupts">34.5 Interrupts</a> <span class="muted small">5 min</span></li><li class=""><a href="#this-module-on-one-page">This module on one page</a> <span class="muted small">1 min</span></li><li class=""><a href="#module-project-a-heap-of-your-own">Module project: a heap of your own</a> <span class="muted small">11 min</span></li><li class=""><a href="#five-books-one-chapter">Five books, one chapter</a> <span class="muted small">1 min</span></li></ul></details>
+  <p>Your washing machine has a processor, but no Linux, no files and perhaps 20 KB of memory. Rust runs there as well. This module shows which parts of the language come along, and builds two of the parts that don't. Everything here that can run in a browser does; the pieces that need real hardware are marked.</p>
+<div class="startcard"><div class="sc-h">In plain words</div><p>In a hotel, breakfast, heating and cleaning simply happen. On a mountain you have only what you carry. <code>std</code> is the hotel. <code>core</code> is the rucksack. This module packs the rucksack and builds a stove.</p><div class="sc-h">When you finish, you can</div><ul><li>say what <code>core</code>, <code>alloc</code> and <code>std</code> contain</li><li>read and write hardware registers correctly</li><li>write a simple allocator</li></ul><div class="sc-h">Words you will meet <span class="sc-tip">tap one for its meaning</span></div><div class="chips"><button type="button" class="gl chip" data-g="no-std">no_std</button><button type="button" class="gl chip" data-g="core-library">core library</button><button type="button" class="gl chip" data-g="alloc-library">alloc library</button><button type="button" class="gl chip" data-g="panic-handler">panic handler</button><button type="button" class="gl chip" data-g="memory-mapped-i-o">memory-mapped I/O</button><button type="button" class="gl chip" data-g="volatile">volatile</button><button type="button" class="gl chip" data-g="register">register</button><button type="button" class="gl chip" data-g="allocator">allocator</button><button type="button" class="gl chip" data-g="fragmentation">fragmentation</button><button type="button" class="gl chip" data-g="interrupt">interrupt</button><button type="button" class="gl chip" data-g="critical-section">critical section</button></div></div>
+<section class="msec" data-second="0"><h2 id="34-1-three-libraries-not-one"><a class="anchor" href="#34-1-three-libraries-not-one">#</a>34.1 Three libraries, not one</h2><div class="sec-meta">about 5 min</div>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Needs</th>
+<th>Contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core</code></td>
+<td>nothing</td>
+<td>integers, <code>Option</code>, <code>Result</code>, <button type="button" class="gl" data-g="slice">slices</button>, <button type="button" class="gl" data-g="iterator">iterators</button>, <code>fmt</code>, <button type="button" class="gl" data-g="atomic">atomics</button>, <code>Cell</code></td>
+</tr>
+<tr>
+<td><code>alloc</code></td>
+<td>an <button type="button" class="gl" data-g="allocator">allocator</button></td>
+<td><code>Box</code>, <code>Vec</code>, <code>String</code>, <code>Rc</code>, <code>Arc</code>, <code>BTreeMap</code>, <code>format!</code></td>
+</tr>
+<tr>
+<td><code>std</code></td>
+<td>an operating system</td>
+<td>all of the above, plus files, <button type="button" class="gl" data-g="thread">threads</button>, the network, time, <code>HashMap</code>, <code>println!</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>#![no_std]</code> at the top of a <button type="button" class="gl" data-g="crate">crate</button> switches from <code>std</code> to <code>core</code>. The language doesn't change: <button type="button" class="gl" data-g="owner">ownership</button>, <button type="button" class="gl" data-g="trait">traits</button>, <button type="button" class="gl" data-g="closure">closures</button>, <code>match</code> and even <code>async</code> stay. For a library, it's often easy, and makes it usable everywhere:</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c1">// In a library:  #![no_std]  at the top. Everything below uses only `core`.</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">fmt</span><span class="p">::{</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">Write</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="sd">/// Text in a fixed buffer: String for people without a heap.</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Buf</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">N</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="n">N</span><span class="p">],</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">N</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Write</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Buf</span><span class="o">&lt;</span><span class="n">N</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">write_str</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">fmt</span><span class="p">::</span><span class="nb">Result</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">bytes</span><span class="p">.</span><span class="n">get_mut</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="o">..</span><span class="n">end</span><span class="p">).</span><span class="n">ok_or</span><span class="p">(</span><span class="n">fmt</span><span class="p">::</span><span class="n">Error</span><span class="p">)</span><span class="o">?</span><span class="p">.</span><span class="n">copy_from_slice</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">end</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(())</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">N</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Buf</span><span class="o">&lt;</span><span class="n">N</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">as_str</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="kt">str</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">bytes</span><span class="p">[</span><span class="o">..</span><span class="bp">self</span><span class="p">.</span><span class="n">len</span><span class="p">]).</span><span class="n">unwrap_or</span><span class="p">(</span><span class="s">""</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Buf</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">16</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="mi">16</span><span class="p">],</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?} {:?}"</span><span class="p">,</span><span class="w"> </span><span class="fm">write!</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="s">"t={:.1} C"</span><span class="p">,</span><span class="w"> </span><span class="mf">21.55</span><span class="p">),</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">as_str</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?} {:?}"</span><span class="p">,</span><span class="w"> </span><span class="fm">write!</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="s">" and much more"</span><span class="p">),</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">as_str</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>// In a library:  #![no_std]  at the top. Everything below uses only `core`.
+use core::fmt::{self, Write};
+
+/// Text in a fixed buffer: String for people without a heap.
+struct Buf&lt;const N: usize&gt; { bytes: [u8; N], len: usize }
+
+impl&lt;const N: usize&gt; Write for Buf&lt;N&gt; {
+    fn write_str(&amp;mut self, s: &amp;str) -&gt; fmt::Result {
+        let end = self.len + s.len();
+        self.bytes.get_mut(self.len..end).ok_or(fmt::Error)?.copy_from_slice(s.as_bytes());
+        self.len = end;
+        Ok(())
+    }
+}
+
+impl&lt;const N: usize&gt; Buf&lt;N&gt; {
+    fn as_str(&amp;self) -&gt; &amp;str { core::str::from_utf8(&amp;self.bytes[..self.len]).unwrap_or(&quot;&quot;) }
+}
+
+fn main() {
+    let mut b = Buf::&lt;16&gt; { bytes: [0; 16], len: 0 };
+    println!(&quot;{:?} {:?}&quot;, write!(b, &quot;t={:.1} C&quot;, 21.55), b.as_str());
+    println!(&quot;{:?} {:?}&quot;, write!(b, &quot; and much more&quot;), b.as_str());
+}</textarea></div>
+<p>Implementing <code>write_str</code> is all it takes, and <code>write!</code> with all its formatting works. The same trick prints to a serial <button type="button" class="gl" data-g="port">port</button> or directly to the screen of a kernel.</p>
+<div class="quiz" data-qid="34-no-std-and-kernels-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why is <code>HashMap</code> in <code>std</code> but <code>BTreeMap</code> in <code>alloc</code>?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q1"><span class="opt-text"><code>HashMap</code> is larger</span></label><label class="opt" data-correct="1"><input type="radio" name="34-no-std-and-kernels-q1"><span class="opt-text"><code>HashMap</code>'s default hasher needs random numbers from the operating system</span></label><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q1"><span class="opt-text"><code>BTreeMap</code> needs no memory</span></label><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q1"><span class="opt-text">For historical reasons only</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The random seed protects against chosen keys. Without a system there's no source for it. The crate <code>hashbrown</code> offers the same map for <code>no_std</code>, and you bring the hasher.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="34-2-starting-from-nothing"><a class="anchor" href="#34-2-starting-from-nothing">#</a>34.2 Starting from nothing</h2><div class="sec-meta">about 3 min</div>
+<p>An ordinary program doesn't start at <code>main</code>. The system loads it, sets up a <button type="button" class="gl" data-g="stack">stack</button>, starts the runtime, and that calls <code>main</code>. Without a system, you do it yourself. The smallest possible kernel looks like this (it needs a bare-metal target, so it doesn't run here):</p>
+<div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#![no_std]</span><span class="w">                          </span><span class="c1">// no operating system</span>
+</span><span class="ln"><span class="cp">#![no_main]</span><span class="w">                         </span><span class="c1">// no runtime to call main</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">panic</span><span class="p">::</span><span class="n">PanicInfo</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[panic_handler]</span>
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">panic</span><span class="p">(</span><span class="n">_info</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">PanicInfo</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// somebody has to decide what a panic does</span>
+</span><span class="ln"><span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[unsafe(no_mangle)]</span><span class="w">                </span><span class="c1">// the linker looks for exactly this name</span>
+</span><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">_start</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// never returns: there's nobody to return to</span>
+</span><span class="ln"><span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#![no_std]                          // no operating system
+#![no_main]                         // no runtime to call main
+
+use core::panic::PanicInfo;
+
+#[panic_handler]
+fn panic(_info: &amp;PanicInfo) -&gt; ! {  // somebody has to decide what a panic does
+    loop {}
+}
+
+#[unsafe(no_mangle)]                // the linker looks for exactly this name
+pub extern &quot;C&quot; fn _start() -&gt; ! {   // never returns: there&#x27;s nobody to return to
+    loop {}
+}</textarea></div>
+<table>
+<thead>
+<tr>
+<th>Missing service</th>
+<th>Who provides it now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entry point</td>
+<td>your <code>_start</code>, placed by a <button type="button" class="gl" data-g="linker">linker</button> script</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>a few assembly instructions, or a crate such as <code>cortex-m-rt</code></td>
+</tr>
+<tr>
+<td><button type="button" class="gl" data-g="panic">Panic</button> message</td>
+<td>your <code>#[panic_handler]</code></td>
+</tr>
+<tr>
+<td><button type="button" class="gl" data-g="heap">Heap</button></td>
+<td>your <code>#[global_allocator]</code> (section 34.4), or none</td>
+</tr>
+<tr>
+<td>Printing</td>
+<td>a driver for a serial port or the screen</td>
+</tr>
+</tbody>
+</table>
+<p>Build it with a target that has no system, for instance <code>cargo build --target thumbv7em-none-eabihf</code> for many ARM microcontrollers. For your first experiments, a board with the <code>embassy</code> framework or the <code>probe-rs</code> tools is the friendliest way in.</p>
+<div class="quiz" data-qid="34-no-std-and-kernels-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What does the return type <code>!</code> of <code>_start</code> say?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q2"><span class="opt-text">That it returns nothing useful</span></label><label class="opt" data-correct="1"><input type="radio" name="34-no-std-and-kernels-q2"><span class="opt-text">That it never returns. The compiler checks that every path ends in an endless loop, a reset or a halt</span></label><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q2"><span class="opt-text">That it's unsafe</span></label><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q2"><span class="opt-text">That it can only be called once</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>()</code> would mean "returns, without a value". Then the processor would continue with whatever bytes come next.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="34-3-talking-to-hardware-volatile"><a class="anchor" href="#34-3-talking-to-hardware-volatile">#</a>34.3 Talking to hardware: volatile</h2><div class="sec-meta">about 17 min</div>
+<p>Devices appear as memory addresses. Write a <button type="button" class="gl" data-g="byte">byte</button> to a certain address and a lamp goes on, read another address and you get the temperature. This is <strong><button type="button" class="gl" data-g="memory-mapped-i-o">memory-mapped I/O</button></strong>.</p>
+<p>To the <button type="button" class="gl" data-g="compiler">compiler</button>, such an access looks pointless: "you write twice to the same place and never read it, so I'll drop the first write". That's why hardware needs <strong><button type="button" class="gl" data-g="volatile">volatile</button></strong> access: <code>read_volatile</code> and <code>write_volatile</code> are carried out exactly as often, and in exactly the order, in which you wrote them.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">cell</span><span class="p">::</span><span class="n">UnsafeCell</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[repr(C)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Uart</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="nc">UnsafeCell</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">:</span><span class="w"> </span><span class="nc">UnsafeCell</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="w"> </span><span class="p">}</span><span class="w">      </span><span class="c1">// two registers side by side</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">TX_READY</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Uart</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">byte</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: both registers are valid for volatile access as long as `self` is.</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">while</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">status</span><span class="p">.</span><span class="n">get</span><span class="p">().</span><span class="n">read_volatile</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">TX_READY</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">hint</span><span class="p">::</span><span class="n">spin_loop</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">get</span><span class="p">().</span><span class="n">write_volatile</span><span class="p">(</span><span class="n">byte</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// On a chip:  let uart = unsafe { &amp;*(0x4000_C000 as *const Uart) };</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">uart</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Uart</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="nc">UnsafeCell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">status</span><span class="p">:</span><span class="w"> </span><span class="nc">UnsafeCell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">TX_READY</span><span class="p">)</span><span class="w"> </span><span class="p">};</span><span class="w">   </span><span class="c1">// pretend</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s">b"hi"</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">uart</span><span class="p">.</span><span class="n">send</span><span class="p">(</span><span class="o">*</span><span class="n">b</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"last byte: {}"</span><span class="p">,</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">uart</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">get</span><span class="p">().</span><span class="n">read_volatile</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">char</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use core::cell::UnsafeCell;
+
+#[repr(C)]
+struct Uart { data: UnsafeCell&lt;u32&gt;, status: UnsafeCell&lt;u32&gt; }      // two registers side by side
+
+const TX_READY: u32 = 1 &lt;&lt; 5;
+
+impl Uart {
+    fn send(&amp;self, byte: u8) {
+        // SAFETY: both registers are valid for volatile access as long as `self` is.
+        unsafe {
+            while self.status.get().read_volatile() &amp; TX_READY == 0 { core::hint::spin_loop(); }
+            self.data.get().write_volatile(byte as u32);
+        }
+    }
+}
+
+fn main() {
+    // On a chip:  let uart = unsafe { &amp;*(0x4000_C000 as *const Uart) };
+    let uart = Uart { data: UnsafeCell::new(0), status: UnsafeCell::new(TX_READY) };   // pretend
+    for b in b&quot;hi&quot; { uart.send(*b); }
+    println!(&quot;last byte: {}&quot;, unsafe { uart.data.get().read_volatile() } as u8 as char);
+}</textarea></div>
+<aside class="callout warn"><div class="callout-title">Volatile isn&#x27;t atomic</div><p>Volatile speaks about a <em>device</em>. It says nothing about other threads and prevents no <button type="button" class="gl" data-g="data-race">data race</button>. For threads, use atomics.</p></aside>
+<p>You'll rarely write addresses by hand. The makers of chips publish a description of all the <button type="button" class="gl" data-g="register">registers</button>, and the tool <code>svd2rust</code> turns it into types in which a wrong bit or a write to a read-only register doesn't compile.</p>
+<div class="exercise" data-eid="34-no-std-and-kernels-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Bit fields</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>A timer's control register is laid out like this: bit 0 enable, bits 1–2 mode (0–3), bits 8–15 prescaler. Write three functions on a plain <code>u32</code>: <code>with_mode(reg, mode)</code> and <code>with_prescaler(reg, p)</code> return the register with <strong>only</strong> that <button type="button" class="gl" data-g="field">field</button> changed, and <code>mode(reg)</code> reads it. A mode above 3 must panic.</p></div><textarea class="ex-starter" hidden>fn with_mode(reg: u32, mode: u32) -&gt; u32 { reg | mode &lt;&lt; 1 }
+fn with_prescaler(reg: u32, p: u8) -&gt; u32 { reg | (p as u32) &lt;&lt; 8 }
+fn mode(reg: u32) -&gt; u32 { reg &gt;&gt; 1 }</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(with_mode(0b1, 2), 0b101);
+    check_eq!(with_mode(0b111, 1), 0b011);
+    check_eq!(with_prescaler(0xFFFF_FFFF, 0x12), 0xFFFF_12FF);
+    check_eq!(mode(0xFF05), 2);
+    check_eq!(mode(with_mode(u32::MAX, 0)), 0);
+    check_panics!(with_mode(0, 4));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(with_mode(0b1, 2), 0b101);</code></li><li><code>check_eq!(with_mode(0b111, 1), 0b011);</code></li><li><code>check_eq!(with_prescaler(0xFFFF_FFFF, 0x12), 0xFFFF_12FF);</code></li><li><code>check_eq!(mode(0xFF05), 2);</code></li><li><code>check_eq!(mode(with_mode(u32::MAX, 0)), 0);</code></li><li><code>check_panics!(with_mode(0, 4));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">with_mode</span><span class="p">(</span><span class="mb">0b1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="mb">0b101</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">with_mode</span><span class="p">(</span><span class="mb">0b111</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="mb">0b011</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">with_prescaler</span><span class="p">(</span><span class="mh">0xFFFF_FFFF</span><span class="p">,</span><span class="w"> </span><span class="mh">0x12</span><span class="p">),</span><span class="w"> </span><span class="mh">0xFFFF_12FF</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">mode</span><span class="p">(</span><span class="mh">0xFF05</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">mode</span><span class="p">(</span><span class="n">with_mode</span><span class="p">(</span><span class="kt">u32</span><span class="p">::</span><span class="n">MAX</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_panics</span><span class="o">!</span><span class="p">(</span><span class="n">with_mode</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(with_mode(0b1, 2), 0b101);
+    check_eq!(with_mode(0b111, 1), 0b011);
+    check_eq!(with_prescaler(0xFFFF_FFFF, 0x12), 0xFFFF_12FF);
+    check_eq!(mode(0xFF05), 2);
+    check_eq!(mode(with_mode(u32::MAX, 0)), 0);
+    check_panics!(with_mode(0, 4));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">field</span><span class="p">(</span><span class="n">reg</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">shift</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">width</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">assert!</span><span class="p">(</span><span class="n">value</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">mask</span><span class="p">,</span><span class="w"> </span><span class="s">"the value doesn't fit into the field"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">reg</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="o">!</span><span class="p">(</span><span class="n">mask</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">shift</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">shift</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">with_mode</span><span class="p">(</span><span class="n">reg</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">mode</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">field</span><span class="p">(</span><span class="n">reg</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">mode</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">with_prescaler</span><span class="p">(</span><span class="n">reg</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">field</span><span class="p">(</span><span class="n">reg</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">mode</span><span class="p">(</span><span class="n">reg</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">reg</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mb">0b11</span><span class="w"> </span><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn field(reg: u32, shift: u32, width: u32, value: u32) -&gt; u32 {
+    let mask = (1 &lt;&lt; width) - 1;
+    assert!(value &lt;= mask, &quot;the value doesn&#x27;t fit into the field&quot;);
+    reg &amp; !(mask &lt;&lt; shift) | value &lt;&lt; shift
+}
+
+fn with_mode(reg: u32, mode: u32) -&gt; u32 { field(reg, 1, 2, mode) }
+fn with_prescaler(reg: u32, p: u8) -&gt; u32 { field(reg, 8, 8, p as u32) }
+fn mode(reg: u32) -&gt; u32 { reg &gt;&gt; 1 &amp; 0b11 }</textarea></div><ul>
+<li><strong>L2</strong> A mask as wide as the field.</li>
+<li><strong>L3</strong> A value that's too large would spill into the neighbouring field.</li>
+<li><strong>L4</strong> First clear the field, then insert. The starter only added bits with <code>|</code>, so an old mode 3 could never become 1.</li>
+<li><strong>L9</strong> Shift down and cut off the rest.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="1"><h2 id="34-4-writing-an-allocator"><a class="anchor" href="#34-4-writing-an-allocator">#</a>34.4 Writing an allocator</h2><div class="sec-meta">about 20 min · <span class="second">second reading</span></div>
+<p><code>Vec</code> doesn't know where its memory comes from. It calls the <strong>global allocator</strong>, which is any static that implements this trait:</p>
+<div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">pub</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="n">GlobalAlloc</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">layout</span><span class="p">:</span><span class="w"> </span><span class="nc">std</span><span class="p">::</span><span class="n">alloc</span><span class="p">::</span><span class="n">Layout</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span><span class="w">                    </span><span class="c1">// null: no memory left</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">dealloc</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">ptr</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">layout</span><span class="p">:</span><span class="w"> </span><span class="nc">std</span><span class="p">::</span><span class="n">alloc</span><span class="p">::</span><span class="n">Layout</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// realloc and alloc_zeroed have default versions</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>pub unsafe trait GlobalAlloc {
+    unsafe fn alloc(&amp;self, layout: std::alloc::Layout) -&gt; *mut u8;                    // null: no memory left
+    unsafe fn dealloc(&amp;self, ptr: *mut u8, layout: std::alloc::Layout);
+    // realloc and alloc_zeroed have default versions
+}</textarea></div>
+<p>A <code>Layout</code> is a size and an <button type="button" class="gl" data-g="alignment">alignment</button>. The trait is <code>unsafe</code> because the compiler can't check your side of the bargain: blocks must not overlap, must be large enough, and must be aligned.</p>
+<p><strong>The simplest allocator</strong> just <button type="button" class="gl" data-g="move">moves</button> a mark forward: a <strong>bump allocator</strong>. It never frees single blocks, only everything at once. For work in phases (one frame of a game, one <button type="button" class="gl" data-g="request">request</button> to a server), that's not a weakness but the fastest solution there is.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">alloc</span><span class="p">::</span><span class="n">Layout</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Bump</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Bump</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="p">:</span><span class="w"> </span><span class="nc">Layout</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">               </span><span class="c1">// returns an offset, to keep it safe</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">next</span><span class="p">.</span><span class="n">next_multiple_of</span><span class="p">(</span><span class="n">l</span><span class="p">.</span><span class="n">align</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">start</span><span class="p">.</span><span class="n">checked_add</span><span class="p">(</span><span class="n">l</span><span class="p">.</span><span class="n">size</span><span class="p">())</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">size</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">end</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Bump</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">alloc</span><span class="p">(</span><span class="n">Layout</span><span class="p">::</span><span class="n">new</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?} (aligned to 8)"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">alloc</span><span class="p">(</span><span class="n">Layout</span><span class="p">::</span><span class="n">new</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">alloc</span><span class="p">(</span><span class="n">Layout</span><span class="p">::</span><span class="n">new</span><span class="p">::</span><span class="o">&lt;</span><span class="p">[</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">60</span><span class="p">]</span><span class="o">&gt;</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="n">reset</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">alloc</span><span class="p">(</span><span class="n">Layout</span><span class="p">::</span><span class="n">new</span><span class="p">::</span><span class="o">&lt;</span><span class="p">[</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">60</span><span class="p">]</span><span class="o">&gt;</span><span class="p">()));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::alloc::Layout;
+
+struct Bump { size: usize, next: usize }
+
+impl Bump {
+    fn alloc(&amp;mut self, l: Layout) -&gt; Option&lt;usize&gt; {               // returns an offset, to keep it safe
+        let start = self.next.next_multiple_of(l.align());
+        let end = start.checked_add(l.size())?;
+        if end &gt; self.size { return None; }
+        self.next = end;
+        Some(start)
+    }
+    fn reset(&amp;mut self) { self.next = 0; }
+}
+
+fn main() {
+    let mut b = Bump { size: 64, next: 0 };
+    println!(&quot;{:?}&quot;, b.alloc(Layout::new::&lt;u8&gt;()));
+    println!(&quot;{:?} (aligned to 8)&quot;, b.alloc(Layout::new::&lt;u64&gt;()));
+    println!(&quot;{:?}&quot;, b.alloc(Layout::new::&lt;[u8; 60]&gt;()));
+    b.reset();
+    println!(&quot;{:?}&quot;, b.alloc(Layout::new::&lt;[u8; 60]&gt;()));
+}</textarea></div>
+<p><strong>To free single blocks</strong> you need to remember the holes. The usual trick: the free memory itself stores the list. Each free block contains its size and a pointer to the next one. Two dangers come with it:</p>
+<ul>
+<li><strong><button type="button" class="gl" data-g="fragmentation">Fragmentation</button>.</strong> A thousand free bytes in ten pieces can't satisfy a request for 200. The remedy is to <strong>merge</strong> neighbours when they're freed.</li>
+<li><strong>Search time.</strong> Real allocators keep separate lists for common sizes, and a small stock per thread.</li>
+</ul>
+<div class="quiz" data-qid="34-no-std-and-kernels-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A program allocates and frees blocks of different sizes for hours. In the end, 40 % of the memory is free, but a request for 1 KB fails. What's the likely cause?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q3"><span class="opt-text">A memory leak</span></label><label class="opt" data-correct="1"><input type="radio" name="34-no-std-and-kernels-q3"><span class="opt-text">Fragmentation: the free memory is in pieces smaller than 1 KB</span></label><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q3"><span class="opt-text">A wrong alignment</span></label><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q3"><span class="opt-text">The stack has grown into the heap</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Nothing is lost, but nothing is in one piece either. Merging helps; so do fixed block sizes (a <em>pool</em>).</p></div></div>
+<div class="exercise" data-eid="34-no-std-and-kernels-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A pool of fixed blocks</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Many embedded programs avoid a general heap and use a <strong>pool</strong>: N blocks of one size. Taking and returning take constant time, and there's no fragmentation. Finish <code>Pool</code>: <code>take</code> returns the number of a free block, and <code>give</code> returns it. Giving back a block that isn't taken, or doesn't exist, must panic.</p></div><textarea class="ex-starter" hidden>struct Pool&lt;const N: usize&gt; { free: [usize; N], count: usize, taken: [bool; N] }
+
+impl&lt;const N: usize&gt; Pool&lt;N&gt; {
+    fn new() -&gt; Self { Pool { free: core::array::from_fn(|i| N - 1 - i), count: N, taken: [false; N] } }
+    fn take(&amp;mut self) -&gt; Option&lt;usize&gt; {
+        self.count -= 1;
+        Some(self.free[self.count])
+    }
+    fn give(&amp;mut self, i: usize) {
+        self.free[self.count] = i;
+        self.count += 1;
+        self.taken[i] = false;
+    }
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let mut p = Pool::&lt;3&gt;::new();
+    check_eq!((p.take(), p.take(), p.take(), p.take()), (Some(0), Some(1), Some(2), None));
+    p.give(1);
+    check_eq!((p.take(), p.take()), (Some(1), None));
+    p.give(2);
+    check_panics!(p.give(2));
+    check_panics!(p.give(7));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!((p.take(), p.take(), p.take(), p.take()), (Some(0), Some(1), Some(2), None));</code></li><li><code>check_eq!((p.take(), p.take()), (Some(1), None));</code></li><li><code>check_panics!(p.give(2));</code></li><li><code>check_panics!(p.give(7));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Pool</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">p</span><span class="p">.</span><span class="n">take</span><span class="p">(),</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">take</span><span class="p">(),</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">take</span><span class="p">(),</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">take</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="nb">Some</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">p</span><span class="p">.</span><span class="n">give</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">((</span><span class="n">p</span><span class="p">.</span><span class="n">take</span><span class="p">(),</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">take</span><span class="p">()),</span><span class="w"> </span><span class="p">(</span><span class="nb">Some</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">p</span><span class="p">.</span><span class="n">give</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_panics</span><span class="o">!</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">give</span><span class="p">(</span><span class="mi">2</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_panics</span><span class="o">!</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">give</span><span class="p">(</span><span class="mi">7</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let mut p = Pool::&lt;3&gt;::new();
+    check_eq!((p.take(), p.take(), p.take(), p.take()), (Some(0), Some(1), Some(2), None));
+    p.give(1);
+    check_eq!((p.take(), p.take()), (Some(1), None));
+    p.give(2);
+    check_panics!(p.give(2));
+    check_panics!(p.give(7));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Pool</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">N</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">free</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">usize</span><span class="p">;</span><span class="w"> </span><span class="n">N</span><span class="p">],</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">taken</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">bool</span><span class="p">;</span><span class="w"> </span><span class="n">N</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">N</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Pool</span><span class="o">&lt;</span><span class="n">N</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Pool</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">free</span><span class="p">:</span><span class="w"> </span><span class="nc">core</span><span class="p">::</span><span class="n">array</span><span class="p">::</span><span class="n">from_fn</span><span class="p">(</span><span class="o">|</span><span class="n">i</span><span class="o">|</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">i</span><span class="p">),</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="nc">N</span><span class="p">,</span><span class="w"> </span><span class="n">taken</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kc">false</span><span class="p">;</span><span class="w"> </span><span class="n">N</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">take</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">count</span><span class="p">.</span><span class="n">checked_sub</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">free</span><span class="p">[</span><span class="bp">self</span><span class="p">.</span><span class="n">count</span><span class="p">];</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">taken</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">give</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">assert!</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">taken</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="s">"block {i} isn't in use"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">taken</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">free</span><span class="p">[</span><span class="bp">self</span><span class="p">.</span><span class="n">count</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>struct Pool&lt;const N: usize&gt; { free: [usize; N], count: usize, taken: [bool; N] }
+
+impl&lt;const N: usize&gt; Pool&lt;N&gt; {
+    fn new() -&gt; Self { Pool { free: core::array::from_fn(|i| N - 1 - i), count: N, taken: [false; N] } }
+    fn take(&amp;mut self) -&gt; Option&lt;usize&gt; {
+        self.count = self.count.checked_sub(1)?;
+        let i = self.free[self.count];
+        self.taken[i] = true;
+        Some(i)
+    }
+    fn give(&amp;mut self, i: usize) {
+        assert!(self.taken[i], &quot;block {i} isn&#x27;t in use&quot;);
+        self.taken[i] = false;
+        self.free[self.count] = i;
+        self.count += 1;
+    }
+}</textarea></div><ul>
+<li><strong>L6</strong> Empty: <code>checked_sub</code> gives <code>None</code>. The starter would have panicked.</li>
+<li><strong>L8</strong> Remember who's out, so that a double return can be noticed.</li>
+<li><strong>L12</strong> A block returned twice would later be handed to two owners at once. For real memory, that's one of the most dangerous bugs there are. An <button type="button" class="gl" data-g="index">index</button> beyond N panics by itself.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="1"><h2 id="34-5-interrupts"><a class="anchor" href="#34-5-interrupts">#</a>34.5 Interrupts</h2><div class="sec-meta">about 5 min · <span class="second">second reading</span></div>
+<p>A device doesn't wait to be asked. It <strong><button type="button" class="gl" data-g="interrupt">interrupts</button></strong>: the processor stops what it's doing, runs a handler function, and goes back. It's like a <button type="button" class="gl" data-g="signal">signal</button> (Module 33), but from hardware. The consequence is the same: the handler can run <em>between any two instructions</em> of the main program, even on a chip with a single core.</p>
+<p>So data shared between the main program and a handler needs protection, but a <button type="button" class="gl" data-g="mutex">mutex</button> would be fatal: the handler would wait for a lock whose owner it has just interrupted. The solution on small chips is a <strong><button type="button" class="gl" data-g="critical-section">critical section</button></strong>: switch interrupts off for a moment, and put them back afterwards.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">cell</span><span class="p">::{</span><span class="n">Cell</span><span class="p">,</span><span class="w"> </span><span class="n">RefCell</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="fm">thread_local!</span><span class="p">(</span><span class="k">static</span><span class="w"> </span><span class="n">INTERRUPTS_ON</span><span class="p">:</span><span class="w"> </span><span class="nc">Cell</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Cell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="p">});</span><span class="w">       </span><span class="c1">// pretend hardware</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Token</span><span class="p">(());</span><span class="w">                                    </span><span class="c1">// proof: "interrupts are off"</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">critical</span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="p">(</span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">FnOnce</span><span class="p">(</span><span class="o">&amp;</span><span class="n">Token</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">R</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">R</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTERRUPTS_ON</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="o">&amp;</span><span class="n">Token</span><span class="p">(()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">INTERRUPTS_ON</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="n">before</span><span class="p">);</span><span class="w">                       </span><span class="c1">// restore, don't just switch on: sections can be nested</span>
+</span><span class="ln"><span class="w">    </span><span class="n">result</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Shared</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RefCell</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">);</span>
+</span><span class="ln"><span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Shared</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">with</span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">_proof</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Token</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">FnOnce</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">T</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">R</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">R</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="mf">0.</span><span class="n">borrow_mut</span><span class="p">())</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Shared</span><span class="p">(</span><span class="n">RefCell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">critical</span><span class="p">(</span><span class="o">|</span><span class="n">t</span><span class="o">|</span><span class="w"> </span><span class="n">queue</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">q</span><span class="o">|</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">7</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">critical</span><span class="p">(</span><span class="o">|</span><span class="n">t</span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">critical</span><span class="p">(</span><span class="o">|</span><span class="n">t</span><span class="o">|</span><span class="w"> </span><span class="n">queue</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">q</span><span class="o">|</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">8</span><span class="p">)));</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"still off: {}"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">INTERRUPTS_ON</span><span class="p">.</span><span class="n">get</span><span class="p">());</span><span class="w"> </span><span class="n">queue</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">q</span><span class="o">|</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">len</span><span class="p">())</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{n} items, interrupts on: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">INTERRUPTS_ON</span><span class="p">.</span><span class="n">get</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::cell::{Cell, RefCell};
+
+thread_local!(static INTERRUPTS_ON: Cell&lt;bool&gt; = const { Cell::new(true) });       // pretend hardware
+
+struct Token(());                                    // proof: &quot;interrupts are off&quot;
+
+fn critical&lt;R&gt;(f: impl FnOnce(&amp;Token) -&gt; R) -&gt; R {
+    let before = INTERRUPTS_ON.replace(false);
+    let result = f(&amp;Token(()));
+    INTERRUPTS_ON.set(before);                       // restore, don&#x27;t just switch on: sections can be nested
+    result
+}
+
+struct Shared&lt;T&gt;(RefCell&lt;T&gt;);
+impl&lt;T&gt; Shared&lt;T&gt; {
+    fn with&lt;R&gt;(&amp;self, _proof: &amp;Token, f: impl FnOnce(&amp;mut T) -&gt; R) -&gt; R { f(&amp;mut self.0.borrow_mut()) }
+}
+
+fn main() {
+    let queue = Shared(RefCell::new(Vec::new()));
+    critical(|t| queue.with(t, |q| q.push(7)));
+    let n = critical(|t| { critical(|t| queue.with(t, |q| q.push(8))); println!(&quot;still off: {}&quot;, !INTERRUPTS_ON.get()); queue.with(t, |q| q.len()) });
+    println!(&quot;{n} items, interrupts on: {}&quot;, INTERRUPTS_ON.get());
+}</textarea></div>
+<p>The <code>Token</code> is the Rust part of the idea: you can't reach the data without a proof that interrupts are off, and only <code>critical</code> hands out such proofs. The crate <code>critical-section</code> works like this on real chips.</p>
+<p><strong>Rules for handlers:</strong> be short, never wait, and pass the work on (set a flag, or put the byte into a <button type="button" class="gl" data-g="ring-buffer">ring buffer</button> as in Module 30).</p>
+<div class="quiz" data-qid="34-no-std-and-kernels-q4" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Why does <code>critical</code> restore the <em>previous</em> state instead of simply switching interrupts on?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q4"><span class="opt-text">It's quicker</span></label><label class="opt" data-correct="1"><input type="radio" name="34-no-std-and-kernels-q4"><span class="opt-text">Otherwise the end of an inner section would switch them on while the outer one still relies on them being off</span></label><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q4"><span class="opt-text">Some chips can't switch them on</span></label><label class="opt" data-correct="0"><input type="radio" name="34-no-std-and-kernels-q4"><span class="opt-text">To save power</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Nested sections happen as soon as a function with a critical section is called from inside another one.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="this-module-on-one-page"><a class="anchor" href="#this-module-on-one-page">#</a>This module on one page</h2><div class="sec-meta">about 1 min</div>
+<ul>
+<li><code>core</code> needs nothing, <code>alloc</code> needs an allocator, <code>std</code> needs an operating system.</li>
+<li>Without a system you supply the entry point and the <button type="button" class="gl" data-g="panic-handler">panic handler</button>.</li>
+<li>Hardware registers need volatile access. Volatile is not for threads.</li>
+<li>A bump allocator is the simplest and fastest. A free list can give back single blocks.</li>
+<li>Data shared with an interrupt handler belongs in a critical section.</li>
+</ul>
+<p><strong>Common mistakes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A plain write to a device register</td>
+<td><code>write_volatile</code></td>
+</tr>
+<tr>
+<td>Setting a field with <code>\|=</code> only</td>
+<td>clear it first</td>
+</tr>
+<tr>
+<td>A mutex in an interrupt handler</td>
+<td>a critical section, or an atomic</td>
+</tr>
+</tbody>
+</table>
+</section><section class="msec" data-second="0"><h2 id="module-project-a-heap-of-your-own"><a class="anchor" href="#module-project-a-heap-of-your-own">#</a>Module project: a heap of your own</h2><div class="sec-meta">about 11 min</div>
+<p><strong>Goal.</strong> Write a general-purpose allocator on a fixed block of 128 KB: first fit, a free list inside the free memory itself, splitting blocks that are too large, and merging neighbours when they're freed. Protect it with a <button type="button" class="gl" data-g="spin-lock">spin lock</button>, make it the <strong>global allocator</strong>, and run an ordinary program with strings, <button type="button" class="gl" data-g="vector">vectors</button> and maps on it. At the end, prove that everything was returned.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">alloc</span><span class="p">::{</span><span class="n">GlobalAlloc</span><span class="p">,</span><span class="w"> </span><span class="n">Layout</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">cell</span><span class="p">::</span><span class="n">UnsafeCell</span><span class="p">;</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">collections</span><span class="p">::</span><span class="n">BTreeMap</span><span class="p">;</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">ptr</span><span class="p">;</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicBool</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">SIZE</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">128</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">UNIT</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[repr(C, align(16))]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Arena</span><span class="p">([</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="n">SIZE</span><span class="p">]);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Free</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Free</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">State</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">first</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Free</span><span class="p">,</span><span class="w"> </span><span class="n">ready</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="n">used</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">peak</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">calls</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Kernel</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">lock</span><span class="p">:</span><span class="w"> </span><span class="nc">AtomicBool</span><span class="p">,</span><span class="w"> </span><span class="n">arena</span><span class="p">:</span><span class="w"> </span><span class="nc">UnsafeCell</span><span class="o">&lt;</span><span class="n">Arena</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="nc">UnsafeCell</span><span class="o">&lt;</span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// SAFETY: the state is only reached through with(), which holds the spin lock.</span>
+</span><span class="ln"><span class="k">unsafe</span><span class="w"> </span><span class="k">impl</span><span class="w"> </span><span class="nb">Sync</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Kernel</span><span class="w"> </span><span class="p">{}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Kernel</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Kernel</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">first</span><span class="p">:</span><span class="w"> </span><span class="nc">ptr</span><span class="p">::</span><span class="n">null_mut</span><span class="p">(),</span><span class="w"> </span><span class="n">ready</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="p">,</span><span class="w"> </span><span class="n">used</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">peak</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">calls</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Kernel</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">lock</span><span class="p">:</span><span class="w"> </span><span class="nc">AtomicBool</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="kc">false</span><span class="p">),</span><span class="w"> </span><span class="n">arena</span><span class="p">:</span><span class="w"> </span><span class="nc">UnsafeCell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Arena</span><span class="p">([</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">SIZE</span><span class="p">])),</span><span class="w"> </span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="nc">UnsafeCell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">with</span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">FnOnce</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">State</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">R</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">R</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">lock</span><span class="p">.</span><span class="n">compare_exchange_weak</span><span class="p">(</span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Acquire</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">).</span><span class="n">is_err</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">std</span><span class="p">::</span><span class="n">hint</span><span class="p">::</span><span class="n">spin_loop</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: we hold the lock, so nobody else has a reference.</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="o">*</span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="p">.</span><span class="n">get</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">lock</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">Ordering</span><span class="p">::</span><span class="n">Release</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">result</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">rounded</span><span class="p">(</span><span class="n">l</span><span class="p">:</span><span class="w"> </span><span class="nc">Layout</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">l</span><span class="p">.</span><span class="n">size</span><span class="p">().</span><span class="n">max</span><span class="p">(</span><span class="n">UNIT</span><span class="p">).</span><span class="n">next_multiple_of</span><span class="p">(</span><span class="n">UNIT</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">take</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">arena</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Free</span><span class="p">,</span><span class="w"> </span><span class="n">need</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="bp">self</span><span class="p">.</span><span class="n">ready</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">ready</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">arena</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="c1">// SAFETY: the arena is aligned to 16 and large enough for one header.</span>
+</span><span class="ln"><span class="w">            </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">first</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">Free</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="nc">SIZE</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="p">:</span><span class="w"> </span><span class="nc">ptr</span><span class="p">::</span><span class="n">null_mut</span><span class="p">()</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">link</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Free</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">first</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: every pointer in the list was written by this allocator and lies in the arena.</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">while</span><span class="w"> </span><span class="o">!</span><span class="p">(</span><span class="o">*</span><span class="n">link</span><span class="p">).</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">link</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="n">Free</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">block</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+</span><span class="ln"><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">need</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                    </span><span class="o">*</span><span class="n">link</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">need</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                        </span><span class="kd">let</span><span class="w"> </span><span class="n">rest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">block</span><span class="p">.</span><span class="n">byte_add</span><span class="p">(</span><span class="n">need</span><span class="p">);</span>
+</span><span class="ln"><span class="w">                        </span><span class="n">rest</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">Free</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="nc">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">need</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">                        </span><span class="n">rest</span>
+</span><span class="ln"><span class="w">                    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                        </span><span class="n">next</span>
+</span><span class="ln"><span class="w">                    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">                    </span><span class="bp">self</span><span class="p">.</span><span class="n">used</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">need</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                    </span><span class="bp">self</span><span class="p">.</span><span class="n">peak</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">peak</span><span class="p">.</span><span class="n">max</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">used</span><span class="p">);</span>
+</span><span class="ln"><span class="w">                    </span><span class="bp">self</span><span class="p">.</span><span class="n">calls</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                    </span><span class="k">return</span><span class="w"> </span><span class="n">block</span><span class="p">.</span><span class="n">cast</span><span class="p">();</span>
+</span><span class="ln"><span class="w">                </span><span class="p">}</span>
+</span><span class="ln"><span class="w">                </span><span class="n">link</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">raw</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">block</span><span class="p">).</span><span class="n">next</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">ptr</span><span class="p">::</span><span class="n">null_mut</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">give</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">used</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">block</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Free</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">cast</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">before</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Free</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ptr</span><span class="p">::</span><span class="n">null_mut</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">first</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="c1">// SAFETY: as above; `p` came from take() with the same size.</span>
+</span><span class="ln"><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">while</span><span class="w"> </span><span class="o">!</span><span class="n">after</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">after</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="n">after</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">after</span><span class="p">).</span><span class="n">next</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="n">block</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">Free</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="p">:</span><span class="w"> </span><span class="nc">after</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">after</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">block</span><span class="p">.</span><span class="n">byte_add</span><span class="p">(</span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="p">(</span><span class="o">*</span><span class="n">block</span><span class="p">).</span><span class="n">size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">after</span><span class="p">).</span><span class="n">size</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="p">(</span><span class="o">*</span><span class="n">block</span><span class="p">).</span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">after</span><span class="p">).</span><span class="n">next</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">before</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="bp">self</span><span class="p">.</span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">block</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">before</span><span class="p">.</span><span class="n">byte_add</span><span class="p">((</span><span class="o">*</span><span class="n">before</span><span class="p">).</span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="p">(</span><span class="o">*</span><span class="n">before</span><span class="p">).</span><span class="n">size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">block</span><span class="p">).</span><span class="n">size</span><span class="p">;</span>
+</span><span class="ln"><span class="w">                </span><span class="p">(</span><span class="o">*</span><span class="n">before</span><span class="p">).</span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">block</span><span class="p">).</span><span class="n">next</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="p">(</span><span class="o">*</span><span class="n">before</span><span class="p">).</span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">block</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">free_blocks</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">at</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">first</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="o">!</span><span class="n">at</span><span class="p">.</span><span class="n">is_null</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="c1">// SAFETY: `at` is in the free list.</span>
+</span><span class="ln"><span class="w">            </span><span class="n">at</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">at</span><span class="p">).</span><span class="n">next</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">count</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// SAFETY: blocks don't overlap, are aligned to 16 and hold at least layout.size() bytes.</span>
+</span><span class="ln"><span class="k">unsafe</span><span class="w"> </span><span class="k">impl</span><span class="w"> </span><span class="n">GlobalAlloc</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Kernel</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="p">:</span><span class="w"> </span><span class="nc">Layout</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">align</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">UNIT</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ptr</span><span class="p">::</span><span class="n">null_mut</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">take</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">arena</span><span class="p">.</span><span class="n">get</span><span class="p">().</span><span class="n">cast</span><span class="p">(),</span><span class="w"> </span><span class="n">rounded</span><span class="p">(</span><span class="n">l</span><span class="p">)))</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">dealloc</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="p">:</span><span class="w"> </span><span class="nc">Layout</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">give</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">rounded</span><span class="p">(</span><span class="n">l</span><span class="p">)))</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[global_allocator]</span>
+</span><span class="ln"><span class="k">static</span><span class="w"> </span><span class="n">HEAP</span><span class="p">:</span><span class="w"> </span><span class="nc">Kernel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Kernel</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">stats</span><span class="p">(</span><span class="n">label</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">used</span><span class="p">,</span><span class="w"> </span><span class="n">peak</span><span class="p">,</span><span class="w"> </span><span class="n">calls</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HEAP</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">used</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">peak</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">calls</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{label:&lt;18} used {used:&gt;6}  peak {peak:&gt;6}  allocations {calls:&gt;4}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"start"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HEAP</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">used</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">squares</span><span class="p">:</span><span class="w"> </span><span class="nc">BTreeMap</span><span class="o">&lt;</span><span class="nb">String</span><span class="p">,</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BTreeMap</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">..=</span><span class="mi">60</span><span class="k">u32</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">squares</span><span class="p">.</span><span class="n">entry</span><span class="p">(</span><span class="fm">format!</span><span class="p">(</span><span class="s">"group {}"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">7</span><span class="p">)).</span><span class="n">or_default</span><span class="p">().</span><span class="n">push</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">stats</span><span class="p">(</span><span class="s">"map is alive"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"group 3 sums to {}"</span><span class="p">,</span><span class="w"> </span><span class="n">squares</span><span class="p">[</span><span class="s">"group 3"</span><span class="p">].</span><span class="n">iter</span><span class="p">().</span><span class="n">sum</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">stats</span><span class="p">(</span><span class="s">"map is gone"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"everything returned: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">HEAP</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">used</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">base</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">blocks</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="p">[</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">1024</span><span class="p">]</span><span class="o">&gt;&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="mi">6</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">([</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="mi">1024</span><span class="p">]))).</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">blocks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">holes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HEAP</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">free_blocks</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">blocks</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">merged</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HEAP</span><span class="p">.</span><span class="n">with</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">free_blocks</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"free blocks with holes: {holes}, after freeing all: {merged}"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::alloc::{GlobalAlloc, Layout};
+use std::cell::UnsafeCell;
+use std::collections::BTreeMap;
+use std::ptr;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+const SIZE: usize = 128 * 1024;
+const UNIT: usize = 16;
+
+#[repr(C, align(16))]
+struct Arena([u8; SIZE]);
+
+struct Free { size: usize, next: *mut Free }
+
+struct State { first: *mut Free, ready: bool, used: usize, peak: usize, calls: usize }
+
+struct Kernel { lock: AtomicBool, arena: UnsafeCell&lt;Arena&gt;, state: UnsafeCell&lt;State&gt; }
+
+// SAFETY: the state is only reached through with(), which holds the spin lock.
+unsafe impl Sync for Kernel {}
+
+impl Kernel {
+    const fn new() -&gt; Kernel {
+        let state = State { first: ptr::null_mut(), ready: false, used: 0, peak: 0, calls: 0 };
+        Kernel { lock: AtomicBool::new(false), arena: UnsafeCell::new(Arena([0; SIZE])), state: UnsafeCell::new(state) }
+    }
+
+    fn with&lt;R&gt;(&amp;self, f: impl FnOnce(&amp;mut State) -&gt; R) -&gt; R {
+        while self.lock.compare_exchange_weak(false, true, Ordering::Acquire, Ordering::Relaxed).is_err() {
+            std::hint::spin_loop();
+        }
+        // SAFETY: we hold the lock, so nobody else has a reference.
+        let result = f(unsafe { &amp;mut *self.state.get() });
+        self.lock.store(false, Ordering::Release);
+        result
+    }
+}
+
+fn rounded(l: Layout) -&gt; usize {
+    l.size().max(UNIT).next_multiple_of(UNIT)
+}
+
+impl State {
+    fn take(&amp;mut self, arena: *mut Free, need: usize) -&gt; *mut u8 {
+        if !self.ready {
+            self.ready = true;
+            self.first = arena;
+            // SAFETY: the arena is aligned to 16 and large enough for one header.
+            unsafe { self.first.write(Free { size: SIZE, next: ptr::null_mut() }) };
+        }
+        let mut link: *mut *mut Free = &amp;mut self.first;
+        // SAFETY: every pointer in the list was written by this allocator and lies in the arena.
+        unsafe {
+            while !(*link).is_null() {
+                let block = *link;
+                let Free { size, next } = block.read();
+                if size &gt;= need {
+                    *link = if size &gt; need {
+                        let rest = block.byte_add(need);
+                        rest.write(Free { size: size - need, next });
+                        rest
+                    } else {
+                        next
+                    };
+                    self.used += need;
+                    self.peak = self.peak.max(self.used);
+                    self.calls += 1;
+                    return block.cast();
+                }
+                link = &amp;raw mut (*block).next;
+            }
+        }
+        ptr::null_mut()
+    }
+
+    fn give(&amp;mut self, p: *mut u8, size: usize) {
+        self.used -= size;
+        let block: *mut Free = p.cast();
+        let mut before: *mut Free = ptr::null_mut();
+        let mut after = self.first;
+        // SAFETY: as above; `p` came from take() with the same size.
+        unsafe {
+            while !after.is_null() &amp;&amp; after &lt; block {
+                before = after;
+                after = (*after).next;
+            }
+            block.write(Free { size, next: after });
+            if !after.is_null() &amp;&amp; block.byte_add(size) == after {
+                (*block).size += (*after).size;
+                (*block).next = (*after).next;
+            }
+            if before.is_null() {
+                self.first = block;
+            } else if before.byte_add((*before).size) == block {
+                (*before).size += (*block).size;
+                (*before).next = (*block).next;
+            } else {
+                (*before).next = block;
+            }
+        }
+    }
+
+    fn free_blocks(&amp;self) -&gt; usize {
+        let (mut count, mut at) = (0, self.first);
+        while !at.is_null() {
+            count += 1;
+            // SAFETY: `at` is in the free list.
+            at = unsafe { (*at).next };
+        }
+        count
+    }
+}
+
+// SAFETY: blocks don&#x27;t overlap, are aligned to 16 and hold at least layout.size() bytes.
+unsafe impl GlobalAlloc for Kernel {
+    unsafe fn alloc(&amp;self, l: Layout) -&gt; *mut u8 {
+        if l.align() &gt; UNIT { return ptr::null_mut(); }
+        self.with(|s| s.take(self.arena.get().cast(), rounded(l)))
+    }
+    unsafe fn dealloc(&amp;self, p: *mut u8, l: Layout) {
+        self.with(|s| s.give(p, rounded(l)))
+    }
+}
+
+#[global_allocator]
+static HEAP: Kernel = Kernel::new();
+
+fn stats(label: &amp;str) {
+    let (used, peak, calls) = HEAP.with(|s| (s.used, s.peak, s.calls));
+    println!(&quot;{label:&lt;18} used {used:&gt;6}  peak {peak:&gt;6}  allocations {calls:&gt;4}&quot;);
+}
+
+fn main() {
+    println!(&quot;start&quot;);
+    let base = HEAP.with(|s| s.used);
+    {
+        let mut squares: BTreeMap&lt;String, Vec&lt;u32&gt;&gt; = BTreeMap::new();
+        for i in 1..=60u32 {
+            squares.entry(format!(&quot;group {}&quot;, i % 7)).or_default().push(i * i);
+        }
+        stats(&quot;map is alive&quot;);
+        println!(&quot;group 3 sums to {}&quot;, squares[&quot;group 3&quot;].iter().sum::&lt;u32&gt;());
+    }
+    stats(&quot;map is gone&quot;);
+    println!(&quot;everything returned: {}&quot;, HEAP.with(|s| s.used) == base);
+
+    let mut blocks: Vec&lt;Option&lt;Box&lt;[u8; 1024]&gt;&gt;&gt; = (0..6).map(|_| Some(Box::new([0; 1024]))).collect();
+    for i in [0, 2, 4] { blocks[i] = None; }
+    let holes = HEAP.with(|s| s.free_blocks());
+    drop(blocks);
+    let merged = HEAP.with(|s| s.free_blocks());
+    println!(&quot;free blocks with holes: {holes}, after freeing all: {merged}&quot;);
+}</textarea></div>
+<p>Output (the exact numbers depend on the version of the standard library):</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">start
+</span><span class="ln">map is alive       used   2592  peak   2624  allocations   82
+</span><span class="ln">group 3 sums to 11589
+</span><span class="ln">map is gone        used   1584  peak   2624  allocations   82
+</span><span class="ln">everything returned: true
+</span><span class="ln">free blocks with holes: 4, after freeing all: 1
+</span></code></pre><textarea class="raw" hidden>start
+map is alive       used   2592  peak   2624  allocations   82
+group 3 sums to 11589
+map is gone        used   1584  peak   2624  allocations   82
+everything returned: true
+free blocks with holes: 4, after freeing all: 1</textarea></div>
+<ul>
+<li><strong>L7–L11</strong> The whole memory, aligned to 16. Every block is a multiple of 16 bytes, so all blocks stay aligned, and each is large enough for the header of a free one.</li>
+<li><strong>L13</strong> The header of a free block. It lies <em>in</em> the free memory and costs nothing.</li>
+<li><strong>L28–L36</strong> The spin lock of Module 30. It has to be a spin lock: a <code>Mutex</code> could itself need memory.</li>
+<li><strong>L39–L41</strong> Round up to whole units.</li>
+<li><strong>L45–L50</strong> The first call turns the <button type="button" class="gl" data-g="arena">arena</button> into one large free block. A constant initialiser can't contain a pointer into itself.</li>
+<li><strong>L51</strong> <code>link</code> points at the <em>pointer</em> that leads to the current block. So removing a block is one assignment, whether it's the first or in the middle.</li>
+<li><strong>L57–L64</strong> First fit. What's left of a larger block becomes a new free block in the same place in the list.</li>
+<li><strong>L73</strong> Nothing fits: a <button type="button" class="gl" data-g="null-pointer">null pointer</button>. <code>Vec</code> then ends the program with "memory <button type="button" class="gl" data-g="allocation">allocation</button> failed".</li>
+<li><strong>L83–L86</strong> The list is sorted by address. Find the place for the returned block.</li>
+<li><strong>L87–L91</strong> If the next free block follows immediately, merge with it.</li>
+<li><strong>L92–L99</strong> The same with the previous one. Without these lines, the memory would crumble into small pieces.</li>
+<li><strong>L117</strong> Larger alignments aren't supported. Returning null is honest; a wrong address would be <button type="button" class="gl" data-g="undefined-behaviour">undefined behaviour</button>.</li>
+<li><strong>L125–L126</strong> From this line on, <em>every</em> allocation of the program goes through our code, including those of <code>println!</code>.</li>
+<li><strong>L147–L152</strong> Three of six neighbouring blocks are freed, which leaves holes. After the rest has gone too, everything is a single block again.</li>
+</ul>
+<p><strong>Extensions.</strong> Try <em>best fit</em> instead of first fit, and count the holes. Support larger alignments. Then compare the speed with the system's allocator: ours has to search a list, and you'll see why professional ones don't.</p></div></details>
+</section><section class="msec" data-second="0"><h2 id="five-books-one-chapter"><a class="anchor" href="#five-books-one-chapter">#</a>Five books, one chapter</h2><div class="sec-meta">about 1 min</div>
+<div class="mergebox"><div class="sc-h">What they agree on</div><p>Rust needs very little below it. What it needs, you can write yourself.</p><div class="sc-h">What each book adds</div><ul class="mergelist"><li><a href="../five-books.html#five-rustaceans"><b>Rust for Rustaceans</b></a> has the chapter on life without the standard library: <code>core</code> and <code>alloc</code>, panic handlers, allocators, low-level access and safe abstractions over hardware.<div class="chaps"><span class="chap" title="Rust Without the Standard Library">Ch. 12 <span class="muted">→ 34.1, 34.2, 34.3, 34.4</span></span></div></li><li><a href="../five-books.html#five-inaction"><b>Rust in Action</b></a> builds a small kernel in five steps: it starts, prints, saves power, survives exceptions and reports its own panics.<div class="chaps"><span class="chap" title="Kernel">Ch. 11 <span class="muted">→ 34.2, 34.3</span></span> <span class="chap" title="Signals, interrupts, and exceptions">Ch. 12 <span class="muted">→ 34.5</span></span></div></li><li><a href="../five-books.html#five-atomics"><b>Atomics and Locks</b></a> supplies the lock, and shows how the system calls below the standard library work.<div class="chaps"><span class="chap" title="Building Our Own Spin Lock">Ch. 4 <span class="muted">→ 34.4</span></span> <span class="chap" title="Operating System Primitives">Ch. 8 <span class="muted">→ 34.2</span></span></div></li><li><a href="../five-books.html#five-progrust"><b>Programming Rust</b></a> gives the rules for raw pointers and unsafe traits that every allocator depends on.<div class="chaps"><span class="chap" title="Unsafe Code">Ch. 22 <span class="muted">→ 34.4</span></span></div></li></ul><div class="sc-h">Where they differ</div><p>Tools for bare metal change quickly, and commands from a printed book often need an update. Take the ideas from the books, and the exact commands from the <em>Embedded Rust Book</em> and <em>Writing an OS in Rust</em>, both free online.</p><p class="small muted">"Ch. 3 → 5.1" means: topics of Chapter 3 of that book are taught in section 5.1 here.</p></div>
+<p><strong>Further reading on this topic</strong></p>
+<ul class="booklist"><li><a href="../bookshelf.html#nomicon"><b>The Rustonomicon</b></a> <span class="muted">the Rust project</span> <span class="pill free">free online</span><div>Beneath std. <code>no_std</code>, panic handlers and minimal programs</div></li><li><a href="../bookshelf.html#effective"><b>Effective Rust</b></a> <span class="muted">David Drysdale</span> <span class="pill free">free online</span><div>Item 33. Making library code <code>no_std</code> compatible</div></li></ul></section>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="34-no-std-and-kernels">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="33-emulator-time-signals.html">← 33. Close to the Machine: A Processor, Clocks, Signals and Processes</a><a class="next" href="35-design-patterns.html">35. Objects, Patterns and the Shape of Good Rust →</a></nav>
+</article><footer class="fivefoot"><p><b>The five books behind this course</b></p><ol><li><a href="../five-books.html#five-trpl">The Rust Programming Language</a> <span class="muted">Steve Klabnik, Carol Nichols and Chris Krycho</span></li><li><a href="../five-books.html#five-progrust">Programming Rust</a> <span class="muted">Jim Blandy, Jason Orendorff and Leonora Tindall</span></li><li><a href="../five-books.html#five-rustaceans">Rust for Rustaceans</a> <span class="muted">Jon Gjengset</span></li><li><a href="../five-books.html#five-atomics">Rust Atomics and Locks</a> <span class="muted">Mara Bos</span></li><li><a href="../five-books.html#five-inaction">Rust in Action</a> <span class="muted">Tim McNamara</span></li></ol></footer></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<div id="glpop" class="glpop" role="tooltip" hidden></div>
+<script src="../assets/glossary.js?v=1f6781e953" defer></script>
+<script src="../assets/search-index.js?v=1f6781e953" defer></script>
+<script src="../assets/memviz.js?v=1f6781e953" defer></script>
+<script src="../assets/widgets.js?v=1f6781e953" defer></script>
+<script src="../assets/app.js?v=1f6781e953" defer></script>
+</body>
+</html>

@@ -4,9 +4,19 @@ part: Part I · Foundations
 focus: ★★☆ Core
 time: 10 h
 summary: How Rust stores data. Variables, mutability, shadowing, constants and statics; the integer types, two's complement and Rust's explicit overflow handling (checked, wrapping, saturating); IEEE-754 floating point and its traps; bool, char and Unicode scalar values; conversions with as, From and TryFrom; tuples and arrays and their exact layout in memory. Project: a number inspector that prints the bits and bytes of any value.
+tag: Every value is a pattern of bits. Learn which patterns Rust offers and what they cost.
+first: 1,2,4,5
 ---
 
 Every value in a running program is a pattern of bits at some address. Rust lets you choose those patterns precisely: an `i8` is exactly one byte, an array of four `u32`s is exactly sixteen bytes, back to back, with no hidden header. This module covers the **scalar** types (one value each) and the two built-in **compound** types (tuples and arrays). All of them are fixed-size and live wherever their variable lives — usually on the stack.
+
+:::start
+plain: Memory is a long row of numbered boxes, one byte each. A type says how many boxes a value fills and how to read them. The same four boxes can hold a whole number, a decimal number or a letter.
+can: choose a suitable integer or float type
+can: predict overflow, rounding and conversion
+can: say how many bytes an array or a tuple takes
+words: byte, two's complement, overflow, mantissa, endianness, tuple, array, shadowing
+:::
 
 ## 2.1 Variables, mutability, shadowing and constants
 
@@ -492,6 +502,107 @@ fn main() {
 - **L8** Return the new array; it is copied out to the caller (36 bytes).
 :::
 
+## 2.6 Building your own number format: fixed point
+
+Floats aren't the only way to store fractions. A **fixed-point** number is an integer with an agreed scale. Prices in cents are fixed point: 1999 means 19.99. Hardware uses powers of two instead, because scaling is then a shift.
+
+The format **Q7** keeps a number between −1 and just under 1 in a single byte: the stored integer is the value times 128.
+
+| Value | Stored `i8` | Read back |
+|---|---|---|
+| 0.5 | 64 | 0.5 |
+| 0.7 | 90 | 0.703125 |
+| −1.0 | −128 | −1.0 |
+| 1.0 | 127 (clamped) | 0.9921875 |
+
+```rust
+fn to_q7(x: f64) -> i8 {
+    (x * 128.0).round() as i8          // float-to-int `as` clamps to -128..=127
+}
+
+fn from_q7(q: i8) -> f64 {
+    q as f64 / 128.0
+}
+
+fn main() {
+    for x in [0.5, 0.7, -1.0, 1.0] {
+        let q = to_q7(x);
+        println!("{x:5} -> {q:4} -> {}", from_q7(q));
+    }
+}
+```
+
+The error is at most 1/256, and a million values take one megabyte instead of eight. Neural networks are often stored in such a format ("quantised"), audio samples too. Multiplying needs one extra step: 128 × 128 is a scale of 2¹⁴, so the product must be shifted back by 7.
+
+**From random bits to a float.** The same idea works in reverse. A random generator gives you 64 random bits. A fraction between 0 and 1 is an integer divided by its scale: take 53 bits (an `f64` holds exactly that many) and divide by 2⁵³.
+
+```rust
+fn unit_interval(bits: u64) -> f64 {
+    (bits >> 11) as f64 / (1u64 << 53) as f64      // 0.0 <= result < 1.0
+}
+
+fn main() {
+    println!("{}", unit_interval(0));
+    println!("{}", unit_interval(1 << 63));
+    println!("{}", unit_interval(u64::MAX) < 1.0);
+}
+```
+
+:::quiz single
+Why does 0.7 come back from Q7 as 0.703125?
+- [ ] `f64` can't hold 0.7 at all, so the error comes from there
+- [x] The nearest multiple of 1/128 to 0.7 is 90/128
+- [ ] The byte overflowed
+- [ ] `round` always rounds up
+> Q7 has steps of 1/128. The tiny `f64` error in 0.7 is far below that.
+:::
+
+:::exercise Multiply fixed-point numbers
+Write `fn mul_q7(a: i8, b: i8) -> i8`. Multiply in `i32`, add 64 (half a step, for rounding), shift right by 7, and clamp the result to the range of `i8`. The clamp matters for one case only: −1 × −1.
+```rust starter
+fn mul_q7(a: i8, b: i8) -> i8 {
+    ((a as i32 * b as i32) >> 7) as i8
+}
+```
+```rust solution
+fn mul_q7(a: i8, b: i8) -> i8 {
+    let product = a as i32 * b as i32;
+    let rounded = (product + 64) >> 7;
+    rounded.clamp(-128, 127) as i8
+}
+```
+```rust tests
+fn main() {
+    check_eq!(mul_q7(64, 64), 32);
+    check_eq!(mul_q7(-128, 64), -64);
+    check_eq!(mul_q7(90, 90), 63);
+    check_eq!(mul_q7(11, 6), 1);
+    check_eq!(mul_q7(-128, -128), 127);
+    cm::done();
+}
+```
+- **L2** The product of two bytes can reach 16384, so it needs a wider type.
+- **L3** The product has a scale of 2¹⁴. Shifting by 7 returns to 2⁷, and adding 64 first rounds instead of truncating.
+- **L4** −128 × −128 gives 128, one too many for an `i8`. A plain `as i8` would wrap it to −128, turning +1 into −1.
+:::
+
+## This module on one page
+
+- Variables are immutable unless you write `mut`.
+- Integer types say their size: `i8` … `i128`, `u8` … `u128`, `usize` for indexing.
+- Overflow panics in debug builds and wraps in release builds. Ask for what you want: `checked_`, `wrapping_`, `saturating_`.
+- Floats are approximate: compare with a tolerance.
+- `char` is 4 bytes, one Unicode scalar value. `u8` is one byte.
+- An array `[T; N]` is N values side by side, nothing else.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `x as u8` for a value that may not fit | `u8::try_from(x)` |
+| `a == b` with floats | `(a - b).abs() < tolerance` |
+| Money in `f64` | integers, in the smallest unit |
+
 ## Module project: a number inspector
 
 **Goal.** Write a program that shows how values are represented in memory: for each integer, its decimal, hex and binary forms, its little-endian bytes, and how it reads as other types; for each float, its sign, exponent and fraction fields and the exact decimal value it stores. Use only this module's tools: integer methods, `to_bits`, `to_le_bytes`, `as`, `TryFrom` and formatted printing.
@@ -607,4 +718,22 @@ nan: NaN
 
 200u8 * 2 -> None; wrapping 144; saturating 255
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Know how many bits a value has, and you can predict overflow, rounding and memory use.
+trpl | introduces the scalar and compound types with the least vocabulary.
+progrust | gives the complete tables: every numeric type, its range, its methods and its conversions.
+inaction | takes a float apart bit by bit and builds a fixed-point type of its own (section 2.6 here).
+rustaceans | returns to layout later, with alignment and padding (Module 8 here).
+differ: *The Rust Book* stays with what you need today; *Rust in Action* goes down to the bits in its fifth chapter, after ownership. Here the bits come early, because everything later rests on them.
+:::
+
+**Further reading on this topic**
+
+:::books
+rbe | Primitives; Types; Conversion | Short runnable examples of every type
+effective | Items 1 and 5 | Using types to express your design, and understanding conversions
 :::

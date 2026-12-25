@@ -4,9 +4,19 @@ part: Part II · Ownership and Memory
 focus: ★★★ Essential
 time: 12 h
 summary: Building your own types. Named-field structs, tuple structs, unit structs and the newtype pattern; struct update syntax and how it moves fields; memory layout, alignment, padding and #[repr(C)]; methods and associated functions with self, &self and &mut self; the derivable traits (Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default) and exactly what they generate; and encapsulation - keeping invariants with private fields. Project: a particle physics simulation with energy conservation checks.
+tag: Give related values one name, and attach the functions that work on them.
+first: 1,2,3,5
 ---
 
 A **struct** groups related values into one named type. With **methods** attached, it becomes the basic building block of Rust programs: there are no classes and no inheritance, but structs, `impl` blocks and traits (Module 13) cover the same ground with less machinery.
+
+:::start
+plain: A struct is a form with labelled boxes: name, email, age. Methods are the things you can do with a filled-in form. Because each box has a type, nobody can write a date in the box for the price.
+can: define structs and build them safely
+can: choose between `&self`, `&mut self` and `self`
+can: explain why field order can change a struct's size
+words: struct, field, method, associated function, constructor, derive, padding, alignment, newtype
+:::
 
 ## 8.1 Defining and using structs
 
@@ -553,6 +563,138 @@ fn main() {
 - **L14–L16** Read-only access as a slice, so callers can't modify the elements.
 :::
 
+## 8.6 Defaults and constructors that can't be misused
+
+Rust has no built-in constructors. A function called `new` is only a convention, and this freedom raises a question: how do you make sure that a value is always valid?
+
+**`Default`** supplies the obvious starting value. Derive it when each field's own default (0, `false`, empty) is right, and write it by hand when it isn't:
+
+```rust
+#[derive(Debug, Clone, PartialEq)]
+struct Settings {
+    threads: usize,
+    title: String,
+    verbose: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings { threads: 4, title: String::from("untitled"), verbose: false }
+    }
+}
+
+fn main() {
+    let s = Settings { verbose: true, ..Default::default() };
+    println!("{s:?}");
+}
+```
+
+**Private fields plus a checking constructor** protect a rule. Outside the module, nobody can build the value any other way, so every function that receives one may rely on the rule:
+
+```rust
+mod range {
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    pub struct Interval { lo: f64, hi: f64 }        // private fields: lo <= hi always holds
+
+    impl Interval {
+        pub fn new(a: f64, b: f64) -> Interval {
+            Interval { lo: a.min(b), hi: a.max(b) }
+        }
+        pub fn width(&self) -> f64 { self.hi - self.lo }
+        pub fn contains(&self, x: f64) -> bool { self.lo <= x && x <= self.hi }
+    }
+}
+
+fn main() {
+    let r = range::Interval::new(5.0, 2.0);
+    println!("{r:?} width {} contains 3: {}", r.width(), r.contains(3.0));
+    // range::Interval { lo: 9.0, hi: 1.0 }  would be error E0451: the fields are private
+}
+```
+
+A rule like "lo ≤ hi" is called an **invariant**. A `pub` field gives it up for ever, because anyone may then write to it.
+
+:::quiz single
+Why does `Settings { verbose: true, ..Default::default() }` work when `title` isn't `Copy`?
+- [ ] Struct update always clones
+- [x] The default value is a temporary, so its fields can be moved out
+- [ ] `String` is `Copy` inside a struct
+- [ ] It only works because `title` is empty
+> Update syntax moves the remaining fields from the source value. Nobody needs the temporary afterwards.
+:::
+
+:::exercise A struct that stays valid
+Finish `Fraction`. `new(n, d)` must store the fraction in lowest terms with a **positive** denominator, and panic with a clear message if `d` is 0. `add` returns the sum, again in lowest terms. The equality in the tests is derived, so two equal fractions must have identical fields.
+:::hint Hint
+`gcd(a, b)`: while `b` isn't 0, replace `(a, b)` by `(b, a % b)`. Use absolute values.
+:::
+```rust starter
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Fraction { n: i64, d: i64 }
+
+impl Fraction {
+    fn new(n: i64, d: i64) -> Fraction {
+        Fraction { n, d }
+    }
+    fn add(self, o: Fraction) -> Fraction {
+        Fraction { n: self.n * o.d + o.n * self.d, d: self.d * o.d }
+    }
+}
+```
+```rust solution
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Fraction { n: i64, d: i64 }
+
+fn gcd(mut a: i64, mut b: i64) -> i64 {
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a.abs()
+}
+
+impl Fraction {
+    fn new(n: i64, d: i64) -> Fraction {
+        assert!(d != 0, "a fraction needs a non-zero denominator");
+        let g = gcd(n, d) * d.signum();
+        Fraction { n: n / g, d: d / g }
+    }
+    fn add(self, o: Fraction) -> Fraction {
+        Fraction::new(self.n * o.d + o.n * self.d, self.d * o.d)
+    }
+}
+```
+```rust tests
+fn main() {
+    check_eq!(Fraction::new(2, 4), Fraction { n: 1, d: 2 });
+    check_eq!(Fraction::new(3, -6), Fraction { n: -1, d: 2 });
+    check_eq!(Fraction::new(0, -5), Fraction { n: 0, d: 1 });
+    check_eq!(Fraction::new(1, 6).add(Fraction::new(1, 3)), Fraction { n: 1, d: 2 });
+    check_panics!(Fraction::new(1, 0));
+    cm::done();
+}
+```
+- **L4–L9** Euclid's algorithm. The tuple assignment swaps without a helper variable.
+- **L13** Refuse the impossible value at the door.
+- **L14** Giving the divisor the sign of `d` makes the new denominator positive.
+- **L18** `add` goes through `new`, so the rule is written in exactly one place.
+:::
+
+## This module on one page
+
+- A struct groups named fields; a tuple struct has numbered ones.
+- `&self` reads, `&mut self` changes, `self` consumes.
+- Functions without `self` (such as `new`) are called with `Type::name`.
+- Derive what you need: `Debug` almost always, `Clone` and `PartialEq` often.
+- The compiler may reorder fields to save padding. `#[repr(C)]` fixes the order.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| All fields `pub` | private fields and methods |
+| Printing with `{}` | derive `Debug` and use `{:?}`, or implement `Display` |
+| A method takes `self` by accident and eats the value | `&self` |
+
 ## Module project: a particle simulation
 
 **Goal.** Simulate particles moving under gravity with the **velocity Verlet** integrator, using small `Copy` structs for vectors and a `Particle` struct with methods. Particles bounce elastically off the ground. The simulation tracks the total energy (kinetic + potential), which should stay nearly constant: a built-in check that the physics and the code are right. It prints a table of states and an ASCII trajectory plot.
@@ -721,4 +863,22 @@ rock  energy 153.0000 J -> 153.2434 J (drift 0.1591%)
 ```
 
 Between bounces, velocity Verlet is exact for constant acceleration, so the energy only changes at the bounces: the reflection happens at the end of a time step rather than at the exact moment of impact, which costs a fraction of a percent. Halve `dt` and the drift halves. Replace `step` with the naive Euler method (`pos += vel * dt; vel += a * dt`) and the drift grows steadily even without bounces.
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Name the parts of your data, keep the rules about them next to the data, and let methods be the only way to change it.
+trpl | turns loose width and height variables into a `Rectangle`, step by step.
+progrust | explains the three kinds of struct, their layout in memory, and generic and associated items.
+inaction | models a file as a struct and improves it version by version.
+rustaceans | explains alignment, padding and `repr` for readers who must control every byte.
+differ: *The Rust Book* keeps layout out of the picture. *Programming Rust* draws it. *Rust for Rustaceans* measures it. Section 8.5 here lets you do so yourself.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Items 1 and 7 | Types that express your design, and builders for complex ones
+rbe | Custom Types; Methods | Runnable basics
 :::

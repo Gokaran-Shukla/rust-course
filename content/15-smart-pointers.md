@@ -4,9 +4,19 @@ part: Part III · Abstraction and Real Programs
 focus: ★★★ Essential
 time: 14 h
 summary: Pointer types that own or share heap data. Box<T> for heap allocation, recursive types and trait objects; the Deref and Drop traits that make smart pointers work; Rc<T> for shared ownership with reference counting, and Weak<T> for non-owning back-pointers that break cycles; Cell, RefCell and OnceCell for interior mutability - borrowing rules checked at run time; and the Rc<RefCell<T>> pattern for shared mutable graphs. Project: a file-system tree with parent pointers, sizes and leak-free deletion.
+tag: Pointers with a job: owning, counting, or checking borrows at run time.
+first: 1,2,3,4
 ---
 
 A **smart pointer** is a struct that acts like a pointer and owns extra capabilities: `Box` owns a heap allocation, `Rc` shares ownership by counting references, `RefCell` moves borrow checking to run time. You've already used two: `String` and `Vec` are smart pointers to heap buffers. This module covers the others and the two traits — `Deref` and `Drop` — that make any type behave like a pointer.
+
+:::start
+plain: A plain reference is a note with an address. A smart pointer is a note with an address and a duty: "I clean up when you're done", "I count how many of us there are", or "only one person may write at a time".
+can: use `Box`, `Rc`, `Weak`, `Cell` and `RefCell` for the right reasons
+can: avoid leaks caused by cycles
+can: make cleanup happen even when a function returns early
+words: smart pointer, boxed value, reference counting, weak reference, interior mutability, deref coercion, dropping, RAII
+:::
 
 ## 15.1 Box: a value on the heap
 
@@ -660,6 +670,137 @@ fn main() {
 - **L8–L9** Names were collected from the leaf upward, so reverse them; the root's empty name is filtered out so that it doesn't produce a double slash.
 :::
 
+## 15.6 Guards: cleanup that can't be forgotten
+
+`Drop` runs whenever a value leaves its scope: at the end of the block, at an early `return`, at a `?`, and during a panic. A type that exists only for its `drop` is called a **guard**. You've used some already: the results of `RefCell::borrow_mut` and `Mutex::lock` give the access back when they go.
+
+Here is a guard that restores a setting, whatever happens in between:
+
+```rust
+use std::cell::Cell;
+
+struct Restore<'a> { slot: &'a Cell<u32>, old: u32 }
+
+impl Drop for Restore<'_> {
+    fn drop(&mut self) { self.slot.set(self.old); }
+}
+
+fn with_temporarily<'a>(slot: &'a Cell<u32>, value: u32) -> Restore<'a> {
+    Restore { slot, old: slot.replace(value) }
+}
+
+fn work(precision: &Cell<u32>, fail: bool) -> Result<u32, String> {
+    let _guard = with_temporarily(precision, 50);
+    if fail { return Err(format!("failed at precision {}", precision.get())); }
+    Ok(precision.get() * 2)
+}                                                   // the guard restores the value on both paths
+
+fn main() {
+    let precision = Cell::new(10);
+    println!("{:?} then {}", work(&precision, false), precision.get());
+    println!("{:?} then {}", work(&precision, true), precision.get());
+}
+```
+
+:::warn One underscore is not a name
+`let _guard = …;` keeps the guard until the end of the scope. `let _ = …;` binds nothing, so the guard is dropped **at once**, and your protected section isn't protected.
+:::
+
+**Order matters.** Local variables are dropped in reverse order of declaration, and the fields of a struct in the order in which they're written. If field `b` uses something that `a` cleans up, put `b` first.
+
+**When `drop` doesn't run:** `std::process::exit`, a build with `panic = "abort"`, a value leaked in an `Rc` cycle, and `mem::forget`. So a guard is excellent for tidying up, but memory safety must never *depend* on it.
+
+:::quiz single
+What does this print? `let _ = Noisy("a"); let _b = Noisy("b"); println!("end");` (`Noisy` prints its name when dropped.)
+- [x] a, end, b
+- [ ] end, a, b
+- [ ] end, b, a
+- [ ] a, b, end
+> `_` doesn't bind, so the first value dies in its own statement. `_b` is a real variable and lives until the end of the scope.
+:::
+
+:::exercise A transaction that rolls back
+`Txn` changes a list of numbers. If `commit` isn't called, dropping it must restore the original contents. Finish `Drop`, and make `commit` keep the changes.
+```rust starter
+struct Txn<'a> { data: &'a mut Vec<i32>, backup: Option<Vec<i32>> }
+
+impl<'a> Txn<'a> {
+    fn begin(data: &'a mut Vec<i32>) -> Self {
+        let backup = Some(data.clone());
+        Txn { data, backup }
+    }
+    fn push(&mut self, x: i32) { self.data.push(x); }
+    fn commit(self) {}
+}
+
+impl Drop for Txn<'_> {
+    fn drop(&mut self) {
+        self.backup = None;
+    }
+}
+```
+```rust solution
+struct Txn<'a> { data: &'a mut Vec<i32>, backup: Option<Vec<i32>> }
+
+impl<'a> Txn<'a> {
+    fn begin(data: &'a mut Vec<i32>) -> Self {
+        let backup = Some(data.clone());
+        Txn { data, backup }
+    }
+    fn push(&mut self, x: i32) { self.data.push(x); }
+    fn commit(mut self) {
+        self.backup = None;
+    }
+}
+
+impl Drop for Txn<'_> {
+    fn drop(&mut self) {
+        if let Some(old) = self.backup.take() {
+            *self.data = old;
+        }
+    }
+}
+```
+```rust tests
+fn try_add(v: &mut Vec<i32>, xs: &[i32]) -> Result<(), String> {
+    let mut t = Txn::begin(v);
+    for &x in xs {
+        if x < 0 { return Err("negative".into()); }
+        t.push(x);
+    }
+    t.commit();
+    Ok(())
+}
+fn main() {
+    let mut v = vec![1];
+    check!(try_add(&mut v, &[2, 3]).is_ok());
+    check_eq!(v, vec![1, 2, 3]);
+    check!(try_add(&mut v, &[4, -1, 5]).is_err());
+    check_eq!(v, vec![1, 2, 3]);
+    cm::done();
+}
+```
+- **L9–L11** `commit` takes `self` by value, so the transaction ends here. It throws the backup away first, and then `drop` finds nothing to restore.
+- **L16–L18** Any other way out (`return`, `?`, a panic) reaches `drop` with the backup still there.
+- **L16** `take` moves the backup out of the `Option`, because `drop` only gets `&mut self`.
+:::
+
+## This module on one page
+
+- `Box<T>`: one owner, on the heap. For recursive types and trait objects.
+- `Rc<T>`: several owners, one thread. `Weak<T>` for the way back, to avoid cycles.
+- `Cell` and `RefCell`: change through a shared reference. `RefCell` panics if you break the rule.
+- `Deref` lets a smart pointer act like the thing it points to.
+- `Drop` cleans up on every way out of a scope.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `Rc<RefCell<T>>` everywhere | first try one owner and indices |
+| Parent and child both hold an `Rc` | the child holds a `Weak` |
+| `let _ = guard;` | `let _guard = …;` |
+
 ## Module project: a file-system tree
 
 **Goal.** Model a directory tree with `Rc<RefCell<…>>` nodes and `Weak` parent pointers, and implement the commands of a tiny shell: `mkdir -p`, file creation with sizes, `du` (recursive sizes, largest first), `find` by suffix, path resolution from parent pointers, and `rm -r`. A `Drop` implementation logs every node that's freed, proving that removing a subtree frees exactly its nodes — and that the parent pointers don't create a leak.
@@ -853,4 +994,22 @@ dropping the whole tree:
     (freed doc)
     (freed README.txt)
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Ownership rules can be bent in controlled ways, and each smart pointer bends exactly one of them.
+trpl | builds a `Box` of its own to explain `Deref` and `Drop`, then shows a leak made of two lists that point at each other.
+progrust | spreads the topic: `Rc` with ownership, `Cell` with structs, `Drop` and `Deref` with the utility traits.
+inaction | presents the whole family in one table and shows raw pointers beside it.
+rustaceans | treats interior mutability as part of the type foundations, and shows drop order in detail.
+differ: Some texts present `Rc<RefCell<T>>` as the normal way to write a graph. Module 17 here shows the alternative that most production code prefers: one `Vec` and indices.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Items 8 and 11 | Pointer types, and `Drop` for RAII patterns
+nomicon | Destructors | What really happens in `drop`
 :::

@@ -4,9 +4,19 @@ part: Part IV · Systems and Expert
 focus: ★★☆ Advanced
 time: 10 h
 summary: Talking to the outside world. The Read, Write and BufRead traits and why buffering matters; files and paths, directories, metadata and atomic writes; binary formats with explicit endianness; reading standard input, environment variables and command-line arguments; running other programs with std::process::Command, pipes and exit codes; TCP clients and servers with std::net, and a line protocol; and how these pieces combine in command-line tools. Project: a checkpointed binary data store for simulation snapshots with a CSV export.
+tag: Read, write, launch, connect: how a program meets the world.
+first: 1,2,3
 ---
 
 Everything a program does that's visible to the world goes through I/O: reading input files, writing results, launching jobs, talking to servers. Rust's standard library models I/O with a few small traits that compose well, and makes every failure an explicit `io::Result`.
+
+:::start
+plain: Reading from a disk byte by byte is like fetching sugar one grain at a time. A buffer is the sugar bowl. The same `Read` and `Write` words work for files, the network and memory.
+can: read and write files without loading them whole
+can: start another program and use its output
+can: open a TCP connection
+words: buffer, I/O stream, file descriptor, standard input, file path, atomic rename, process, socket, exit code
+:::
 
 ## 26.1 Read, Write and buffering
 
@@ -585,6 +595,124 @@ fn main() {
 - **L16** Remove the consumed bytes in one `drain`, keeping only the partial frame at the end. The starter assumed each read held exactly one whole frame — true in local testing and false on a real network. It also had no buffer, so it would panic on short reads.
 :::
 
+## 26.6 Looking at bytes: a hex dump
+
+When a file doesn't contain what you think, look at the bytes. Every system has a tool for that, and it's a good small program to write. Notice that `dump` works on any `Read`: a file, a socket, or a slice in a test.
+
+```rust
+use std::io::{self, Read, Write};
+
+fn dump(mut input: impl Read, out: &mut impl Write) -> io::Result<()> {
+    let mut line = [0u8; 16];
+    let mut offset = 0;
+    loop {
+        let n = input.read(&mut line)?;                 // may return fewer bytes than asked
+        if n == 0 { return Ok(()); }                    // end of input
+        write!(out, "{offset:08x} ")?;
+        for b in &line[..n] { write!(out, " {b:02x}")?; }
+        for _ in n..16 { write!(out, "   ")?; }
+        let text: String = line[..n].iter().map(|&b| if b.is_ascii_graphic() || b == b' ' { b as char } else { '.' }).collect();
+        writeln!(out, "  |{text}|")?;
+        offset += n;
+    }
+}
+
+fn main() -> io::Result<()> {
+    let mut data = b"RIFF".to_vec();
+    data.extend(36u32.to_le_bytes());
+    data.extend(b"WAVEfmt ");
+    data.extend(44100u32.to_le_bytes());
+    dump(&data[..], &mut io::stdout().lock())
+}
+```
+
+Find 36 (`24 00 00 00`) in the output. The smallest byte comes first, so this format is **little-endian**. A binary format is a table of such decisions: which bytes, in which order, with which length. Write that table down before you write the code.
+
+| Habit | Reason |
+|---|---|
+| Start with a **magic number** | the wrong kind of file is recognised at once |
+| Then a **version** | you'll change the format one day |
+| Lengths **before** the data | a reader can skip what it doesn't know |
+| One byte order, stated | `to_le_bytes`, `from_le_bytes` |
+| A checksum | damage is noticed (Module 32) |
+
+:::warn Never trust a length from a file
+`vec![0; len]` with a `len` that you've just read can ask for 4 GB. Compare it with a limit, or with what's really left, first.
+:::
+
+:::quiz single
+`input.read(&mut buf)` with a 16-byte buffer returns `Ok(5)`. What follows?
+- [ ] The file has ended
+- [ ] An error happened, and 11 bytes are lost
+- [x] Five bytes are valid. There may be more: call it again until it returns 0
+- [ ] The remaining 11 bytes are zero
+> Short reads are normal, above all on sockets and pipes. `read_exact` repeats for you.
+:::
+
+:::exercise Read tagged records
+A file is a sequence of records: a tag (1 byte), a length (`u16`, little-endian) and that many bytes of data. Write `fn records(b: &[u8]) -> Result<Vec<(u8, &[u8])>, String>`. If the data ends in the middle of a record, return `Err("truncated at byte N")`, where N is the position where the broken record starts.
+```rust starter
+fn records(b: &[u8]) -> Result<Vec<(u8, &[u8])>, String> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    while at + 3 <= b.len() {
+        let len = b[at + 1] as usize;
+        let end = (at + 3 + len).min(b.len());
+        out.push((b[at], &b[at + 3..end]));
+        at = end;
+    }
+    Ok(out)
+}
+```
+```rust solution
+fn records(b: &[u8]) -> Result<Vec<(u8, &[u8])>, String> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    while at < b.len() {
+        let bad = || format!("truncated at byte {at}");
+        let head = b.get(at..at + 3).ok_or_else(bad)?;
+        let len = u16::from_le_bytes([head[1], head[2]]) as usize;
+        let data = b.get(at + 3..at + 3 + len).ok_or_else(bad)?;
+        out.push((head[0], data));
+        at += 3 + len;
+    }
+    Ok(out)
+}
+```
+```rust tests
+fn main() {
+    let ok = [1, 2, 0, b'h', b'i', 7, 0, 0];
+    check_eq!(records(&ok), Ok(vec![(1u8, &b"hi"[..]), (7, &b""[..])]));
+    let mut big = vec![9, 0x2c, 0x01];
+    big.extend([5u8; 300]);
+    check_eq!(records(&big).map(|v| v[0].1.len()), Ok(300));
+    check_eq!(records(&[1, 0, 0, 2, 5, 0, 1]), Err("truncated at byte 3".to_string()));
+    check_eq!(records(&[1, 0]), Err("truncated at byte 0".to_string()));
+    check_eq!(records(&[]), Ok(vec![]));
+    cm::done();
+}
+```
+- **L4** Continue while anything is left, even a single stray byte.
+- **L6, L8** `get` with a range checks the end for us. No arithmetic on trust, no panic.
+- **L7** Both bytes of the length. The starter read only the first, so 300 became 44.
+:::
+
+## This module on one page
+
+- `Read` and `Write` are the common language of files, sockets and memory.
+- Wrap files in `BufReader` and `BufWriter`.
+- Write to a temporary file, then rename it: readers see the old or the new version, never half of one.
+- `Command::new("prog").args([...])` needs no shell, so there's nothing to quote.
+- Results go to standard output, messages to standard error.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Ignoring errors of a `BufWriter` when it's dropped | call `flush()?` at the end |
+| Paths as `String` | `&Path`, `PathBuf`, `join` |
+| `read` treated as "fill the buffer" | `read_exact`, or a loop |
+
 ## Module project: a checkpointed snapshot store
 
 **Goal.** Long simulations must save checkpoints so they can restart after a crash. Build a small binary format for snapshots of a particle simulation — a header with magic, version and particle count, then per-frame records (step number, time, positions and velocities as little-endian `f64`s) each followed by a checksum — with an append-only writer, a reader that **detects truncation and corruption** (stopping at the last good frame, which is exactly what you want after a crash mid-write), a "resume from last good frame" function, and a CSV exporter for plotting. Exercise it by simulating particles in a harmonic potential, then deliberately truncating and corrupting the file.
@@ -796,4 +924,21 @@ step,time,x0,x1,x2,energy
 300,3.000,-0.989994,0.141109,0.530274,1.15625039
 400,4.000,-0.653631,-0.756823,0.137610,1.15624711
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: A few traits carry all I/O, and buffering makes it fast.
+trpl | builds a small search tool, with arguments, environment variables and proper error output.
+progrust | is the most complete: readers, writers, seeking, directories, and a first look at the network.
+inaction | goes to the bytes: a hex dump, file modes, and a format of its own (section 26.6 here).
+differ: *The Rust Book* improves one program in small steps and tests it. *Rust in Action* starts from the format on disk. Do the first for design, the second for understanding.
+:::
+
+**Further reading on this topic**
+
+:::books
+cmdline | the whole book | Fourteen Unix tools, each rebuilt with tests
+rbe | Std misc | Files, paths, child processes, sockets
 :::

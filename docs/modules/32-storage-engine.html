@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Storage Engine: Your Own Key-Value Database · Rust Mastery</title>
+<meta name="description" content="Learn Rust from first principles: ownership, borrowing, memory, traits, concurrency and systems programming">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b7410e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>R</text></svg>">
+<script>try{var t=localStorage.getItem('rm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css?v=1f6781e953">
+<link rel="stylesheet" href="../assets/pygments.css?v=1f6781e953">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">R</span> <span>Rust Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../five-books.html">Five Books</a>
+    <a href="../glossary.html">Glossary</a>
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-rust-works.html" data-mod="01-how-rust-works"><span class="mnum">1</span><span class="mtitle">How Rust Works: From Source Code to a Safe, Fast Program</span><span class="mprog" data-mod="01-how-rust-works"></span></a></li><li class=""><a href="../modules/02-data-in-memory.html" data-mod="02-data-in-memory"><span class="mnum">2</span><span class="mtitle">Data in Memory: Variables, Integers, Floats, Characters, Tuples and Arrays</span><span class="mprog" data-mod="02-data-in-memory"></span></a></li><li class=""><a href="../modules/03-expressions-and-control-flow.html" data-mod="03-expressions-and-control-flow"><span class="mnum">3</span><span class="mtitle">Expressions and Control Flow</span><span class="mprog" data-mod="03-expressions-and-control-flow"></span></a></li><li class=""><a href="../modules/04-functions-and-the-stack.html" data-mod="04-functions-and-the-stack"><span class="mnum">4</span><span class="mtitle">Functions and the Call Stack</span><span class="mprog" data-mod="04-functions-and-the-stack"></span></a></li><li class="side-part">Part II · Ownership and Memory</li><li class=""><a href="../modules/05-ownership.html" data-mod="05-ownership"><span class="mnum">5</span><span class="mtitle">★ Ownership: Stack, Heap, Moves, Copies and Drop</span><span class="mprog" data-mod="05-ownership"></span></a></li><li class=""><a href="../modules/06-borrowing-and-references.html" data-mod="06-borrowing-and-references"><span class="mnum">6</span><span class="mtitle">★ Borrowing and References</span><span class="mprog" data-mod="06-borrowing-and-references"></span></a></li><li class=""><a href="../modules/07-slices-and-strings.html" data-mod="07-slices-and-strings"><span class="mnum">7</span><span class="mtitle">★ Slices and Strings</span><span class="mprog" data-mod="07-slices-and-strings"></span></a></li><li class=""><a href="../modules/08-structs-and-methods.html" data-mod="08-structs-and-methods"><span class="mnum">8</span><span class="mtitle">★ Structs, Methods and Data Layout</span><span class="mprog" data-mod="08-structs-and-methods"></span></a></li><li class=""><a href="../modules/09-enums-and-pattern-matching.html" data-mod="09-enums-and-pattern-matching"><span class="mnum">9</span><span class="mtitle">★ Enums and Pattern Matching</span><span class="mprog" data-mod="09-enums-and-pattern-matching"></span></a></li><li class=""><a href="../modules/10-error-handling.html" data-mod="10-error-handling"><span class="mnum">10</span><span class="mtitle">★ Error Handling</span><span class="mprog" data-mod="10-error-handling"></span></a></li><li class=""><a href="../modules/11-lifetimes.html" data-mod="11-lifetimes"><span class="mnum">11</span><span class="mtitle">★ Lifetimes</span><span class="mprog" data-mod="11-lifetimes"></span></a></li><li class=""><a href="../modules/12-collections.html" data-mod="12-collections"><span class="mnum">12</span><span class="mtitle">★ Collections</span><span class="mprog" data-mod="12-collections"></span></a></li><li class="side-part">Part III · Abstraction and Real Programs</li><li class=""><a href="../modules/13-generics-and-traits.html" data-mod="13-generics-and-traits"><span class="mnum">13</span><span class="mtitle">★ Generics and Traits</span><span class="mprog" data-mod="13-generics-and-traits"></span></a></li><li class=""><a href="../modules/14-closures-and-iterators.html" data-mod="14-closures-and-iterators"><span class="mnum">14</span><span class="mtitle">★ Closures and Iterators</span><span class="mprog" data-mod="14-closures-and-iterators"></span></a></li><li class=""><a href="../modules/15-smart-pointers.html" data-mod="15-smart-pointers"><span class="mnum">15</span><span class="mtitle">★ Smart Pointers and Interior Mutability</span><span class="mprog" data-mod="15-smart-pointers"></span></a></li><li class=""><a href="../modules/16-modules-cargo-testing.html" data-mod="16-modules-cargo-testing"><span class="mnum">16</span><span class="mtitle">Modules, Crates, Cargo, Testing and Documentation</span><span class="mprog" data-mod="16-modules-cargo-testing"></span></a></li><li class=""><a href="../modules/17-data-structures.html" data-mod="17-data-structures"><span class="mnum">17</span><span class="mtitle">★ Data Structures in Rust</span><span class="mprog" data-mod="17-data-structures"></span></a></li><li class=""><a href="../modules/18-algorithms.html" data-mod="18-algorithms"><span class="mnum">18</span><span class="mtitle">★ Algorithms and Complexity</span><span class="mprog" data-mod="18-algorithms"></span></a></li><li class=""><a href="../modules/19-performance.html" data-mod="19-performance"><span class="mnum">19</span><span class="mtitle">Performance Engineering</span><span class="mprog" data-mod="19-performance"></span></a></li><li class="side-part">Part IV · Systems and Expert</li><li class=""><a href="../modules/20-concurrency.html" data-mod="20-concurrency"><span class="mnum">20</span><span class="mtitle">★ Fearless Concurrency</span><span class="mprog" data-mod="20-concurrency"></span></a></li><li class=""><a href="../modules/21-async.html" data-mod="21-async"><span class="mnum">21</span><span class="mtitle">Async Rust: Futures, Executors and await</span><span class="mprog" data-mod="21-async"></span></a></li><li class=""><a href="../modules/22-unsafe-rust.html" data-mod="22-unsafe-rust"><span class="mnum">22</span><span class="mtitle">★ Unsafe Rust</span><span class="mprog" data-mod="22-unsafe-rust"></span></a></li><li class=""><a href="../modules/23-ffi-and-interop.html" data-mod="23-ffi-and-interop"><span class="mnum">23</span><span class="mtitle">FFI and Interoperability</span><span class="mprog" data-mod="23-ffi-and-interop"></span></a></li><li class=""><a href="../modules/24-macros.html" data-mod="24-macros"><span class="mnum">24</span><span class="mtitle">Macros</span><span class="mprog" data-mod="24-macros"></span></a></li><li class=""><a href="../modules/25-advanced-traits-and-types.html" data-mod="25-advanced-traits-and-types"><span class="mnum">25</span><span class="mtitle">Advanced Traits and Types</span><span class="mprog" data-mod="25-advanced-traits-and-types"></span></a></li><li class=""><a href="../modules/26-io-files-processes.html" data-mod="26-io-files-processes"><span class="mnum">26</span><span class="mtitle">I/O, Files, Processes and Networking</span><span class="mprog" data-mod="26-io-files-processes"></span></a></li><li class="side-part">Part V · Capstone and Practice</li><li class=""><a href="../modules/27-capstone-language.html" data-mod="27-capstone-language"><span class="mnum">27</span><span class="mtitle">Capstone: Building a Programming Language</span><span class="mprog" data-mod="27-capstone-language"></span></a></li><li class=""><a href="../modules/28-rust-in-practice.html" data-mod="28-rust-in-practice"><span class="mnum">28</span><span class="mtitle">Rust in Practice</span><span class="mprog" data-mod="28-rust-in-practice"></span></a></li><li class="side-part">Part VI · The Complete Picture</li><li class=""><a href="../modules/29-atomics-and-memory-ordering.html" data-mod="29-atomics-and-memory-ordering"><span class="mnum">29</span><span class="mtitle">Atomics, Memory Ordering and the Processor</span><span class="mprog" data-mod="29-atomics-and-memory-ordering"></span></a></li><li class=""><a href="../modules/30-build-your-own-locks.html" data-mod="30-build-your-own-locks"><span class="mnum">30</span><span class="mtitle">Build Your Own Locks, Channels and Arc</span><span class="mprog" data-mod="30-build-your-own-locks"></span></a></li><li class=""><a href="../modules/31-web-server.html" data-mod="31-web-server"><span class="mnum">31</span><span class="mtitle">A Web Server from Scratch</span><span class="mprog" data-mod="31-web-server"></span></a></li><li class="active"><a href="../modules/32-storage-engine.html" data-mod="32-storage-engine"><span class="mnum">32</span><span class="mtitle">A Storage Engine: Your Own Key-Value Database</span><span class="mprog" data-mod="32-storage-engine"></span></a></li><li class=""><a href="../modules/33-emulator-time-signals.html" data-mod="33-emulator-time-signals"><span class="mnum">33</span><span class="mtitle">Close to the Machine: A Processor, Clocks, Signals and Processes</span><span class="mprog" data-mod="33-emulator-time-signals"></span></a></li><li class=""><a href="../modules/34-no-std-and-kernels.html" data-mod="34-no-std-and-kernels"><span class="mnum">34</span><span class="mtitle">Without an Operating System: no_std, Allocators and Kernels</span><span class="mprog" data-mod="34-no-std-and-kernels"></span></a></li><li class=""><a href="../modules/35-design-patterns.html" data-mod="35-design-patterns"><span class="mnum">35</span><span class="mtitle">Objects, Patterns and the Shape of Good Rust</span><span class="mprog" data-mod="35-design-patterns"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a> · <a href="../glossary.html">Glossary</a> · <a href="../five-books.html">Five books</a> · <a href="../bookshelf.html">Bookshelf</a> · <a href="../playground.html">Playground</a> · <a href="../arena.html">Practice Arena</a> · <a href="../progress.html">Progress</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="32-storage-engine">
+  <div class="module-hero">
+    <div class="kicker">Module 32 <span class="pill focus">★ Project</span><span class="pill">⏱ 14 h</span><span class="pill">4 quizzes</span><span class="pill">2 exercises</span><span class="pill">0 memory diagrams</span></div>
+    <h1>A Storage Engine: Your Own Key-Value Database</h1>
+    <p class="lede">Build a small database that doesn&#x27;t lose your data when the power fails.</p><details class="covers"><summary>Everything this module covers</summary><p>How databases keep their promises. Append-only logs; an index in memory; checksums; what &quot;saved&quot; really means, from the buffer to the disk; recovery after a crash; and compaction. The project is a complete persistent key-value store in 170 lines that survives a torn write.</p></details>
+    <div class="mod-score" data-mod="32-storage-engine"></div>
+  </div>
+  <details class="toc"><summary>In this module: 8 sections</summary><div class="pathbar" role="group" aria-label="How much to show"><button type="button" data-path="all">Everything</button><button type="button" data-path="first">First reading only</button></div><p class="small muted">New to Rust? Choose <b>First reading only</b>: the more advanced sections fold away until you want them.</p><ul class="toclist"><li class=""><a href="#32-1-append-never-overwrite">32.1 Append, never overwrite</a> <span class="muted small">2 min</span></li><li class=""><a href="#32-2-an-index-in-memory">32.2 An index in memory</a> <span class="muted small">5 min</span></li><li class=""><a href="#32-3-checksums">32.3 Checksums</a> <span class="muted small">16 min</span></li><li class=""><a href="#32-4-when-is-it-really-saved">32.4 When is it really saved?</a> <span class="muted small">17 min</span></li><li class="t2"><a href="#32-5-compaction-throwing-away-the-past">32.5 Compaction: throwing away the past</a> <span class="muted small">2 min</span></li><li class=""><a href="#this-module-on-one-page">This module on one page</a> <span class="muted small">1 min</span></li><li class=""><a href="#module-project-a-persistent-key-value-store">Module project: a persistent key-value store</a> <span class="muted small">13 min</span></li><li class=""><a href="#five-books-one-chapter">Five books, one chapter</a> <span class="muted small">1 min</span></li></ul></details>
+  <p>A <code>HashMap</code> forgets everything when the program ends. Writing it to a file as a whole is simple, but slow if there's a lot of data and dangerous if the power fails halfway. Databases solve both problems with one idea, the <strong>log</strong>. This module builds one.</p>
+<div class="startcard"><div class="sc-h">In plain words</div><p>A shopkeeper doesn't rub out yesterday's entries in the cash book. He writes a new line at the end, and the latest line counts. If the power goes in the middle of a line, only that line is unreadable. Once a year he copies the lines that still matter into a new book.</p><div class="sc-h">When you finish, you can</div><ul><li>design a file format that notices damage</li><li>explain the way of a write from your program to the disk</li><li>recover after a crash</li></ul><div class="sc-h">Words you will meet <span class="sc-tip">tap one for its meaning</span></div><div class="chips"><button type="button" class="gl chip" data-g="append-only-log">append-only log</button><button type="button" class="gl chip" data-g="index">index</button><button type="button" class="gl chip" data-g="checksum">checksum</button><button type="button" class="gl chip" data-g="fsync">fsync</button><button type="button" class="gl chip" data-g="crash-recovery">crash recovery</button><button type="button" class="gl chip" data-g="compaction">compaction</button><button type="button" class="gl chip" data-g="tombstone">tombstone</button><button type="button" class="gl chip" data-g="endianness">endianness</button></div></div>
+<section class="msec" data-second="0"><h2 id="32-1-append-never-overwrite"><a class="anchor" href="#32-1-append-never-overwrite">#</a>32.1 Append, never overwrite</h2><div class="sec-meta">about 2 min</div>
+<p>Overwriting data in place is dangerous: if it's interrupted, you have neither the old value nor the new one. So we only ever <strong>append</strong>:</p>
+<ul>
+<li><code>set("a", "1")</code> appends a record.</li>
+<li><code>set("a", "2")</code> appends another. The later one counts.</li>
+<li><code>remove("a")</code> appends a <strong><button type="button" class="gl" data-g="tombstone">tombstone</button></strong>: a record that says "deleted".</li>
+</ul>
+<p>A record has a header of three numbers and then the data:</p>
+<table>
+<thead>
+<tr>
+<th>Bytes</th>
+<th>Field</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td><button type="button" class="gl" data-g="checksum">checksum</button></td>
+<td>detects damage in everything that follows</td>
+</tr>
+<tr>
+<td>4</td>
+<td>key length</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>value length</td>
+<td>the special value <code>u32::MAX</code> marks a tombstone</td>
+</tr>
+<tr>
+<td>k</td>
+<td>key</td>
+<td></td>
+</tr>
+<tr>
+<td>v</td>
+<td>value</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Appending is also the fastest thing a disk can do, because it never has to jump. The price: old records remain and take up space. Section 32.5 deals with that.</p>
+<div class="quiz" data-qid="32-storage-engine-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A log contains: set a=1, set b=2, delete a, set a=3. What does the database contain?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q1"><span class="opt-text">a=1, b=2</span></label><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q1"><span class="opt-text">b=2</span></label><label class="opt" data-correct="1"><input type="radio" name="32-storage-engine-q1"><span class="opt-text">a=3, b=2</span></label><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q1"><span class="opt-text">a=1, a=3, b=2</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Read from front to back; each record replaces what was there for its key.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="32-2-an-index-in-memory"><a class="anchor" href="#32-2-an-index-in-memory">#</a>32.2 An index in memory</h2><div class="sec-meta">about 5 min</div>
+<p>Without help, finding a key means reading the whole log. So we keep a <code>HashMap</code> from each key to the <strong>position</strong> of its newest value in the file. A lookup is then one hash and one read from the disk.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">collections</span><span class="p">::</span><span class="n">HashMap</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">log</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span><span class="w">                       </span><span class="c1">// stands in for the file</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">HashMap</span><span class="o">&lt;&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HashMap</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[(</span><span class="s">"city"</span><span class="p">,</span><span class="w"> </span><span class="s">"Bern"</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"year"</span><span class="p">,</span><span class="w"> </span><span class="s">"2025"</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"city"</span><span class="p">,</span><span class="w"> </span><span class="s">"Zürich"</span><span class="p">)]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">index</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">log</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">len</span><span class="p">()));</span><span class="w">               </span><span class="c1">// where this value will start</span>
+</span><span class="ln"><span class="w">        </span><span class="n">log</span><span class="p">.</span><span class="n">extend</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">index</span><span class="p">[</span><span class="s">"city"</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"city at byte {at}: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="kt">str</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="o">&amp;</span><span class="n">log</span><span class="p">[</span><span class="n">at</span><span class="o">..</span><span class="n">at</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">len</span><span class="p">]).</span><span class="n">unwrap</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"the log has {} bytes, {} of them still used"</span><span class="p">,</span><span class="w"> </span><span class="n">log</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="n">index</span><span class="p">.</span><span class="n">values</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">p</span><span class="o">|</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="mi">1</span><span class="p">).</span><span class="n">sum</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::collections::HashMap;
+
+fn main() {
+    let mut log: Vec&lt;u8&gt; = Vec::new();                       // stands in for the file
+    let mut index: HashMap&lt;&amp;str, (usize, usize)&gt; = HashMap::new();
+    for (k, v) in [(&quot;city&quot;, &quot;Bern&quot;), (&quot;year&quot;, &quot;2025&quot;), (&quot;city&quot;, &quot;Zürich&quot;)] {
+        index.insert(k, (log.len(), v.len()));               // where this value will start
+        log.extend(v.as_bytes());
+    }
+    let (at, len) = index[&quot;city&quot;];
+    println!(&quot;city at byte {at}: {}&quot;, std::str::from_utf8(&amp;log[at..at + len]).unwrap());
+    println!(&quot;the log has {} bytes, {} of them still used&quot;, log.len(), index.values().map(|p| p.1).sum::&lt;usize&gt;());
+}</textarea></div>
+<p>The <button type="button" class="gl" data-g="index">index</button> isn't stored: when the program starts, it reads the log once and rebuilds it. This design (a log, plus a hash table in memory) is known from the storage engine <em>Bitcask</em>. All the keys must fit into memory, but the values needn't.</p>
+<p><strong>What it can't do:</strong> find all keys between "a" and "f". For that, databases sort: a <strong><button type="button" class="gl" data-g="b-tree">B-tree</button></strong> on disk, or a <strong>log-structured merge tree</strong>, which collects writes in memory and writes them out in sorted files.</p>
+<div class="quiz" data-qid="32-storage-engine-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Your database has a million keys of 20 bytes, with values of 10 KB each. Roughly how much memory does the index need?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q2"><span class="opt-text">10 GB, all the data</span></label><label class="opt" data-correct="1"><input type="radio" name="32-storage-engine-q2"><span class="opt-text">Something under 100 MB: keys, positions and some overhead</span></label><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q2"><span class="opt-text">20 bytes</span></label><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q2"><span class="opt-text">Nothing, it's on the disk</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Only keys and positions are in memory. The 10 GB of values stay in the file.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="32-3-checksums"><a class="anchor" href="#32-3-checksums">#</a>32.3 Checksums</h2><div class="sec-meta">about 16 min</div>
+<p>How do you recognise a damaged record? Store a short number calculated from its <button type="button" class="gl" data-g="byte">bytes</button>, and calculate it again when reading. <strong>CRC-32</strong> is the usual choice. It treats the data as a long polynomial over bits and keeps the remainder of a division. It detects every single flipped bit and every burst of up to 32 damaged bits, and misses other random damage about once in four billion.</p>
+<div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">crc32</span><span class="p">(</span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">!</span><span class="mi">0</span><span class="k">u32</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">crc</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">8</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">crc</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="n">crc</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="mh">0xEDB8_8320</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">crc</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="o">!</span><span class="n">crc</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:08x}"</span><span class="p">,</span><span class="w"> </span><span class="n">crc32</span><span class="p">(</span><span class="s">b"123456789"</span><span class="p">));</span><span class="w">       </span><span class="c1">// the standard test: cbf43926</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:08x}"</span><span class="p">,</span><span class="w"> </span><span class="n">crc32</span><span class="p">(</span><span class="s">b"123456780"</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn crc32(bytes: &amp;[u8]) -&gt; u32 {
+    let mut crc = !0u32;
+    for &amp;b in bytes {
+        crc ^= b as u32;
+        for _ in 0..8 {
+            crc = if crc &amp; 1 == 1 { (crc &gt;&gt; 1) ^ 0xEDB8_8320 } else { crc &gt;&gt; 1 };
+        }
+    }
+    !crc
+}
+
+fn main() {
+    println!(&quot;{:08x}&quot;, crc32(b&quot;123456789&quot;));       // the standard test: cbf43926
+    println!(&quot;{:08x}&quot;, crc32(b&quot;123456780&quot;));
+}</textarea></div>
+<p>A checksum protects against <strong>accidents</strong>, not against people: anyone can calculate a matching one. Against tampering you need a cryptographic signature.</p>
+<div class="exercise" data-eid="32-storage-engine-ex1"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A faster CRC with a table</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>The inner loop does eight steps for each byte, and its result depends only on the lowest 8 bits of <code>crc</code>. Calculate all 256 results once, in a <code>const fn</code> at compile time, and use them. (<code>while</code> loops are allowed in a <code>const fn</code>, <code>for</code> loops aren't.)</p></div><textarea class="ex-starter" hidden>const fn table() -&gt; [u32; 256] {
+    [0; 256]
+}
+
+static TABLE: [u32; 256] = table();
+
+fn crc32(bytes: &amp;[u8]) -&gt; u32 {
+    let mut crc = !0u32;
+    for &amp;b in bytes {
+        crc = (crc &gt;&gt; 8) ^ TABLE[((crc ^ b as u32) &amp; 0xFF) as usize];
+    }
+    !crc
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    check_eq!(crc32(b&quot;123456789&quot;), 0xCBF4_3926);
+    check_eq!(crc32(b&quot;&quot;), 0);
+    check_eq!(crc32(b&quot;a&quot;), 0xE8B7_BE43);
+    check_eq!(TABLE[255], 0x2D02_EF8D);
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(crc32(b&quot;123456789&quot;), 0xCBF4_3926);</code></li><li><code>check_eq!(crc32(b&quot;&quot;), 0);</code></li><li><code>check_eq!(crc32(b&quot;a&quot;), 0xE8B7_BE43);</code></li><li><code>check_eq!(TABLE[255], 0x2D02_EF8D);</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">crc32</span><span class="p">(</span><span class="s">b"123456789"</span><span class="p">),</span><span class="w"> </span><span class="mh">0xCBF4_3926</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">crc32</span><span class="p">(</span><span class="s">b""</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">crc32</span><span class="p">(</span><span class="s">b"a"</span><span class="p">),</span><span class="w"> </span><span class="mh">0xE8B7_BE43</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">TABLE</span><span class="p">[</span><span class="mi">255</span><span class="p">],</span><span class="w"> </span><span class="mh">0x2D02_EF8D</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    check_eq!(crc32(b&quot;123456789&quot;), 0xCBF4_3926);
+    check_eq!(crc32(b&quot;&quot;), 0);
+    check_eq!(crc32(b&quot;a&quot;), 0xE8B7_BE43);
+    check_eq!(TABLE[255], 0x2D02_EF8D);
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">const</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">table</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="kt">u32</span><span class="p">;</span><span class="w"> </span><span class="mi">256</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="mi">256</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">256</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="mh">0xEDB8_8320</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">            </span><span class="n">bit</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">t</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">t</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">static</span><span class="w"> </span><span class="n">TABLE</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">u32</span><span class="p">;</span><span class="w"> </span><span class="mi">256</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">table</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">crc32</span><span class="p">(</span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">!</span><span class="mi">0</span><span class="k">u32</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">crc</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="n">TABLE</span><span class="p">[((</span><span class="n">crc</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xFF</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="o">!</span><span class="n">crc</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>const fn table() -&gt; [u32; 256] {
+    let mut t = [0; 256];
+    let mut i = 0;
+    while i &lt; 256 {
+        let mut c = i as u32;
+        let mut bit = 0;
+        while bit &lt; 8 {
+            c = if c &amp; 1 == 1 { (c &gt;&gt; 1) ^ 0xEDB8_8320 } else { c &gt;&gt; 1 };
+            bit += 1;
+        }
+        t[i] = c;
+        i += 1;
+    }
+    t
+}
+
+static TABLE: [u32; 256] = table();
+
+fn crc32(bytes: &amp;[u8]) -&gt; u32 {
+    let mut crc = !0u32;
+    for &amp;b in bytes {
+        crc = (crc &gt;&gt; 8) ^ TABLE[((crc ^ b as u32) &amp; 0xFF) as usize];
+    }
+    !crc
+}</textarea></div><ul>
+<li><strong>L5–L10</strong> The eight steps for one byte value.</li>
+<li><strong>L17</strong> Evaluated by the <button type="button" class="gl" data-g="compiler">compiler</button>. The finished table is part of the program, like a <button type="button" class="gl" data-g="string-literal">string literal</button>.</li>
+<li><strong>L22</strong> One table lookup instead of eight steps. Modern processors have instructions that are faster still, and the <button type="button" class="gl" data-g="crate">crate</button> <code>crc32fast</code> uses them.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="0"><h2 id="32-4-when-is-it-really-saved"><a class="anchor" href="#32-4-when-is-it-really-saved">#</a>32.4 When is it really saved?</h2><div class="sec-meta">about 17 min</div>
+<p>A write passes several stations, and each of them may lose it:</p>
+<figure class="diagram dg-flow"><div class="svgbox"><svg class="dg" viewBox="0 0 800 58" width="800" role="img"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs><rect class="fproc" x="10" y="10" width="116" height="38" rx="20"/><text class="fproc-t" x="68" y="34" text-anchor="middle">your buffer</text><line class="farrow" x1="129" y1="29" x2="153" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="158.2" y="10" width="223" height="38" rx="20"/><text class="fproc-t" x="270" y="34" text-anchor="middle">operating system&#x27;s cache</text><line class="farrow" x1="384" y1="29" x2="408" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="413.0" y="10" width="157" height="38" rx="20"/><text class="fproc-t" x="492" y="34" text-anchor="middle">disk&#x27;s own cache</text><line class="farrow" x1="573" y1="29" x2="597" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="602.2" y="10" width="165" height="38" rx="20"/><text class="fproc-t" x="685" y="34" text-anchor="middle">permanent storage</text></svg></div><figcaption>The way of a write</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Data has reached</th>
+<th>Survives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BufWriter::write</code></td>
+<td>your program's memory</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>flush()</code>, <code>File::write_all</code></td>
+<td>the operating system</td>
+<td>a crash of your program</td>
+</tr>
+<tr>
+<td><code>sync_data()</code>, <code>sync_all()</code></td>
+<td>the disk</td>
+<td>a power failure</td>
+</tr>
+</tbody>
+</table>
+<p>A sync takes milliseconds, so databases let you choose: after every write (safest), or every second for many writes together ("group commit").</p>
+<p><strong>After a crash, the last record may be torn:</strong> half of it written. When the program starts it reads the log from the front, and stops at the first record that's too short or has a wrong checksum. It cuts the file off there. Everything before that point is intact, because we never touch old records.</p>
+<div class="quiz" data-qid="32-storage-engine-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Your program calls <code>write_all</code>, then crashes with a panic a second later. The computer keeps running. Is the data in the file?</p></div><div class="opts"><label class="opt" data-correct="1"><input type="radio" name="32-storage-engine-q3"><span class="opt-text">Yes, the operating system has it and will write it out</span></label><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q3"><span class="opt-text">No, only <code>sync_all</code> hands it over</span></label><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q3"><span class="opt-text">Only if the file was closed first</span></label><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q3"><span class="opt-text">Only half of it</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>File</code> has no buffer of its own. What's in danger without a sync is a power failure or a crash of the whole system.</p></div></div>
+<div class="exercise" data-eid="32-storage-engine-ex2"><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Recover a log</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Records here are: length (1 byte), data, checksum (1 byte: the wrapping sum of the data). Write <code>fn recover(log: &amp;[u8]) -&gt; (Vec&lt;&amp;[u8]&gt;, usize)</code>, returning the intact records from the front, and the number of bytes they take up. Stop at the first damaged or incomplete one.</p></div><textarea class="ex-starter" hidden>fn recover(log: &amp;[u8]) -&gt; (Vec&lt;&amp;[u8]&gt;, usize) {
+    let mut records = Vec::new();
+    let mut at = 0;
+    while at &lt; log.len() {
+        let len = log[at] as usize;
+        let end = (at + 1 + len).min(log.len());
+        records.push(&amp;log[at + 1..end]);
+        at += len + 2;
+    }
+    (records, log.len())
+}</textarea><textarea class="ex-tests" hidden>fn main() {
+    let good = [2, 10, 20, 30, 0, 0, 1, 255, 255];
+    check_eq!(recover(&amp;good), (vec![&amp;[10u8, 20][..], &amp;[], &amp;[255]], 9));
+    check_eq!(recover(&amp;good[..8]), (vec![&amp;[10u8, 20][..], &amp;[]], 6));
+    let mut bad = good;
+    bad[1] = 11;
+    check_eq!(recover(&amp;bad), (vec![], 0));
+    check_eq!(recover(&amp;[]), (vec![], 0));
+    check_eq!(recover(&amp;[200]), (vec![], 0));
+    cm::done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with rustc on the Rust Playground · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 5 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq!(recover(&amp;good), (vec![&amp;[10u8, 20][..], &amp;[], &amp;[255]], 9));</code></li><li><code>check_eq!(recover(&amp;good[..8]), (vec![&amp;[10u8, 20][..], &amp;[]], 6));</code></li><li><code>check_eq!(recover(&amp;bad), (vec![], 0));</code></li><li><code>check_eq!(recover(&amp;[]), (vec![], 0));</code></li><li><code>check_eq!(recover(&amp;[200]), (vec![], 0));</code></li></ul><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">good</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">recover</span><span class="p">(</span><span class="o">&amp;</span><span class="n">good</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="fm">vec!</span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">10</span><span class="k">u8</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">][</span><span class="o">..</span><span class="p">],</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[],</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span><span class="mi">255</span><span class="p">]],</span><span class="w"> </span><span class="mi">9</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">recover</span><span class="p">(</span><span class="o">&amp;</span><span class="n">good</span><span class="p">[</span><span class="o">..</span><span class="mi">8</span><span class="p">]),</span><span class="w"> </span><span class="p">(</span><span class="fm">vec!</span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">10</span><span class="k">u8</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">][</span><span class="o">..</span><span class="p">],</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[]],</span><span class="w"> </span><span class="mi">6</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">bad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">good</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">bad</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">11</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">recover</span><span class="p">(</span><span class="o">&amp;</span><span class="n">bad</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="fm">vec!</span><span class="p">[],</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">recover</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[]),</span><span class="w"> </span><span class="p">(</span><span class="fm">vec!</span><span class="p">[],</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="o">!</span><span class="p">(</span><span class="n">recover</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="mi">200</span><span class="p">]),</span><span class="w"> </span><span class="p">(</span><span class="fm">vec!</span><span class="p">[],</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cm</span><span class="p">::</span><span class="n">done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn main() {
+    let good = [2, 10, 20, 30, 0, 0, 1, 255, 255];
+    check_eq!(recover(&amp;good), (vec![&amp;[10u8, 20][..], &amp;[], &amp;[255]], 9));
+    check_eq!(recover(&amp;good[..8]), (vec![&amp;[10u8, 20][..], &amp;[]], 6));
+    let mut bad = good;
+    bad[1] = 11;
+    check_eq!(recover(&amp;bad), (vec![], 0));
+    check_eq!(recover(&amp;[]), (vec![], 0));
+    check_eq!(recover(&amp;[200]), (vec![], 0));
+    cm::done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="rust" data-mode="norun"><div class="code-head"><span class="code-label">Rust · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">recover</span><span class="p">(</span><span class="n">log</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="nb">Vec</span><span class="o">&lt;&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">records</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">at</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="o">&amp;</span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">log</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">at</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">log</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">at</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">..</span><span class="n">at</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">break</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rec</span><span class="p">.</span><span class="n">split_at</span><span class="p">(</span><span class="n">len</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">fold</span><span class="p">(</span><span class="mi">0</span><span class="k">u8</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="o">|</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">wrapping_add</span><span class="p">(</span><span class="n">b</span><span class="p">))</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">sum</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="k">break</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">records</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">data</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">at</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">(</span><span class="n">records</span><span class="p">,</span><span class="w"> </span><span class="n">at</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>fn recover(log: &amp;[u8]) -&gt; (Vec&lt;&amp;[u8]&gt;, usize) {
+    let mut records = Vec::new();
+    let mut at = 0;
+    while let Some(&amp;len) = log.get(at) {
+        let len = len as usize;
+        let Some(rec) = log.get(at + 1..at + 2 + len) else { break };
+        let (data, sum) = rec.split_at(len);
+        if data.iter().fold(0u8, |a, &amp;b| a.wrapping_add(b)) != sum[0] {
+            break;
+        }
+        records.push(data);
+        at += len + 2;
+    }
+    (records, at)
+}</textarea></div><ul>
+<li><strong>L4</strong> A clean end is when there's nothing left at <code>at</code>.</li>
+<li><strong>L6</strong> Data and checksum must both be there completely. <code>get</code> with a range answers that without a <button type="button" class="gl" data-g="panic">panic</button>.</li>
+<li><strong>L8–L10</strong> Damaged: everything from here on is suspect, even if it looks fine, because we no longer know where records begin.</li>
+<li><strong>L14</strong> The caller cuts the file to this length, so that new records follow directly after the good ones.</li>
+</ul></div></details></div>
+</section><section class="msec" data-second="1"><h2 id="32-5-compaction-throwing-away-the-past"><a class="anchor" href="#32-5-compaction-throwing-away-the-past">#</a>32.5 Compaction: throwing away the past</h2><div class="sec-meta">about 2 min · <span class="second">second reading</span></div>
+<p>The log grows with every change, even if the number of keys stays the same. <strong><button type="button" class="gl" data-g="compaction">Compaction</button></strong> writes a new file with only the current values, and then replaces the old one:</p>
+<ol>
+<li>Write the current records to a temporary file.</li>
+<li><code>sync</code> it.</li>
+<li><code>rename</code> it to the real name.</li>
+</ol>
+<p>Renaming within one file system is a single step: other programs, and a crash, see either the old file or the new one. If the power fails in step 1 or 2, the old log is still there, untouched. (For complete safety, the <em>directory</em> must be synced after the rename as well.)</p>
+<p><strong>When?</strong> For example, when more than half of the file is garbage. The cost is then spread out: each byte written causes, on average, about one more to be copied. You've seen this <button type="button" class="gl" data-g="argument">argument</button> before, with a growing <code>Vec</code>.</p>
+<div class="quiz" data-qid="32-storage-engine-q4" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What if you skipped step 2 and the power failed right after the rename?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q4"><span class="opt-text">Nothing, renaming syncs the data</span></label><label class="opt" data-correct="1"><input type="radio" name="32-storage-engine-q4"><span class="opt-text">The new name could point to a file whose contents never reached the disk: empty or cut short</span></label><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q4"><span class="opt-text">The old file would come back</span></label><label class="opt" data-correct="0"><input type="radio" name="32-storage-engine-q4"><span class="opt-text">The file system would be destroyed</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The name and the contents are written separately, and possibly in a different order. This has cost real programs real data.</p></div></div>
+</section><section class="msec" data-second="0"><h2 id="this-module-on-one-page"><a class="anchor" href="#this-module-on-one-page">#</a>This module on one page</h2><div class="sec-meta">about 1 min</div>
+<ul>
+<li>Append only. The newest record for a key counts, and a tombstone deletes.</li>
+<li>The index maps keys to positions, and it's rebuilt at the start.</li>
+<li>A checksum in every record notices damage.</li>
+<li><code>write_all</code> survives your crash, <code>sync_data</code> survives a power failure.</li>
+<li>Recovery: read from the front, stop at the first bad record, cut.</li>
+<li>Compaction: new file, sync, rename.</li>
+</ul>
+<p><strong>Common mistakes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>File::create</code> on the file you want to keep</td>
+<td>it empties the file: use <code>OpenOptions</code></td>
+</tr>
+<tr>
+<td>Trusting a length from the file</td>
+<td>compare it with what's left first</td>
+</tr>
+<tr>
+<td>A sync after every tiny write</td>
+<td>collect several, then sync once</td>
+</tr>
+</tbody>
+</table>
+</section><section class="msec" data-second="0"><h2 id="module-project-a-persistent-key-value-store"><a class="anchor" href="#module-project-a-persistent-key-value-store">#</a>Module project: a persistent key-value store</h2><div class="sec-meta">about 13 min</div>
+<p><strong>Goal.</strong> Build <code>Store</code> with <code>open</code>, <code>set</code>, <code>get</code>, <code>remove</code>, <code>sync</code> and <code>compact</code>. Opening it must rebuild the index and cut off a damaged end. Test it the hard way: overwrite one key a thousand times, append half a record as if the power had failed, open it again, and check that nothing old was lost.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="rust" data-mode=""><div class="code-head"><span class="code-label">Rust</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">collections</span><span class="p">::</span><span class="n">HashMap</span><span class="p">;</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">fs</span><span class="p">::{</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">File</span><span class="p">,</span><span class="w"> </span><span class="n">OpenOptions</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">io</span><span class="p">::{</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">BufReader</span><span class="p">,</span><span class="w"> </span><span class="n">Read</span><span class="p">,</span><span class="w"> </span><span class="n">Seek</span><span class="p">,</span><span class="w"> </span><span class="n">SeekFrom</span><span class="p">,</span><span class="w"> </span><span class="n">Write</span><span class="p">};</span>
+</span><span class="ln"><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">path</span><span class="p">::{</span><span class="n">Path</span><span class="p">,</span><span class="w"> </span><span class="n">PathBuf</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">TOMBSTONE</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">u32</span><span class="p">::</span><span class="n">MAX</span><span class="p">;</span>
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">HEADER</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">crc32</span><span class="p">(</span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="o">!</span><span class="n">bytes</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">fold</span><span class="p">(</span><span class="o">!</span><span class="mi">0</span><span class="k">u32</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="k">mut</span><span class="w"> </span><span class="n">crc</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">crc</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">8</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">crc</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="n">crc</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="mh">0xEDB8_8320</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">crc</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">crc</span>
+</span><span class="ln"><span class="w">    </span><span class="p">})</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">encode</span><span class="p">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">],</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">rec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="mi">4</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rec</span><span class="p">.</span><span class="n">extend</span><span class="p">((</span><span class="n">key</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">).</span><span class="n">to_le_bytes</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rec</span><span class="p">.</span><span class="n">extend</span><span class="p">(</span><span class="n">value</span><span class="p">.</span><span class="n">map_or</span><span class="p">(</span><span class="n">TOMBSTONE</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="n">v</span><span class="o">|</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">).</span><span class="n">to_le_bytes</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rec</span><span class="p">.</span><span class="n">extend</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rec</span><span class="p">.</span><span class="n">extend</span><span class="p">(</span><span class="n">value</span><span class="p">.</span><span class="n">unwrap_or_default</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">crc32</span><span class="p">(</span><span class="o">&amp;</span><span class="n">rec</span><span class="p">[</span><span class="mi">4</span><span class="o">..</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rec</span><span class="p">[</span><span class="o">..</span><span class="mi">4</span><span class="p">].</span><span class="n">copy_from_slice</span><span class="p">(</span><span class="o">&amp;</span><span class="n">crc</span><span class="p">.</span><span class="n">to_le_bytes</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rec</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#[derive(Clone, Copy)]</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Place</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Store</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">PathBuf</span><span class="p">,</span><span class="w"> </span><span class="n">file</span><span class="p">:</span><span class="w"> </span><span class="nc">File</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">HashMap</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">Place</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">end</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">impl</span><span class="w"> </span><span class="n">Store</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="nb">AsRef</span><span class="o">&lt;</span><span class="n">Path</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Store</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">path</span><span class="p">.</span><span class="n">as_ref</span><span class="p">().</span><span class="n">to_path_buf</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenOptions</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">read</span><span class="p">(</span><span class="kc">true</span><span class="p">).</span><span class="n">write</span><span class="p">(</span><span class="kc">true</span><span class="p">).</span><span class="n">create</span><span class="p">(</span><span class="kc">true</span><span class="p">).</span><span class="n">truncate</span><span class="p">(</span><span class="kc">false</span><span class="p">).</span><span class="n">open</span><span class="p">(</span><span class="o">&amp;</span><span class="n">path</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">file</span><span class="p">.</span><span class="n">metadata</span><span class="p">()</span><span class="o">?</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Store</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">HashMap</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span><span class="w"> </span><span class="n">end</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="n">store</span><span class="p">.</span><span class="n">replay</span><span class="p">(</span><span class="n">size</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">store</span><span class="p">.</span><span class="n">end</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="fm">eprintln!</span><span class="p">(</span><span class="s">"recovery: cut {} damaged bytes at the end"</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">store</span><span class="p">.</span><span class="n">end</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">store</span><span class="p">.</span><span class="n">file</span><span class="p">.</span><span class="n">set_len</span><span class="p">(</span><span class="n">store</span><span class="p">.</span><span class="n">end</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(</span><span class="n">store</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">replay</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BufReader</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">file</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">input</span><span class="p">.</span><span class="n">seek</span><span class="p">(</span><span class="n">SeekFrom</span><span class="p">::</span><span class="n">Start</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">end</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">HEADER</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">head</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="k">u8</span><span class="p">;</span><span class="w"> </span><span class="n">HEADER</span><span class="p">];</span>
+</span><span class="ln"><span class="w">            </span><span class="n">input</span><span class="p">.</span><span class="n">read_exact</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">head</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">i</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="o">|</span><span class="w"> </span><span class="kt">u32</span><span class="p">::</span><span class="n">from_le_bytes</span><span class="p">([</span><span class="n">head</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">head</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">head</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="n">head</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="p">]]);</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">crc</span><span class="p">,</span><span class="w"> </span><span class="n">klen</span><span class="p">,</span><span class="w"> </span><span class="n">vlen</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">word</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="n">word</span><span class="p">(</span><span class="mi">8</span><span class="p">));</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">klen</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">vlen</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">TOMBSTONE</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">vlen</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">end</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">HEADER</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="k">break</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">head</span><span class="p">[</span><span class="mi">4</span><span class="o">..</span><span class="p">].</span><span class="n">to_vec</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="n">body</span><span class="p">.</span><span class="n">resize</span><span class="p">(</span><span class="n">HEADER</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">input</span><span class="p">.</span><span class="n">read_exact</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">body</span><span class="p">[</span><span class="n">HEADER</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">4</span><span class="o">..</span><span class="p">])</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">crc32</span><span class="p">(</span><span class="o">&amp;</span><span class="n">body</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">crc</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="k">break</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">body</span><span class="p">[</span><span class="n">HEADER</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">4</span><span class="o">..</span><span class="p">][</span><span class="o">..</span><span class="n">klen</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">].</span><span class="n">to_vec</span><span class="p">();</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">vlen</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">TOMBSTONE</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="bp">self</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="o">&amp;</span><span class="n">key</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="bp">self</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">Place</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">:</span><span class="w"> </span><span class="nc">self</span><span class="p">.</span><span class="n">end</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">HEADER</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">klen</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="nc">vlen</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">end</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">HEADER</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">data</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(())</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">append</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">],</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">rec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">encode</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">file</span><span class="p">.</span><span class="n">seek</span><span class="p">(</span><span class="n">SeekFrom</span><span class="p">::</span><span class="n">Start</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">end</span><span class="p">))</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">file</span><span class="p">.</span><span class="n">write_all</span><span class="p">(</span><span class="o">&amp;</span><span class="n">rec</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">end</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">end</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">rec</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">key</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">value</span><span class="p">))</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">place</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Place</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">:</span><span class="w"> </span><span class="nc">start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">HEADER</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">key</span><span class="p">.</span><span class="n">len</span><span class="p">())</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="nc">value</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">key</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">().</span><span class="n">to_vec</span><span class="p">(),</span><span class="w"> </span><span class="n">place</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(())</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;&gt;&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="o">&amp;</span><span class="n">Place</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">at</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">())</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="nb">None</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">];</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">file</span><span class="p">.</span><span class="n">seek</span><span class="p">(</span><span class="n">SeekFrom</span><span class="p">::</span><span class="n">Start</span><span class="p">(</span><span class="n">at</span><span class="p">))</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">file</span><span class="p">.</span><span class="n">read_exact</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(</span><span class="nb">Some</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">remove</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">contains_key</span><span class="p">(</span><span class="n">key</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">key</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">(),</span><span class="w"> </span><span class="nb">None</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="n">key</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(())</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">sync</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">file</span><span class="p">.</span><span class="n">sync_data</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">compact</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">with_extension</span><span class="p">(</span><span class="s">"compact"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fs</span><span class="p">::</span><span class="n">remove_file</span><span class="p">(</span><span class="o">&amp;</span><span class="n">temp</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">fresh</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Store</span><span class="p">::</span><span class="n">open</span><span class="p">(</span><span class="o">&amp;</span><span class="n">temp</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">keys</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">keys</span><span class="p">().</span><span class="n">cloned</span><span class="p">().</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">keys</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="n">key</span><span class="p">).</span><span class="n">map_err</span><span class="p">(</span><span class="n">io</span><span class="p">::</span><span class="n">Error</span><span class="p">::</span><span class="n">other</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">key</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="n">fresh</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="o">&amp;</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">value</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">fresh</span><span class="p">.</span><span class="n">sync</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">fs</span><span class="p">::</span><span class="n">rename</span><span class="p">(</span><span class="o">&amp;</span><span class="n">temp</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">path</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">fresh</span><span class="p">.</span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="o">*</span><span class="bp">self</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fresh</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="nb">Ok</span><span class="p">(())</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">store</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">Store</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">Ok</span><span class="p">(</span><span class="n">store</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">?</span><span class="p">.</span><span class="n">map_or</span><span class="p">(</span><span class="s">"(none)"</span><span class="p">.</span><span class="n">into</span><span class="p">(),</span><span class="w"> </span><span class="o">|</span><span class="n">v</span><span class="o">|</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from_utf8_lossy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">).</span><span class="n">into_owned</span><span class="p">()))</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">io</span><span class="p">::</span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">env</span><span class="p">::</span><span class="n">temp_dir</span><span class="p">().</span><span class="n">join</span><span class="p">(</span><span class="fm">format!</span><span class="p">(</span><span class="s">"store-{}.log"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">process</span><span class="p">::</span><span class="n">id</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Store</span><span class="p">::</span><span class="n">open</span><span class="p">(</span><span class="o">&amp;</span><span class="n">path</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">1000</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">db</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="s">"counter"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">to_string</span><span class="p">().</span><span class="n">as_bytes</span><span class="p">())</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">db</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="s">"city"</span><span class="p">,</span><span class="w"> </span><span class="s">"Zürich"</span><span class="p">.</span><span class="n">as_bytes</span><span class="p">())</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">db</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="s">"old"</span><span class="p">,</span><span class="w"> </span><span class="s">b"rubbish"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">db</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="s">"old"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">db</span><span class="p">.</span><span class="n">sync</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"counter = {}, city = {}, old = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">show</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="s">"counter"</span><span class="p">)</span><span class="o">?</span><span class="p">,</span><span class="w"> </span><span class="n">show</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="s">"city"</span><span class="p">)</span><span class="o">?</span><span class="p">,</span><span class="w"> </span><span class="n">show</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="s">"old"</span><span class="p">)</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"log: {} bytes for {} keys"</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">end</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">db</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenOptions</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">append</span><span class="p">(</span><span class="kc">true</span><span class="p">).</span><span class="n">open</span><span class="p">(</span><span class="o">&amp;</span><span class="n">path</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">torn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">encode</span><span class="p">(</span><span class="s">b"city"</span><span class="p">,</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">b"Atlantis"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">file</span><span class="p">.</span><span class="n">write_all</span><span class="p">(</span><span class="o">&amp;</span><span class="n">torn</span><span class="p">[</span><span class="o">..</span><span class="n">torn</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">3</span><span class="p">])</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">file</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Store</span><span class="p">::</span><span class="n">open</span><span class="p">(</span><span class="o">&amp;</span><span class="n">path</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"after the crash: city = {}, counter = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">show</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="s">"city"</span><span class="p">)</span><span class="o">?</span><span class="p">,</span><span class="w"> </span><span class="n">show</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="s">"counter"</span><span class="p">)</span><span class="o">?</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">db</span><span class="p">.</span><span class="n">compact</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">show</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="s">"city"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"compacted: {} bytes, city = {city}"</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">end</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">db</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Store</span><span class="p">::</span><span class="n">open</span><span class="p">(</span><span class="o">&amp;</span><span class="n">path</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">show</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="s">"counter"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"reopened: {} keys, counter = {counter}"</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">fs</span><span class="p">::</span><span class="n">remove_file</span><span class="p">(</span><span class="o">&amp;</span><span class="n">path</span><span class="p">)</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>use std::collections::HashMap;
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, BufReader, Read, Seek, SeekFrom, Write};
+use std::path::{Path, PathBuf};
+
+const TOMBSTONE: u32 = u32::MAX;
+const HEADER: usize = 12;
+
+fn crc32(bytes: &amp;[u8]) -&gt; u32 {
+    !bytes.iter().fold(!0u32, |mut crc, &amp;b| {
+        crc ^= b as u32;
+        for _ in 0..8 {
+            crc = if crc &amp; 1 == 1 { (crc &gt;&gt; 1) ^ 0xEDB8_8320 } else { crc &gt;&gt; 1 };
+        }
+        crc
+    })
+}
+
+fn encode(key: &amp;[u8], value: Option&lt;&amp;[u8]&gt;) -&gt; Vec&lt;u8&gt; {
+    let mut rec = vec![0; 4];
+    rec.extend((key.len() as u32).to_le_bytes());
+    rec.extend(value.map_or(TOMBSTONE, |v| v.len() as u32).to_le_bytes());
+    rec.extend(key);
+    rec.extend(value.unwrap_or_default());
+    let crc = crc32(&amp;rec[4..]);
+    rec[..4].copy_from_slice(&amp;crc.to_le_bytes());
+    rec
+}
+
+#[derive(Clone, Copy)]
+struct Place { at: u64, len: u32 }
+
+struct Store { path: PathBuf, file: File, index: HashMap&lt;Vec&lt;u8&gt;, Place&gt;, end: u64 }
+
+impl Store {
+    fn open(path: impl AsRef&lt;Path&gt;) -&gt; io::Result&lt;Store&gt; {
+        let path = path.as_ref().to_path_buf();
+        let file = OpenOptions::new().read(true).write(true).create(true).truncate(false).open(&amp;path)?;
+        let size = file.metadata()?.len();
+        let mut store = Store { path, file, index: HashMap::new(), end: 0 };
+        store.replay(size)?;
+        if store.end &lt; size {
+            eprintln!(&quot;recovery: cut {} damaged bytes at the end&quot;, size - store.end);
+            store.file.set_len(store.end)?;
+        }
+        Ok(store)
+    }
+
+    fn replay(&amp;mut self, size: u64) -&gt; io::Result&lt;()&gt; {
+        let mut input = BufReader::new(&amp;self.file);
+        input.seek(SeekFrom::Start(0))?;
+        while size - self.end &gt;= HEADER as u64 {
+            let mut head = [0u8; HEADER];
+            input.read_exact(&amp;mut head)?;
+            let word = |i: usize| u32::from_le_bytes([head[i], head[i + 1], head[i + 2], head[i + 3]]);
+            let (crc, klen, vlen) = (word(0), word(4), word(8));
+            let data = klen as u64 + if vlen == TOMBSTONE { 0 } else { vlen as u64 };
+            if data &gt; size - self.end - HEADER as u64 {
+                break;
+            }
+            let mut body = head[4..].to_vec();
+            body.resize(HEADER - 4 + data as usize, 0);
+            input.read_exact(&amp;mut body[HEADER - 4..])?;
+            if crc32(&amp;body) != crc {
+                break;
+            }
+            let key = body[HEADER - 4..][..klen as usize].to_vec();
+            if vlen == TOMBSTONE {
+                self.index.remove(&amp;key);
+            } else {
+                self.index.insert(key, Place { at: self.end + HEADER as u64 + klen as u64, len: vlen });
+            }
+            self.end += HEADER as u64 + data;
+        }
+        Ok(())
+    }
+
+    fn append(&amp;mut self, key: &amp;[u8], value: Option&lt;&amp;[u8]&gt;) -&gt; io::Result&lt;u64&gt; {
+        let rec = encode(key, value);
+        self.file.seek(SeekFrom::Start(self.end))?;
+        self.file.write_all(&amp;rec)?;
+        let start = self.end;
+        self.end += rec.len() as u64;
+        Ok(start)
+    }
+
+    fn set(&amp;mut self, key: &amp;str, value: &amp;[u8]) -&gt; io::Result&lt;()&gt; {
+        let start = self.append(key.as_bytes(), Some(value))?;
+        let place = Place { at: start + (HEADER + key.len()) as u64, len: value.len() as u32 };
+        self.index.insert(key.as_bytes().to_vec(), place);
+        Ok(())
+    }
+
+    fn get(&amp;mut self, key: &amp;str) -&gt; io::Result&lt;Option&lt;Vec&lt;u8&gt;&gt;&gt; {
+        let Some(&amp;Place { at, len }) = self.index.get(key.as_bytes()) else { return Ok(None) };
+        let mut value = vec![0; len as usize];
+        self.file.seek(SeekFrom::Start(at))?;
+        self.file.read_exact(&amp;mut value)?;
+        Ok(Some(value))
+    }
+
+    fn remove(&amp;mut self, key: &amp;str) -&gt; io::Result&lt;()&gt; {
+        if self.index.contains_key(key.as_bytes()) {
+            self.append(key.as_bytes(), None)?;
+            self.index.remove(key.as_bytes());
+        }
+        Ok(())
+    }
+
+    fn sync(&amp;self) -&gt; io::Result&lt;()&gt; {
+        self.file.sync_data()
+    }
+
+    fn compact(&amp;mut self) -&gt; io::Result&lt;()&gt; {
+        let temp = self.path.with_extension(&quot;compact&quot;);
+        let _ = fs::remove_file(&amp;temp);
+        let mut fresh = Store::open(&amp;temp)?;
+        let keys: Vec&lt;Vec&lt;u8&gt;&gt; = self.index.keys().cloned().collect();
+        for key in keys {
+            let key = String::from_utf8(key).map_err(io::Error::other)?;
+            if let Some(value) = self.get(&amp;key)? {
+                fresh.set(&amp;key, &amp;value)?;
+            }
+        }
+        fresh.sync()?;
+        fs::rename(&amp;temp, &amp;self.path)?;
+        fresh.path = self.path.clone();
+        *self = fresh;
+        Ok(())
+    }
+}
+
+fn show(store: &amp;mut Store, key: &amp;str) -&gt; io::Result&lt;String&gt; {
+    Ok(store.get(key)?.map_or(&quot;(none)&quot;.into(), |v| String::from_utf8_lossy(&amp;v).into_owned()))
+}
+
+fn main() -&gt; io::Result&lt;()&gt; {
+    let path = std::env::temp_dir().join(format!(&quot;store-{}.log&quot;, std::process::id()));
+    let mut db = Store::open(&amp;path)?;
+    for i in 0..1000 {
+        db.set(&quot;counter&quot;, i.to_string().as_bytes())?;
+    }
+    db.set(&quot;city&quot;, &quot;Zürich&quot;.as_bytes())?;
+    db.set(&quot;old&quot;, b&quot;rubbish&quot;)?;
+    db.remove(&quot;old&quot;)?;
+    db.sync()?;
+    println!(&quot;counter = {}, city = {}, old = {}&quot;, show(&amp;mut db, &quot;counter&quot;)?, show(&amp;mut db, &quot;city&quot;)?, show(&amp;mut db, &quot;old&quot;)?);
+    println!(&quot;log: {} bytes for {} keys&quot;, db.end, db.index.len());
+    drop(db);
+
+    let mut file = OpenOptions::new().append(true).open(&amp;path)?;
+    let torn = encode(b&quot;city&quot;, Some(b&quot;Atlantis&quot;));
+    file.write_all(&amp;torn[..torn.len() - 3])?;
+    drop(file);
+
+    let mut db = Store::open(&amp;path)?;
+    println!(&quot;after the crash: city = {}, counter = {}&quot;, show(&amp;mut db, &quot;city&quot;)?, show(&amp;mut db, &quot;counter&quot;)?);
+    db.compact()?;
+    let city = show(&amp;mut db, &quot;city&quot;)?;
+    println!(&quot;compacted: {} bytes, city = {city}&quot;, db.end);
+    drop(db);
+    let mut db = Store::open(&amp;path)?;
+    let counter = show(&amp;mut db, &quot;counter&quot;)?;
+    println!(&quot;reopened: {} keys, counter = {counter}&quot;, db.index.len());
+    fs::remove_file(&amp;path)
+}</textarea></div>
+<p>Output (the "recovery" line goes to standard error):</p>
+<div class="code" data-lang="text" data-mode=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">counter = 999, city = Zürich, old = (none)
+</span><span class="ln">log: 21950 bytes for 2 keys
+</span><span class="ln">recovery: cut 21 damaged bytes at the end
+</span><span class="ln">after the crash: city = Zürich, counter = 999
+</span><span class="ln">compacted: 45 bytes, city = Zürich
+</span><span class="ln">reopened: 2 keys, counter = 999
+</span></code></pre><textarea class="raw" hidden>counter = 999, city = Zürich, old = (none)
+log: 21950 bytes for 2 keys
+recovery: cut 21 damaged bytes at the end
+after the crash: city = Zürich, counter = 999
+compacted: 45 bytes, city = Zürich
+reopened: 2 keys, counter = 999</textarea></div>
+<ul>
+<li><strong>L9–L17</strong> CRC-32 as a fold.</li>
+<li><strong>L19–L28</strong> One record in memory. The first four bytes are reserved for the checksum and filled in last.</li>
+<li><strong>L36–L47</strong> Open or create the file without emptying it, replay the log, and cut off what <code>replay</code> didn't accept.</li>
+<li><strong>L52</strong> Loop while a full header still fits.</li>
+<li><strong>L57–L60</strong> The two lengths come from the disk and may be nonsense. They're compared with the rest of the file <em>before</em> anything is allocated. The sum is a <code>u64</code>, so it can't <button type="button" class="gl" data-g="overflow">overflow</button>.</li>
+<li><strong>L64–L66</strong> The checksum covers the lengths as well as the data.</li>
+<li><strong>L67–L72</strong> Apply the record to the index: remember the position, or forget the key.</li>
+<li><strong>L78–L85</strong> Every change goes through <code>append</code>. A single <code>write_all</code> hands over the whole record.</li>
+<li><strong>L87–L92</strong> The index is updated only after the write has succeeded.</li>
+<li><strong>L94–L100</strong> One jump, one read. The value itself is never kept in memory.</li>
+<li><strong>L114–L130</strong> Compaction: a second store in a temporary file, sync, rename, and take its place. <code>*self = fresh</code> drops the old file handle.</li>
+<li><strong>L146</strong> <code>sync</code> once for all changes.</li>
+<li><strong>L151–L154</strong> The simulated crash: a new value for <code>city</code>, but three bytes are missing.</li>
+<li><strong>L156</strong> The torn record is recognised and cut off, and the old value still counts.</li>
+</ul>
+<p><strong>Try it.</strong> 1000 changes of the counter took 21 950 bytes; after compaction, 45 are left. <strong>Extensions:</strong> compact automatically when half of the log is garbage. Store the index in a "hint file", so that opening is faster. Offer the store over the network with the server of Module 31.</p></div></details>
+</section><section class="msec" data-second="0"><h2 id="five-books-one-chapter"><a class="anchor" href="#five-books-one-chapter">#</a>Five books, one chapter</h2><div class="sec-meta">about 1 min</div>
+<div class="mergebox"><div class="sc-h">What they agree on</div><p>Files are bytes, and only a format, a checksum and a careful order of steps turn them into a database.</p><div class="sc-h">What each book adds</div><ul class="mergelist"><li><a href="../five-books.html#five-inaction"><b>Rust in Action</b></a> is the source of this topic: a chapter on files that grows into an append-only key-value store with checksums and an index. This module starts from the same idea with its own format, and adds recovery and compaction.<div class="chaps"><span class="chap" title="Files and storage">Ch. 7 <span class="muted">→ 32.1, 32.2, 32.3</span></span></div></li><li><a href="../five-books.html#five-progrust"><b>Programming Rust</b></a> covers the tools: readers, writers, seeking, and the byte-order helpers.<div class="chaps"><span class="chap" title="Input and Output">Ch. 18 <span class="muted">→ 32.4</span></span></div></li><li><a href="../five-books.html#five-trpl"><b>The Rust Book</b></a> contributes the habits: errors as values, a library and a thin <code>main</code>, tests for both.<div class="chaps"><span class="chap" title="An I/O Project: Building a Command Line Program">Ch. 12 <span class="muted">→ 32.4</span></span></div></li><li><a href="../five-books.html#five-rustaceans"><b>Rust for Rustaceans</b></a> helps with the next step: turning the program into a library whose interface can last.<div class="chaps"><span class="chap" title="Designing Interfaces">Ch. 3 <span class="muted">→ 32.5</span></span></div></li></ul><div class="sc-h">Where they differ</div><p><em>Rust in Action</em> keeps the program short for teaching, and leaves torn writes and garbage for the reader. A database is mostly made of exactly those cases.</p><p class="small muted">"Ch. 3 → 5.1" means: topics of Chapter 3 of that book are taught in section 5.1 here.</p></div>
+<p><strong>Further reading on this topic</strong></p>
+<ul class="booklist"><li><a href="../bookshelf.html#nomicon"><b>The Rustonomicon</b></a> <span class="muted">the Rust project</span> <span class="pill free">free online</span><div>Working with Uninitialized Memory. For faster reading, once you've measured</div></li><li><a href="../bookshelf.html#effective"><b>Effective Rust</b></a> <span class="muted">David Drysdale</span> <span class="pill free">free online</span><div>Item 18. Don't panic: especially not with other people's data</div></li></ul></section>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="32-storage-engine">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="31-web-server.html">← 31. A Web Server from Scratch</a><a class="next" href="33-emulator-time-signals.html">33. Close to the Machine: A Processor, Clocks, Signals and Processes →</a></nav>
+</article><footer class="fivefoot"><p><b>The five books behind this course</b></p><ol><li><a href="../five-books.html#five-trpl">The Rust Programming Language</a> <span class="muted">Steve Klabnik, Carol Nichols and Chris Krycho</span></li><li><a href="../five-books.html#five-progrust">Programming Rust</a> <span class="muted">Jim Blandy, Jason Orendorff and Leonora Tindall</span></li><li><a href="../five-books.html#five-rustaceans">Rust for Rustaceans</a> <span class="muted">Jon Gjengset</span></li><li><a href="../five-books.html#five-atomics">Rust Atomics and Locks</a> <span class="muted">Mara Bos</span></li><li><a href="../five-books.html#five-inaction">Rust in Action</a> <span class="muted">Tim McNamara</span></li></ol></footer></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<div id="glpop" class="glpop" role="tooltip" hidden></div>
+<script src="../assets/glossary.js?v=1f6781e953" defer></script>
+<script src="../assets/search-index.js?v=1f6781e953" defer></script>
+<script src="../assets/memviz.js?v=1f6781e953" defer></script>
+<script src="../assets/widgets.js?v=1f6781e953" defer></script>
+<script src="../assets/app.js?v=1f6781e953" defer></script>
+</body>
+</html>

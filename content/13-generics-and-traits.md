@@ -4,9 +4,19 @@ part: Part III · Abstraction and Real Programs
 focus: ★★★ Essential
 time: 14 h
 summary: Writing code once for many types. Generic functions, structs and enums, const generics, and monomorphisation (what generics compile to); defining and implementing traits, default methods, trait bounds, where clauses and impl Trait; implementing the standard traits by hand (Display, FromStr, PartialOrd, From) and the orphan rule; trait objects, vtables and dynamic dispatch; and associated types, operator overloading, supertraits and blanket implementations. Project: a trait-based ODE solver comparing Euler, midpoint and Runge-Kutta integrators.
+tag: Write it once for many types, and say exactly which abilities you need.
+first: 1,2,4
 ---
 
 **Generics** let one function or type work with many types. **Traits** describe what a type can do — its capabilities — and generic code asks for exactly the capabilities it needs. Together they are Rust's answer to interfaces, templates and inheritance, with a crucial property: in the common case they cost **nothing** at run time.
+
+:::start
+plain: A trait is a job description: "can be printed", "can be compared". A generic function says which jobs it needs done, and any type that has those skills may apply.
+can: write generic functions with the bounds they need
+can: define and implement traits
+can: choose between generics and trait objects
+words: generic, trait, trait bound, monomorphisation, trait object, vtable, orphan rule, blanket implementation
+:::
 
 ## 13.1 Generics and monomorphisation
 
@@ -758,6 +768,119 @@ fn main() {
 - **L32–L45** Exponentiation by squaring: for each bit of `n`, multiply the current power of the base into the result when the bit is set, then square the base — O(log n) multiplications. Squaring only while bits remain avoids computing one power too many, which for n = 90 would overflow `i64`. The starter did n − 1 multiplications and returned `self` instead of the identity for `n = 0`. The 90th Fibonacci number needs only 7 squarings.
 :::
 
+## 13.6 The utility traits everybody expects
+
+A type feels at home in Rust when it implements the small standard traits. Each unlocks something for the people who use it:
+
+| Trait | Question it answers | What it unlocks |
+|---|---|---|
+| `Debug` | how do I print it for a programmer? | `{:?}`, `dbg!`, `assert_eq!` |
+| `Clone`, `Copy` | may I duplicate it? | `.clone()`, implicit copies |
+| `Default` | what's an empty one? | `..Default::default()`, `mem::take`, `or_default()` |
+| `PartialEq`, `Eq` | are two equal? | `==`, `assert_eq!`, `contains` |
+| `PartialOrd`, `Ord` | which is smaller? | `<`, `sort`, `max`, `BTreeMap` keys |
+| `Hash` | can it be a key? | `HashMap`, `HashSet` |
+| `From`, `TryFrom` | can it be made from something else? | `.into()`, `?` |
+| `AsRef<T>`, `Borrow<T>` | can it be viewed as a `T`? | flexible parameters, map lookups |
+| `Deref` | does it act as a pointer? | method calls pass through |
+| `Drop` | is there something to clean up? | automatic cleanup |
+
+**Implement `From`, get `Into` free.** The standard library contains a blanket implementation, so never write `Into` yourself. If the conversion can fail, it's `TryFrom`.
+
+**`AsRef` or `Borrow`?** Both turn `&String` into `&str`. `Borrow` promises more: the borrowed form is equal, ordered and hashed exactly like the owned one. That's why `map.get("key")` works on a `HashMap<String, V>`, and why you should implement `AsRef` but hardly ever `Borrow`.
+
+```rust
+use std::path::Path;
+
+fn extension(p: impl AsRef<Path>) -> Option<String> {        // &str, String, PathBuf…
+    Some(p.as_ref().extension()?.to_str()?.to_lowercase())
+}
+
+struct Celsius(f64);
+struct Fahrenheit(f64);
+
+impl From<Celsius> for Fahrenheit {
+    fn from(c: Celsius) -> Self { Fahrenheit(c.0 * 9.0 / 5.0 + 32.0) }
+}
+
+fn main() {
+    println!("{:?} {:?}", extension("Photo.JPG"), extension(String::from("notes")));
+    let f: Fahrenheit = Celsius(100.0).into();               // Into came for free
+    println!("{}", f.0);
+}
+```
+
+:::quiz single
+You have `impl From<Row> for User`. Which line needs another implementation?
+- [ ] `let u: User = row.into();`
+- [ ] `let u = User::from(row);`
+- [ ] `let v: Vec<User> = rows.into_iter().map(User::from).collect();`
+- [x] `let r: Row = user.into();`
+> `From` works in one direction. The way back is a separate conversion.
+:::
+
+:::exercise Ordering a leaderboard
+Players are ordered by score, **highest first**, and players with equal scores by name from A to Z. Implement `Ord` for `Player` (and `PartialOrd` through it), so that a plain `sort()` gives that order.
+:::hint Hint
+`other.score.cmp(&self.score)` reverses the order, and `.then_with(…)` settles ties.
+:::
+```rust starter
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct Player { name: String, score: u32 }
+```
+```rust solution
+use std::cmp::Ordering;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Player { name: String, score: u32 }
+
+impl Ord for Player {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other
+            .score
+            .cmp(&self.score)
+            .then_with(|| self.name.cmp(&other.name))
+    }
+}
+
+impl PartialOrd for Player {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+```
+```rust tests
+fn p(name: &str, score: u32) -> Player { Player { name: name.into(), score } }
+fn main() {
+    let mut v = vec![p("bo", 10), p("al", 10), p("cy", 30)];
+    v.sort();
+    check_eq!(v, vec![p("cy", 30), p("al", 10), p("bo", 10)]);
+    check!(p("zed", 99) < p("amy", 1));
+    check_eq!(v.iter().min().map(|x| x.name.as_str()), Some("cy"));
+    cm::done();
+}
+```
+- **L8–L10** Other before self: the higher score comes first.
+- **L11** Only if the scores are equal does the name decide.
+- **L15–L19** `PartialOrd` must agree with `Ord`, so it simply calls it. The derived version compared the fields in the order they're declared, the name first.
+:::
+
+## This module on one page
+
+- A trait is a set of abilities. A bound says which ones you need.
+- Generics are compiled separately for each type: fast, but more code.
+- `dyn Trait` decides at run time through a vtable: one copy, and mixed types in one list.
+- You can implement a trait only if the trait or the type is yours.
+- Derive the standard traits early.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Bounds "just in case" on a struct | put them on the `impl` or function that needs them |
+| `Vec<Box<dyn Shape>>` when the types are few and fixed | an enum |
+| Implementing `Into` | implement `From` |
+
 ## Module project: a trait-based ODE solver
 
 **Goal.** Solve ordinary differential equations **dy/dt = f(t, y)** with interchangeable numerical methods, and measure their accuracy. A `System` trait describes the equations (with an associated type for the state), a `Stepper` trait describes an integration method, and a generic `State` trait provides the vector-space operations the methods need. Three steppers — explicit Euler, midpoint (RK2) and classical Runge-Kutta (RK4) — are compared on a harmonic oscillator, whose exact solution is known, by halving the step size and measuring how fast the error shrinks: the **order of convergence**.
@@ -901,4 +1024,22 @@ RK4          steps          error    order
 ```
 
 The measured orders approach 1, 2 and 4, exactly as theory predicts. The practical lesson is dramatic: with 100 steps, Euler's error (10) is larger than the oscillation itself, while RK4's is below 0.001 — and RK4 costs only four derivative evaluations per step. Adding a new method or a new system (a pendulum, the Lorenz equations) means implementing one trait, without touching the rest.
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Generic code states its needs as traits, and the compiler checks both sides of the bargain.
+trpl | removes duplicated code step by step until a generic function remains.
+progrust | gives traits three chapters: the idea, operator overloading, and the utility traits (section 13.6 here).
+inaction | meets traits through `Read` and `Display`, and adds trait objects with a small game.
+rustaceans | shows what the compiler really does: dispatch, coherence, and how to keep an interface flexible.
+differ: The first three teach you to *use* traits; the fourth how to *design* with them, for code that others depend on. That part is in Modules 25 and 28 here.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Items 2, 5, 10 and 12 | Standard traits, conversions, and generics versus trait objects
+rbe | Generics; Traits | Bounds, associated types and derive
 :::

@@ -4,9 +4,19 @@ part: Part III · Abstraction and Real Programs
 focus: ★★★ Essential
 time: 14 h
 summary: Functional programming in Rust, at zero cost. Closures and how they capture their environment (by reference, by mutable reference, by move), and what a closure is in memory; the Fn, FnMut and FnOnce traits, accepting and returning closures; the Iterator trait and writing your own iterators; the adapter and consumer toolkit (map, filter, flat_map, zip, scan, fold, collect...); laziness, infinite iterators and why iterator chains compile to plain loops. Project: a stock-price analysis pipeline and a moving-average strategy backtest.
+tag: Pass behaviour as a value, and turn loops into pipelines.
+first: 1,3,4
 ---
 
 Closures are anonymous functions that can **capture** variables from where they're defined. Iterators are values that produce a sequence of items one at a time. Combined, they let you write data processing as a pipeline of small steps — and, unlike in most languages, that style costs nothing: the compiler turns an iterator chain into the same machine code as a hand-written loop.
+
+:::start
+plain: An iterator is a conveyor belt. Each station does one small thing (check, change, count), and nothing moves until somebody at the end takes an item. A closure is the instruction you give to a station.
+can: write closures and say what they capture
+can: build pipelines with `map`, `filter` and `fold`
+can: write an iterator of your own
+words: closure, capture, iterator, adapter, consuming method, lazy, function pointer, zero-cost abstraction
+:::
 
 ## 14.1 Closures and capturing
 
@@ -544,6 +554,120 @@ fn main() {
 - **L9** `impl Iterator` hides the closure-carrying type. Because the range is infinite and adapters are lazy, `primes()` costs nothing until a consumer pulls values.
 :::
 
+## 14.6 From both ends, and stopping early
+
+**Double-ended iterators.** `.rev()`, `.next_back()` and `.rfind()` work only when the iterator can also be taken from the back. You can offer that by implementing `DoubleEndedIterator`. Front and back share one remaining range, and the walk ends when they meet:
+
+```rust
+struct Countdown { from: u32, to: u32 }       // yields from, from-1, … to
+
+impl Iterator for Countdown {
+    type Item = u32;
+    fn next(&mut self) -> Option<u32> {
+        if self.from < self.to { return None; }
+        self.from -= 1;
+        Some(self.from + 1)
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let n = (self.from + 1).saturating_sub(self.to) as usize;
+        (n, Some(n))                          // lets collect() allocate once
+    }
+}
+
+impl DoubleEndedIterator for Countdown {
+    fn next_back(&mut self) -> Option<u32> {
+        if self.from < self.to { return None; }
+        self.to += 1;
+        Some(self.to - 1)
+    }
+}
+
+fn main() {
+    println!("{:?}", Countdown { from: 5, to: 1 }.collect::<Vec<_>>());
+    println!("{:?}", Countdown { from: 5, to: 1 }.rev().collect::<Vec<_>>());
+    let mut c = Countdown { from: 5, to: 1 };
+    println!("{:?} {:?} {:?}", c.next(), c.next_back(), c.next());
+}
+```
+
+**Stopping early.** `fold` always runs to the end. When a step can fail or finish, use its relatives:
+
+| Method | Stops when |
+|---|---|
+| `try_fold` | the closure returns `None`, `Err` or `ControlFlow::Break` |
+| `map_while` | the closure returns `None` |
+| `take_while` | the condition is false |
+| `sum::<Result<_, _>>()` | an item is an `Err` |
+| `collect::<Option<Vec<_>>>()` | an item is `None` |
+
+```rust
+fn main() {
+    let sum = [100u8, 100, 100].iter().try_fold(0u8, |acc, &x| acc.checked_add(x));
+    println!("{sum:?}");                                       // None: it would overflow
+    let nums: Vec<i32> = "3 1 4 x 9".split(' ').map_while(|w| w.parse().ok()).collect();
+    println!("{nums:?}");
+    let all: Result<i32, _> = "3 1 4 x 9".split(' ').map(|w| w.parse::<i32>()).sum();
+    println!("{}", all.is_err());
+}
+```
+
+:::quiz single
+Which call can't work on `(1..)`, the endless range?
+- [ ] `.take(3)`
+- [ ] `.map(|x| x * 2)`
+- [x] `.rev()`
+- [ ] `.find(|x| x % 7 == 0)`
+> There's no last element to start from. `RangeFrom` doesn't implement `DoubleEndedIterator`, so this is a compile error.
+:::
+
+:::exercise Balanced brackets with try_fold
+Write `fn balanced(s: &str) -> bool`: the round brackets of `s` must match. The depth may never go below zero and must end at zero. Use `try_fold`, so that the walk stops at the first bad bracket. Other characters are ignored.
+```rust starter
+fn balanced(s: &str) -> bool {
+    s.chars().filter(|&c| c == '(').count() == s.chars().filter(|&c| c == ')').count()
+}
+```
+```rust solution
+fn balanced(s: &str) -> bool {
+    s.chars().try_fold(0u32, |depth, c| match c {
+        '(' => Some(depth + 1),
+        ')' => depth.checked_sub(1),
+        _ => Some(depth),
+    }) == Some(0)
+}
+```
+```rust tests
+fn main() {
+    check!(balanced("(a(b)c)"));
+    check!(balanced("no brackets"));
+    check!(!balanced(")("));
+    check!(!balanced("(()"));
+    check!(!balanced("())"));
+    check!(balanced(""));
+    cm::done();
+}
+```
+- **L2** The accumulator is the current depth.
+- **L4** `checked_sub` gives `None` when the depth is already 0, and `try_fold` stops there. The starter only counted, so it accepted `)(`.
+- **L6** A finished walk returns `Some(depth)`, and only depth 0 is balanced.
+:::
+
+## This module on one page
+
+- `Fn` reads its captures, `FnMut` changes them, `FnOnce` consumes them.
+- `move` puts the captured values into the closure. Threads need it.
+- `iter()` lends, `iter_mut()` lends for writing, `into_iter()` gives away.
+- Adapters are lazy. Without a consumer nothing happens.
+- Pipelines compile to the same machine code as hand-written loops, or better.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `v.iter().map(…);` that does nothing | add a consumer, or use a `for` loop |
+| `collect()` followed by another `iter()` | continue the chain |
+| A ten-step chain that nobody can read | name the intermediate steps |
+
 ## Module project: a stock-analysis pipeline
 
 **Goal.** Analyse a daily price series using only closures and iterator chains: generate a reproducible random-walk series with a stateful closure; compute daily returns, volatility, the best and worst days, and the **maximum drawdown** (the largest peak-to-trough fall); then backtest a **moving-average crossover** strategy (hold the stock while the 5-day average is above the 20-day average, stay in cash otherwise) and compare it with buy-and-hold. Every computation is a pipeline: `windows`, `zip`, `scan`, `fold`, `max_by`, `filter`, `sum`.
@@ -645,4 +769,22 @@ SMA(5/20) crossover: -14.4% with 15 switches; buy-and-hold: -5.4%
 ```
 
 With this seed, the market drifts sideways and down, and the crossover strategy does **worse** than simply holding: in a choppy market, moving averages cross back and forth (15 switches) and the strategy keeps buying after rises and selling after falls. Change the seed or the window lengths and the ranking changes — which is exactly why one backtest proves nothing about a strategy.
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Closures capture, iterators are lazy, and the abstraction costs nothing at run time.
+trpl | presents both as functional features and then improves its command-line program with them.
+progrust | has a chapter for each, with every adapter and consumer and how to write your own (section 14.6 here).
+inaction | uses closures mainly to start threads.
+rustaceans | explains what a closure really is: a struct with a call method, and what that means for `dyn Fn` and function pointers.
+differ: *Rust in Action* introduces closures in the chapter on threads. If you met them there first, `move` seems to belong to every closure. It doesn't.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Items 2 and 9 | Closures as parameters, and iterators instead of loops
+perfbook | Iterators | When a chain helps the optimiser, and when it doesn't
 :::

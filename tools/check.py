@@ -80,8 +80,12 @@ def blocks(text: str):
     while i < len(lines):
         l = lines[i]
         if l.startswith(":::exercise"):
-            j = i + 1; parts = {}
-            while lines[j].strip() != ":::":
+            j = i + 1; parts = {}; depth = 0          # :::hint blocks may be nested in the prompt
+            while depth or lines[j].strip() != ":::":
+                if re.match(r"^:::\w+", lines[j]):
+                    depth += 1
+                elif lines[j].strip() == ":::":
+                    depth -= 1
                 m = re.match(r"^```rust\s+(starter|solution|tests)\s*$", lines[j])
                 if m:
                     k = j + 1; body = []
@@ -109,6 +113,7 @@ def blocks(text: str):
 
 def check_refs(fname: str, text: str) -> list[str]:
     warns = []
+    text = re.sub(r"^:::hint[^\n]*\n.*?^:::[ ]*\n", "", text, flags=re.S | re.M)
     for m in re.finditer(r"^:::(answer|exercise)[^\n]*\n(.*?)^:::\s*$", text, re.S | re.M):
         body = m.group(2)
         if m.group(1) == "exercise":
@@ -158,7 +163,7 @@ def check_block(args):
         r = cargo_run(code)
         if r["code"] != 0:
             return f"{where}: crates example failed (exit {r['code']})\n{r['err'][-2500:]}"
-        if "warning" in r["err"]:
+        if "src/main.rs" in r["err"]:          # (cargo also warns about unused crates of the shared template)
             return f"{where}: crates example has warnings\n{r['err'][:2000]}"
     elif mode == "error":
         r = compile_run(code, run=False)

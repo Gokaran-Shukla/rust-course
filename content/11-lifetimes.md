@@ -4,11 +4,21 @@ part: Part II · Ownership and Memory
 focus: ★★★ Essential
 time: 12 h
 summary: How the compiler proves that references never outlive their data. What a lifetime is and what annotations do (and don't) mean; lifetime parameters on functions and which input an output borrows from; the three elision rules that make most annotations unnecessary; structs and impl blocks that hold references; 'static, T: 'a bounds, and when to choose owned data instead. Project: a zero-copy JSON parser whose values borrow from the input text.
+tag: Lifetimes describe which data a reference depends on. They never change how long it lives.
+first: 1,2,3
 ---
 
 Every reference in Rust has a **lifetime**: the region of the program during which it's valid. The borrow checker already checks lifetimes in every function you've written; you just haven't had to write them down, because the compiler infers them inside function bodies. **Lifetime annotations** become necessary at boundaries — function signatures and type definitions — where the compiler needs you to state how the lifetimes of inputs and outputs relate.
 
 The single most important fact: **annotations don't change how long anything lives**. They describe relationships so the compiler can check them.
+
+:::start
+plain: A lifetime is like the date on a borrowed ticket: it doesn't make the ticket valid for longer, it only states until when. The compiler compares the dates and warns you before you stand at the gate with an expired one.
+can: read and write `'a` in signatures
+can: say when the compiler fills lifetimes in for you
+can: store references in a struct
+words: lifetime, lifetime annotation, elision, static lifetime, variance, dangling pointer
+:::
 
 ## 11.1 What a lifetime is
 
@@ -495,6 +505,151 @@ fn main() {
 - **L2–L8** Split into pairs and compare whole keys. The starter searched for the key as a substring: `"a"` matched inside `"ab=0"`, returning `"0"`, and it **panicked** with an out-of-range slice when the key appeared without a value.
 :::
 
+## 11.6 When one lifetime isn't enough, and what variance means
+
+Most signatures need no annotation at all, and most of the others need one. Now and then one is too few. Look at a type that holds two references:
+
+```rust error E0597
+struct Finder<'a> { text: &'a str, word: &'a str }     // one lifetime for both
+
+impl<'a> Finder<'a> {
+    fn first(&self) -> Option<&'a str> {
+        self.text.find(self.word).map(|i| &self.text[i..])
+    }
+}
+
+fn main() {
+    let text = String::from("the quick fox");
+    let found;
+    {
+        let word = String::from("quick");
+        found = Finder { text: &text, word: &word }.first();
+    }                                                  // word is gone, but found only uses text
+    println!("{found:?}");
+}
+```
+
+With a single `'a`, the signature says "the result depends on both". Give each reference its own name, and return only the one that matters:
+
+```rust
+struct Finder<'t, 'w> { text: &'t str, word: &'w str }
+
+impl<'t> Finder<'t, '_> {
+    fn first(&self) -> Option<&'t str> {
+        self.text.find(self.word).map(|i| &self.text[i..])
+    }
+}
+
+fn main() {
+    let text = String::from("the quick fox");
+    let found;
+    {
+        let word = String::from("quick");
+        found = Finder { text: &text, word: &word }.first();
+    }
+    println!("{found:?}");
+}
+```
+
+**Variance in three sentences.** A longer lifetime may be used where a shorter one is expected: a `&'static str` is accepted as a `&'a str`. That's called *covariance*, and it's why you can pass a literal nearly everywhere. Behind a `&mut` it's forbidden (*invariance*), because the callee could store a short-lived value in a long-lived place:
+
+```rust error E0597
+fn store<'a>(slot: &mut &'a str, value: &'a str) {
+    *slot = value;
+}
+
+fn main() {
+    let mut name: &str = "fixed";
+    {
+        let temporary = String::from("short-lived");
+        store(&mut name, &temporary);        // would leave name dangling
+    }
+    println!("{name}");
+}
+```
+
+| Type | Lifetime `'a` may shrink? |
+|---|---|
+| `&'a T` | yes |
+| `Vec<&'a T>`, `Box<&'a T>` | yes, when owned |
+| `&mut Vec<&'a T>`, `Cell<&'a T>` | no: something shorter could be put in |
+
+:::quiz single
+`fn pick<'a>(x: &'a str, y: &str) -> &'a str`. What does the signature promise?
+- [ ] `y` must live as long as `x`
+- [x] The result points into `x` (or static data), never into `y`
+- [ ] Both arguments have the same lifetime
+- [ ] The result lives for ever
+> `y` has its own, unnamed lifetime. Returning `y` would be a compile error.
+:::
+
+:::exercise Split that outlives its separator
+`Splitter` walks through a text and yields the parts between occurrences of a separator. The tests drop the separator while still holding the parts. Make that possible by giving the struct two lifetimes, and fix the bug that loses the last part.
+```rust starter
+struct Splitter<'t, 's> { rest: Option<&'t str>, sep: &'s str }
+
+impl<'t> Splitter<'t, '_> {
+    fn next_part(&mut self) -> Option<&'t str> {
+        let rest = self.rest?;
+        let i = rest.find(self.sep)?;
+        self.rest = Some(&rest[i + self.sep.len()..]);
+        Some(&rest[..i])
+    }
+}
+```
+```rust solution
+struct Splitter<'t, 's> { rest: Option<&'t str>, sep: &'s str }
+
+impl<'t> Splitter<'t, '_> {
+    fn next_part(&mut self) -> Option<&'t str> {
+        let rest = self.rest?;
+        match rest.find(self.sep) {
+            Some(i) => {
+                self.rest = Some(&rest[i + self.sep.len()..]);
+                Some(&rest[..i])
+            }
+            None => self.rest.take(),
+        }
+    }
+}
+```
+```rust tests
+fn parts<'t>(text: &'t str, sep: String) -> Vec<&'t str> {
+    let mut s = Splitter { rest: Some(text), sep: &sep };
+    let mut v = Vec::new();
+    while let Some(p) = s.next_part() { v.push(p); }
+    v
+}
+fn main() {
+    let text = String::from("a, b, c");
+    check_eq!(parts(&text, ", ".to_string()), vec!["a", "b", "c"]);
+    check_eq!(parts("abc", "-".to_string()), vec!["abc"]);
+    check_eq!(parts("a--", "-".to_string()), vec!["a", "", ""]);
+    check_eq!(parts("", "x".to_string()), vec![""]);
+    cm::done();
+}
+```
+- **L1** Two names, because the text and the separator have different owners.
+- **L4** The result is tied to `'t` only. That's why `parts` may drop `sep` and still return the pieces.
+- **L11** No separator left: hand out the remainder and leave `None` behind, so the next call ends the walk. The starter's `?` returned early and dropped the last part.
+:::
+
+## This module on one page
+
+- An annotation describes a relationship. It never extends a life.
+- One input reference: the result is tied to it. A `&self` method: the result is tied to `self`.
+- Annotate when there are several inputs and the compiler can't tell which one the result comes from.
+- A struct that holds a reference can't outlive the data.
+- `'static` means "valid for the whole program". It isn't a repair kit.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Adding `'static` until it compiles | return an owned value, or fix the ownership |
+| One `'a` for everything | one name per independent source |
+| A struct full of references as a first design | own the data; borrow later if a measurement says so |
+
 ## Module project: a zero-copy JSON parser
 
 **Goal.** Parse JSON into a tree of `Value<'a>` nodes whose strings are **slices of the input** — no string is copied. The parser is a struct holding `&'a str` and a byte position; every node it returns carries the lifetime `'a`, so the compiler guarantees that the tree can't outlive the text it points into. Errors report the byte offset. (For simplicity, string escapes are kept as written, unprocessed; a full parser would return `Cow<'a, str>` and allocate only for strings that contain escapes.)
@@ -747,4 +902,22 @@ author.legs = Some(Num(10.0))
 [tru]            -> error at byte 1: expected `true`
 -                -> error at byte 0: invalid number
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Lifetimes link outputs to inputs, so that the compiler can check each function on its own.
+trpl | introduces them last among generics, traits and lifetimes, with the function `longest`.
+progrust | puts them in the chapter on references, where the dangling pointer is the main actor.
+inaction | mentions them early in passing, and returns when structs need them.
+rustaceans | adds what the others leave out: lifetimes as regions of the control flow, generic lifetimes, and variance (section 11.6 here).
+differ: The first three let you use lifetimes. The fourth lets you predict the compiler. You need it when you write your own containers.
+:::
+
+**Further reading on this topic**
+
+:::books
+nomicon | Lifetimes; Subtyping and Variance | The exact rules, with the drop check
+effective | Item 14 | Understanding lifetimes
 :::

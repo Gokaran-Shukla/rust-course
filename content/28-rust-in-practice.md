@@ -4,9 +4,19 @@ part: Part V · Capstone and Practice
 focus: ★★☆ Advanced
 time: 10 h
 summary: From knowing Rust to shipping Rust. The everyday toolchain - rustup, cargo, rustfmt, clippy, rust-analyzer, Miri and sanitizers; organising real projects with workspaces, features, profiles and semantic versioning; API design that feels idiomatic - conversions, error types with thiserror and anyhow, documentation and doc tests, the API guidelines; testing beyond unit tests - integration, property-based, fuzzing and benchmarks with criterion; the ecosystem map, including scientific computing (ndarray, nalgebra, rayon, polars, PyO3); and Rust beyond the desktop - no_std embedded and WebAssembly. Project: a production-style command-line tool with subcommands, typed errors, exit codes and several output formats.
+tag: How professionals work: tools, interfaces, tests and choosing libraries.
+first: 1,2,3,5
 ---
 
 The previous 27 modules taught the language. This one is about how Rust is written professionally: the tools that keep code correct and consistent, how projects and APIs are organised, how to test beyond the obvious, and which crates to reach for. None of it is required by the compiler; all of it is expected by colleagues and users.
+
+:::start
+plain: Knowing the grammar of a language doesn't make a newspaper. You also need editors, a style guide, deadlines and trusted sources. This module is about that side of Rust.
+can: set up a project with formatting, linting and automatic tests
+can: design an interface that others like to use
+can: choose dependencies with care
+words: Clippy, continuous integration, semantic versioning, feature flag, API, fuzzing, embedded system, WebAssembly
+:::
 
 ## 28.1 The toolchain
 
@@ -679,6 +689,113 @@ fn main() {
 - **L14** The bytes are ASCII digits and `-`, so they are valid UTF-8 and `from_utf8` can't fail; `core::str` works without `std`. (Embedded code often uses `from_utf8_unchecked` here, with a `// SAFETY:` comment.)
 :::
 
+## 28.7 Choosing dependencies, and letting go of them
+
+Every dependency is code you didn't write but are responsible for. It brings its own dependencies too. `cargo tree` shows the whole family, and it's often larger than you'd think.
+
+**Before you add one, ask:**
+
+| Question | Where to look |
+|---|---|
+| Could I write the part I need in 30 lines? | your own judgement |
+| Is it maintained? | date of the last release, open issues |
+| Do people rely on it? | downloads and "dependents" on crates.io |
+| How much comes with it? | `cargo tree`, `cargo add --dry-run` |
+| Does it contain unsafe code, or a build script? | the repository, `cargo geiger` |
+| May I use it? | the license |
+| Are there known problems? | `cargo audit` or `cargo deny check` |
+
+**Then keep it small.** Switch off default features you don't need (`default-features = false`), and wrap the crate in a module of your own, so that only one file changes if you replace it.
+
+**One crate, two versions.** Cargo allows exactly one copy per *compatible* range, but incompatible versions may live side by side. Then `rand 0.8` and `rand 0.9` are different crates to the compiler, and their types don't match. The error message is confusing: "expected `Rng`, found `Rng`". `cargo tree -d` lists such duplicates.
+
+**Compatible** means: the first number that isn't zero is the same.
+
+| Two versions | Compatible? |
+|---|---|
+| 1.2.0 and 1.9.3 | yes |
+| 1.9.3 and 2.0.0 | no |
+| 0.8.1 and 0.8.5 | yes |
+| 0.8.5 and 0.9.0 | no |
+| 0.0.3 and 0.0.4 | no |
+
+**Your promises to others.** Once you publish, everything `pub` is a promise. Some are easy to miss: whether your type is `Send`, whether a trait can be made into a `dyn`, and the *types of your dependencies* if they appear in your signatures. `cargo semver-checks` finds many accidental breaks.
+
+:::quiz single
+Your library returns a `chrono::DateTime` from a public function. You update `chrono` from 0.4 to a hypothetical 0.5. What does that mean for your own version?
+- [ ] Nothing, it's an internal detail
+- [ ] A patch release is enough
+- [x] It's a breaking change, because your users' `chrono` 0.4 types no longer match
+- [ ] It depends on the number of users
+> A type in your public signature is part of your interface, whoever wrote it.
+:::
+
+:::exercise Find duplicate crates
+Write `fn duplicates(deps: &[(&str, (u32, u32, u32))]) -> Vec<String>`. Given names and versions, return the names (sorted, each once) that occur in **incompatible** versions, by the rule in the table above. Compatible versions of one crate don't count, because Cargo unifies them.
+:::hint Hint
+Reduce each version to its compatibility key: `(1, 0, 0)` for 1.x, `(0, 8, 0)` for 0.8.x, and the full version for 0.0.x.
+:::
+```rust starter
+use std::collections::{BTreeMap, BTreeSet};
+
+fn duplicates(deps: &[(&str, (u32, u32, u32))]) -> Vec<String> {
+    let mut seen: BTreeMap<&str, BTreeSet<(u32, u32, u32)>> = BTreeMap::new();
+    for &(name, v) in deps {
+        seen.entry(name).or_default().insert(v);
+    }
+    seen.iter().filter(|(_, vs)| vs.len() > 1).map(|(n, _)| n.to_string()).collect()
+}
+```
+```rust solution
+use std::collections::{BTreeMap, BTreeSet};
+
+fn key(v: (u32, u32, u32)) -> (u32, u32, u32) {
+    match v {
+        (0, 0, patch) => (0, 0, patch),
+        (0, minor, _) => (0, minor, 0),
+        (major, _, _) => (major, 0, 0),
+    }
+}
+
+fn duplicates(deps: &[(&str, (u32, u32, u32))]) -> Vec<String> {
+    let mut seen: BTreeMap<&str, BTreeSet<(u32, u32, u32)>> = BTreeMap::new();
+    for &(name, v) in deps {
+        seen.entry(name).or_default().insert(key(v));
+    }
+    seen.iter().filter(|(_, vs)| vs.len() > 1).map(|(n, _)| n.to_string()).collect()
+}
+```
+```rust tests
+fn main() {
+    check_eq!(duplicates(&[("rand", (0, 8, 5)), ("rand", (0, 9, 0)), ("log", (0, 4, 1)), ("log", (0, 4, 20))]), vec!["rand"]);
+    check_eq!(duplicates(&[("syn", (2, 0, 1)), ("syn", (1, 0, 9)), ("syn", (2, 0, 80))]), vec!["syn"]);
+    check_eq!(duplicates(&[("a", (1, 2, 0)), ("a", (1, 9, 3))]), Vec::<String>::new());
+    check_eq!(duplicates(&[("z", (0, 0, 3)), ("z", (0, 0, 4)), ("b", (3, 0, 0)), ("b", (4, 0, 0))]), vec!["b", "z"]);
+    check_eq!(duplicates(&[]), Vec::<String>::new());
+    cm::done();
+}
+```
+- **L3–L9** The first non-zero number decides. The patterns are tried from the most special to the most general.
+- **L14** A set of keys instead of versions: compatible versions fall together.
+- **L16** A `BTreeMap` gives the names in order, without sorting.
+:::
+
+## This module on one page
+
+- `cargo fmt`, `cargo clippy`, `cargo test`: before every commit, and automatically on the server.
+- Accept general types, return specific ones.
+- Leave room for growth: private fields, `#[non_exhaustive]`, builders.
+- Property tests and fuzzing find the cases you didn't think of.
+- `no_std` and WebAssembly take the same language to very small and very strange places.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Publishing 1.0 before anyone has used it | stay at 0.x and listen |
+| A dependency for one small function | write the function |
+| `#[allow(clippy::all)]` | allow single lints, with a reason |
+
 ## Module project: a production-style command-line tool
 
 **Goal.** Build `datastat`, a small tool shaped like a real one: subcommands (`summary`, `histogram`, `filter`), flags with values and defaults (`--column`, `--bins`, `--min`, `--format table|csv|json`), a typed error enum with `Display`, a distinct process exit code per error category (usage error 2, data error 65, as in BSD's `sysexits.h`), help text, configuration through an environment variable, and output formatting separated from computation so each is testable. Since the playground has no files or real arguments, the demo runs the tool on built-in data with several simulated command lines, showing both successes and failures with their exit codes.
@@ -945,4 +1062,22 @@ $ datastat summary   (on a file with a bad row)
 data error on line 4: 'x.5' is not a number
 [exit 65]
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Good tools and careful interfaces keep a project alive after the first version works.
+trpl | covers profiles, publishing, workspaces and custom commands, and lists useful tools in an appendix.
+progrust | explains publishing and workspaces at the end of its chapter on crates.
+rustaceans | is about exactly this: interfaces that don't surprise, project structure, testing, and a tour of the ecosystem.
+inaction | shows by example how many fields Rust reaches, from the command line to a kernel.
+differ: Lists of recommended crates go out of date faster than anything else in a book. Use crates.io, lib.rs and the questions in section 28.7 to check them.
+:::
+
+**Further reading on this topic**
+
+:::books
+effective | Items 21 to 35 | Dependencies, tooling, and life beyond standard Rust
+zero2prod | the whole book | One service, from an empty folder to production
 :::

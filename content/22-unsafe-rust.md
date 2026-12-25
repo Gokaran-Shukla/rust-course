@@ -4,11 +4,21 @@ part: Part IV · Systems and Expert
 focus: ★★★ Expert
 time: 14 h
 summary: What the compiler can't check, and how to take responsibility for it. The five unsafe superpowers and what undefined behaviour is; raw pointers, pointer arithmetic, alignment and provenance; building safe abstractions over unsafe code, SAFETY comments and unsafe fn contracts; working with raw memory - std::alloc, Layout, MaybeUninit, ptr::read/write and ManuallyDrop; and the catalogue of undefined behaviour with Miri, the interpreter that detects it. Project: Vec<T> reimplemented from raw allocations, verified with drop counting.
+tag: Five extra powers, and the promises you make when you use them.
+first: 1,2,3
 ---
 
 Safe Rust's guarantees come from rules the compiler can check. Some correct programs break those rules in ways the compiler can't verify: the implementation of `Vec` writes to uninitialised memory; `split_at_mut` creates two mutable references into one slice; calling C code involves pointers the compiler knows nothing about. **`unsafe`** marks those places. It doesn't turn off the borrow checker or type checking; it unlocks five specific operations, and transfers the responsibility for their correctness from the compiler to you.
 
 The goal is always the same: **small, well-understood unsafe code wrapped in a safe interface**, so that no use of the safe interface can cause undefined behaviour.
+
+:::start
+plain: Safe Rust is driving with a co-pilot who grabs the wheel before an accident. `unsafe` sends the co-pilot out of the car for one short stretch. The road rules still apply, but now you alone make sure that they're kept.
+can: name the things only unsafe code can do
+can: write a safety comment that means something
+can: wrap unsafe code in a safe interface, and test it with Miri
+words: unsafe, raw pointer, undefined behaviour, invariant, safety comment, Miri, aliasing, transmute
+:::
 
 ## 22.1 What unsafe allows, and what undefined behaviour is
 
@@ -522,6 +532,142 @@ fn main() {
 - **L13** `char::from_u32` rejects surrogates and values above U+10FFFF. The starter's `filter_map` **dropped** invalid characters instead of reporting the error.
 :::
 
+## 22.6 Unions, and who must keep which promise
+
+A `union` stores one of several types in the same bytes, like a C union. Unlike an enum it has no tag: nobody records which one is there. Writing a field is safe. **Reading is unsafe**, because the bytes may not be valid for the type you ask for.
+
+```rust miri
+#[repr(C)]
+union Word { int: u32, float: f32, bytes: [u8; 4] }
+
+fn main() {
+    let w = Word { float: 1.0 };
+    // SAFETY: all four bytes are initialised, and every bit pattern is a valid u32 and [u8; 4].
+    unsafe { println!("{:#010x} {:?}", w.int, w.bytes); }
+}
+```
+
+You'll meet unions mostly at the border with C. Inside Rust, an enum does the same job safely, and `f32::to_bits` does this particular one.
+
+**Validity: some bit patterns are forbidden.** Merely producing such a value is undefined behaviour, even if you never look at it:
+
+| Type | Not allowed |
+|---|---|
+| `bool` | anything except 0 and 1 |
+| `char` | above 0x10FFFF, or 0xD800–0xDFFF |
+| `&T`, `Box<T>` | null, misaligned, or dangling |
+| enum | a tag without a variant |
+| any integer or float | uninitialised memory |
+
+**`unsafe fn` and `unsafe { }` are two halves of a contract.** They look alike and mean opposite things:
+
+- `unsafe fn f()` says: *"I have conditions. You, the caller, must meet them."* Write them under `# Safety` in the documentation.
+- `unsafe { f() }` says: *"I've read the conditions, and I meet them."* Write the reason in a `// SAFETY:` comment.
+
+In the 2024 edition, the body of an `unsafe fn` isn't an unsafe block by itself. Each risky step inside needs its own block and its own reason.
+
+:::quiz multi
+Which of these need `unsafe`?
+- [x] Reading a field of a union
+- [ ] Creating a raw pointer
+- [x] Dereferencing a raw pointer
+- [ ] Leaking memory with `mem::forget`
+> Making a pointer is harmless, following it isn't. A leak is a nuisance, but it isn't undefined behaviour.
+:::
+
+:::exercise A stack without an allocation
+`Small` stores up to 4 values in place, in an array of `MaybeUninit<T>`. Finish `pop` and `Drop`. `pop` must hand the value out exactly once, and `Drop` must drop every value that's still inside, exactly once.
+:::hint Hint
+`assume_init_read()` copies a value out of its slot. After that, the slot must count as empty.
+:::
+```rust starter
+use std::mem::MaybeUninit;
+
+struct Small<T> { slots: [MaybeUninit<T>; 4], len: usize }
+
+impl<T> Small<T> {
+    fn new() -> Self { Small { slots: [const { MaybeUninit::uninit() }; 4], len: 0 } }
+    fn push(&mut self, x: T) -> Result<(), T> {
+        if self.len == 4 { return Err(x); }
+        self.slots[self.len].write(x);
+        self.len += 1;
+        Ok(())
+    }
+    fn pop(&mut self) -> Option<T> {
+        None
+    }
+}
+```
+```rust solution
+use std::mem::MaybeUninit;
+
+struct Small<T> { slots: [MaybeUninit<T>; 4], len: usize }
+
+impl<T> Small<T> {
+    fn new() -> Self { Small { slots: [const { MaybeUninit::uninit() }; 4], len: 0 } }
+    fn push(&mut self, x: T) -> Result<(), T> {
+        if self.len == 4 { return Err(x); }
+        self.slots[self.len].write(x);
+        self.len += 1;
+        Ok(())
+    }
+    fn pop(&mut self) -> Option<T> {
+        self.len = self.len.checked_sub(1)?;
+        // SAFETY: slots below the old len were written by push; lowering len first means
+        // that this one is never read again before the next push.
+        Some(unsafe { self.slots[self.len].assume_init_read() })
+    }
+}
+
+impl<T> Drop for Small<T> {
+    fn drop(&mut self) {
+        while self.pop().is_some() {}
+    }
+}
+```
+```rust tests
+use std::rc::Rc;
+fn main() {
+    let mark = Rc::new(());
+    {
+        let mut s = Small::new();
+        for _ in 0..4 { check!(s.push(mark.clone()).is_ok()); }
+        check!(s.push(mark.clone()).is_err());
+        check_eq!(Rc::strong_count(&mark), 5);
+        drop(s.pop());
+        check_eq!(Rc::strong_count(&mark), 4);
+    }
+    check_eq!(Rc::strong_count(&mark), 1);
+    let mut s = Small::new();
+    let _ = s.push("a".to_string());
+    let _ = s.push("b".to_string());
+    check_eq!(s.pop(), Some("b".to_string()));
+    check_eq!(s.pop(), Some("a".to_string()));
+    check_eq!(s.pop(), None);
+    cm::done();
+}
+```
+- **L14** Empty: `checked_sub` gives `None`, and `?` returns it. Otherwise the slot leaves the stack before we read it.
+- **L17** Move the value out bit by bit. From here on, the caller owns it.
+- **L21–L25** `MaybeUninit` never drops its content by itself, so the struct has to. `pop` already does the hard part.
+:::
+
+## This module on one page
+
+- `unsafe` allows five things: raw pointer reads and writes, unsafe calls, mutable statics, unsafe traits, union reads.
+- It doesn't switch off the borrow checker or the type checks.
+- Every `unsafe` block deserves a `// SAFETY:` comment with the reason.
+- Keep unsafe code small, in one module, behind a safe interface.
+- Run the tests under Miri.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| `unsafe` to get past the borrow checker | change the design; there's nearly always a safe way |
+| `mem::zeroed()` for a type with references | `MaybeUninit` |
+| "It worked in my test" | undefined behaviour often does, until the next compiler |
+
 ## Module project: Vec<T> from raw allocations
 
 **Goal.** Reimplement the core of `Vec<T>` using only raw allocation: `MyVec<T>` with `new`, `with_capacity`, `push` (doubling growth with `realloc`), `pop`, `insert`, `remove`, `get`, `Deref<Target = [T]>` so all slice methods work, an owning `IntoIterator` that yields elements and frees the buffer, and `Drop`. Test it with a type that **counts its drops**, to prove that every element is dropped exactly once — no leaks, no double frees — including after a panic-free series of inserts and removes, and when an iterator is dropped half-way.
@@ -756,4 +902,23 @@ after dropping a half-used iterator: 10 drops in total for 10 values
 ```
 
 The drop counts check ownership, but not every rule of unsafe code. Run the program under Miri (tick 🔬 Miri, or `cargo +nightly miri run` locally) to have every pointer operation checked for undefined behaviour and the program checked for leaks.
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Unsafe code is a promise. Make it small, write down why it holds, and give everybody else a safe function.
+trpl | needs one section: five powers, each with one example.
+progrust | gives the contracts of unsafe functions and builds a gap buffer, the structure inside many text editors.
+rustaceans | is the deepest: validity, panics in the wrong place, casting, drop check, and how to live with it all (section 22.6 here).
+inaction | uses raw pointers early, to look around in its own memory.
+atomics | uses unsafe on every second page, always with a reason, and is a good place to see the habit.
+differ: The older books write unsafe operations directly inside an `unsafe fn`. The 2024 edition wants a separate block for each of them, and warns otherwise.
+:::
+
+**Further reading on this topic**
+
+:::books
+nomicon | the whole book | The official guide to unsafe Rust, free
+effective | Item 16 | Avoid writing unsafe code
 :::

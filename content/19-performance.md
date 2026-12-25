@@ -4,9 +4,19 @@ part: Part III · Abstraction and Real Programs
 focus: ★★☆ Advanced
 time: 12 h
 summary: Making Rust programs fast, methodically. Measuring correctly - release builds, benchmark statistics, black_box and profilers; the memory hierarchy, cache lines and data layout (array-of-structs versus struct-of-arrays); avoiding allocations by reusing buffers, borrowing and pre-sizing; helping the compiler - bounds-check elision, inlining, auto-vectorisation, target features, LTO and PGO; and Amdahl's law and when to parallelise. Project: four matrix-multiplication kernels, benchmarked from naive to cache-blocked.
+tag: Measure first. Then fix the one thing that matters.
+first: 1,2,3
 ---
 
 Rust gives you C-level performance, but only if you measure and understand what the machine does. The rule of performance work is: **measure first, change one thing, measure again.** Most of a program's time is spent in a small fraction of its code; optimising anything else is wasted effort.
+
+:::start
+plain: If a trip takes ten hours and you spend nine at one border, buying a faster car won't help. Performance work means finding the border first.
+can: measure a program honestly
+can: find out where the time and the memory go
+can: apply the changes that usually pay off
+words: profiler, benchmark, allocation, cache line, inlining, SIMD, Amdahl's law, zero-cost abstraction
+:::
 
 ## 19.1 Measuring
 
@@ -555,6 +565,115 @@ fn main() {
 - **L9** The rearranged formula; the test checks the round trip through `speedup`.
 :::
 
+## 19.6 Counting allocations
+
+After a poor algorithm, needless heap allocation is the most common reason for a slow Rust program. An allocation costs tens of nanoseconds, plus a cache miss when you touch the new memory. In a hot loop, that adds up.
+
+You can count them. Rust lets you replace the global allocator, and a replacement that counts and passes the work on takes fifteen lines. (It needs `unsafe`, because an allocator makes promises the compiler can't check. Module 34 explains them.)
+
+```rust
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+struct Counting;
+static COUNT: AtomicUsize = AtomicUsize::new(0);
+
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+        COUNT.fetch_add(1, Ordering::Relaxed);
+        unsafe { System.alloc(l) }
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: Layout) { unsafe { System.dealloc(p, l) } }
+}
+
+#[global_allocator]
+static A: Counting = Counting;
+
+fn count<T>(label: &str, f: impl FnOnce() -> T) {
+    let before = COUNT.load(Ordering::Relaxed);
+    let value = f();
+    let n = COUNT.load(Ordering::Relaxed) - before;
+    println!("{label:<34}{n:>5} allocations");
+    drop(value);
+}
+
+fn main() {
+    let words: Vec<String> = (0..1000).map(|i| format!("word{i}")).collect();
+    count("push without a capacity", || { let mut v = Vec::new(); for i in 0..1000 { v.push(i); } v });
+    count("push with a capacity", || { let mut v = Vec::with_capacity(1000); for i in 0..1000 { v.push(i); } v });
+    count("collect from a range", || (0..1000).collect::<Vec<i32>>());
+    count("clone 1000 strings", || words.clone());
+    count("borrow 1000 strings", || words.iter().map(|s| s.as_str()).collect::<Vec<&str>>());
+    count("sum of lengths", || words.iter().map(|s| s.len()).sum::<usize>());
+}
+```
+
+Run it and compare. The usual repairs follow directly from the numbers:
+
+- **Say the size when you know it:** `with_capacity`, or `collect` from an iterator that knows its length.
+- **Reuse a buffer:** `clear()` empties a `Vec` or `String` but keeps its memory. For lines, `read_line` into the same `String` beats `lines()`.
+- **Borrow instead of cloning,** and return `Cow<str>` when most inputs don't change.
+- **Don't `collect` in the middle of a chain.**
+
+:::quiz single
+A `Vec` grows by doubling, starting at 4. About how many allocations do 1000 pushes need without a capacity?
+- [ ] 1000
+- [x] 9
+- [ ] 500
+- [ ] 1
+> 4, 8, 16, …, 1024: nine sizes. Each growth is a `realloc`, which the default implementation of `GlobalAlloc` turns into one new allocation and a copy.
+:::
+
+:::exercise A line processor that doesn't allocate
+Write `fn shout(line: &str, out: &mut String)`. It should replace the contents of `out` by the upper-case ASCII version of `line`, without its trailing newline, **reusing the buffer's memory**. The tests check that the buffer hasn't moved.
+```rust starter
+fn shout(line: &str, out: &mut String) {
+    *out = line.trim_end_matches('\n').to_ascii_uppercase();
+}
+```
+```rust solution
+fn shout(line: &str, out: &mut String) {
+    out.clear();
+    out.push_str(line.trim_end_matches('\n'));
+    out.make_ascii_uppercase();
+}
+```
+```rust tests
+fn main() {
+    let mut buf = String::with_capacity(64);
+    let home = buf.as_ptr();
+    shout("hello\n", &mut buf);
+    check_eq!(buf, "HELLO");
+    shout("né 1", &mut buf);
+    check_eq!(buf, "Né 1");
+    shout("", &mut buf);
+    check_eq!(buf, "");
+    check!(std::ptr::eq(home, buf.as_ptr()));
+    check_eq!(buf.capacity(), 64);
+    cm::done();
+}
+```
+- **L2** `clear` sets the length to 0. The capacity stays.
+- **L3** Copy the text into the memory that's already there.
+- **L4** Convert in place. The starter built a new `String` for every line and threw the old one away.
+:::
+
+## This module on one page
+
+- Always measure in release mode, and measure again after each change.
+- Order of attack: algorithm, allocations, memory layout, parallelism, micro-optimisation.
+- Data that lies together is fast. Pointers that jump around are slow.
+- Iterators usually remove bounds checks for you.
+- Amdahl: the serial part limits every speed-up.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| The benchmark's result is never used, so the work is removed | `std::hint::black_box` |
+| Optimising by feeling | a profiler: `perf`, `samply`, a flame graph |
+| `HashMap` for ten entries | a sorted or plain `Vec` |
+
 ## Module project: from naive to cache-blocked matrix multiplication
 
 **Goal.** Multiply two 256 × 256 matrices four ways and measure each with a small benchmark harness: (1) the textbook **i-j-k** loop, whose inner loop strides down a column of B; (2) the **i-k-j** order, whose inner loop walks rows of both B and C sequentially; (3) **transposing B** first so the inner loop is a dot product of two contiguous rows; and (4) **cache blocking**, which processes 32 × 32 tiles that fit in L1. All four must produce the same result. The program prints each kernel's median time and speed-up.
@@ -688,4 +807,23 @@ checksum 239
 ```
 
 Two lessons. First, the release build is 8–30× faster than the debug build, and the **ranking changes**: in debug mode the transposed kernel was the slowest (its iterator chain isn't inlined), in release mode it beats the naive loop — measuring debug builds misleads. Second, with the same arithmetic in every kernel, memory access order alone makes a factor of five, and blocking wins once data reuse in the cache is organised. With larger N, as the matrices outgrow the caches, the gaps grow further.
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Rust makes fast code possible, but only measuring tells you where speed is missing.
+trpl | compares a loop with an iterator and finds no difference worth mentioning.
+progrust | explains the cost of each abstraction where it introduces it.
+inaction | explains why dynamic allocation costs time, and what page tables have to do with it.
+rustaceans | shows how to benchmark without fooling yourself.
+atomics | explains caches and cache lines, the reason why shared counters are slow (Module 29 here).
+differ: Advice about `HashMap` speed or `inline` ages quickly. Trust the principle, and check each number on your own machine and compiler.
+:::
+
+**Further reading on this topic**
+
+:::books
+perfbook | the whole book | Free, short and practical
+effective | Item 20 | Avoiding the temptation to over-optimise
 :::

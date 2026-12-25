@@ -4,9 +4,19 @@ part: Part I · Foundations
 focus: ★★☆ Core
 time: 10 h
 summary: Defining functions, parameters and return values; early return, the unit type and the never type for functions that don't return; what a stack frame holds and how the call stack grows and shrinks; recursion, its cost and stack overflow; passing values versus passing &mut references so a function can change the caller's variables; and functions as values (function pointers). Project: a backtracking Sudoku solver.
+tag: Functions split a program into pieces, and the stack is where each piece keeps its notes.
+first: 1,2,4
 ---
 
 Functions are how programs are built from small, testable pieces. This module also explains what happens in memory when one function calls another — the **call stack** — because Rust's ownership rules (Part II) are, at heart, rules about how long values live in those stack frames and on the heap.
+
+:::start
+plain: Calling a function is like putting a fresh sheet of paper on a pile. The function writes its variables there. When it returns, the sheet is thrown away and the one below is on top again.
+can: write functions with parameters and results
+can: draw the stack while a program runs
+can: recognise when recursion is a good fit
+words: parameter, argument, stack, stack frame, recursion, base case, heap, stack overflow
+:::
 
 ## 4.1 Defining functions
 
@@ -580,6 +590,96 @@ fn main() {
 - Tests: `f64::sin` and `f64::exp` are ordinary functions too, so they can be passed directly as `fn(f64) -> f64`.
 :::
 
+## 4.6 The rest of memory: code, constants, heap and pages
+
+The stack is only one region of a program's memory. Here is the whole picture for a typical 64-bit Linux program:
+
+| Region | What lives there | Lifetime |
+|---|---|---|
+| Code | the machine instructions of your functions | whole program |
+| Constants and statics | string literals, `static` items | whole program |
+| Heap | `String`, `Vec` and `Box` contents | until the owner is dropped |
+| Stack | parameters and local variables | until the function returns |
+
+Print some addresses and you can see the regions, each in its own neighbourhood. The numbers change on every run, because the system places the regions at random for security:
+
+```rust
+static GREETING: &str = "hello";
+
+fn main() {
+    let local = 7;
+    let boxed = Box::new(7);
+    println!("code     {:p}", main as *const ());
+    println!("constant {:p}", GREETING.as_ptr());
+    println!("heap     {:p}", &*boxed);
+    println!("stack    {:p}", &local);
+}
+```
+
+**These addresses aren't real hardware addresses.** Each program sees its own private range, called **virtual memory**. The processor translates every address with a table that the operating system maintains. It works in **pages**, usually of 4096 bytes: the lower 12 bits of the address (the offset inside the page) stay as they are, and the rest (the page number) is looked up.
+
+This has practical consequences:
+
+- Two programs can use the same address without touching each other's data.
+- A page that isn't in the table causes a **segmentation fault**. Safe Rust never gets there, except that a stack overflow hits a deliberately missing "guard page" and Rust reports it.
+- Memory you've allocated but never touched may cost nothing yet: the system supplies the page at the first write.
+
+:::quiz multi
+Which of these live on the heap?
+- [x] The characters of a `String` you built with `push_str`
+- [ ] The string literal `"hello"`
+- [ ] The pointer, length and capacity of a local `String`
+- [x] The elements of a `Vec`
+> A literal is stored with the program. The three-word handle of a `String` is a local variable, so it's on the stack.
+:::
+
+:::exercise Translate an address
+Be the processor. Write `fn translate(table: &[Option<u64>], addr: u64) -> Option<u64>`. The page size is 4096. `table[p]` holds the physical frame number of page `p`, or `None` if it isn't mapped. Return the physical address, or `None` for a page fault (including a page beyond the table).
+```rust starter
+fn translate(table: &[Option<u64>], addr: u64) -> Option<u64> {
+    table[0].map(|frame| frame * 4096 + addr)
+}
+```
+```rust solution
+fn translate(table: &[Option<u64>], addr: u64) -> Option<u64> {
+    let page = (addr / 4096) as usize;
+    let offset = addr % 4096;
+    let frame = (*table.get(page)?)?;
+    Some(frame * 4096 + offset)
+}
+```
+```rust tests
+fn main() {
+    let table = [Some(5), None, Some(1)];
+    check_eq!(translate(&table, 0), Some(20480));
+    check_eq!(translate(&table, 4095), Some(24575));
+    check_eq!(translate(&table, 4096), None);
+    check_eq!(translate(&table, 8200), Some(4104));
+    check_eq!(translate(&table, 1 << 40), None);
+    cm::done();
+}
+```
+- **L2–L3** Split the address. Because 4096 is 2¹², hardware does this by just separating the bits.
+- **L4** Two things can fail: the page is beyond the table (`get` gives `None`), or the entry is empty. Each `?` returns early for one of them.
+- **L5** The offset travels unchanged into the new frame.
+:::
+
+## This module on one page
+
+- Parameters and results need types. The body's last expression is the result.
+- Each call gets a stack frame, and the frame disappears on return.
+- Stack values need a size known at compile time.
+- Recursion needs a base case, and each level costs a frame.
+- Function parameters are copies or moves: changing them doesn't change the caller's variable.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Deep recursion on big input | a loop, or your own `Vec` as a stack |
+| A huge local array | `vec![0; n]` on the heap |
+| Returning a reference to a local | return the value itself |
+
 ## Module project: a backtracking Sudoku solver
 
 **Goal.** Solve Sudoku puzzles with **recursive backtracking**: find an empty cell, try each digit that doesn't conflict with its row, column or 3 × 3 box, recurse, and undo the choice if the recursion fails. The board is a `[[u8; 9]; 9]` (0 = empty) passed by `&mut` reference so every level of the recursion works on the same board. Count the guesses to see how much work the search does, and print the board before and after.
@@ -721,4 +821,21 @@ solved with 4208 placements:
 ```
 
 **Extensions.** Choose the empty cell with the fewest legal digits first (the "minimum remaining values" heuristic) and watch the guess count drop; count all solutions instead of stopping at the first.
+:::
+
+## Five books, one chapter
+
+:::merge
+all: A call pushes a frame, a return pops it. Ownership (the next module) is built on that picture.
+trpl | teaches the syntax of functions, and meets the stack when it explains ownership.
+progrust | treats calls as one more kind of expression.
+inaction | devotes a chapter to memory: stack, heap, and the operating system's virtual addresses (section 4.6 here).
+differ: Only *Rust in Action* looks below the language at how the system provides memory. If you like that view, read its sixth chapter now.
+:::
+
+**Further reading on this topic**
+
+:::books
+rbe | Functions | Methods, closures and functions as parameters
+perfbook | Heap Allocations | Why the heap costs more than the stack
 :::

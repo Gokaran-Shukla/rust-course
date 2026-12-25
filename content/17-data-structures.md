@@ -4,9 +4,19 @@ part: Part III · Abstraction and Real Programs
 focus: ★★★ Essential
 time: 14 h
 summary: Building data structures under ownership rules. Singly linked lists with Option<Box<Node>> (and why linked lists are rarely the right choice); binary search trees and in-order iterators; arenas and indices for graphs and doubly linked structures; a hash map from scratch with chaining and resizing; and a binary heap and union-find. Project: an LRU cache built from a HashMap and an index-linked list, with a hit-rate simulation.
+tag: Build the classic structures yourself, and see how ownership shapes each one.
+first: 1,2,3
 ---
 
 Data structures are where Rust's ownership rules are felt most. A tree where each node owns its children maps directly onto `Box`. A doubly linked list, where every node is pointed to from two directions, doesn't — two owners for one node — and the idiomatic answer is a different representation (indices into a `Vec`) rather than fighting the compiler. This module builds the classic structures in idiomatic Rust and explains the trade-offs.
+
+:::start
+plain: A tree is easy in Rust: each parent holds its children, as a family tree does on paper. A ring of friends who all point at each other is harder, because nobody is the owner. This module shows what to do in each case.
+can: write a list, a tree and a hash map
+can: use an arena with indices for graphs
+can: say why a structure is fast or slow in practice
+words: linked list, binary tree, arena, index, hash map, load factor, binary heap, union-find, trie
+:::
 
 ## 17.1 A singly linked list
 
@@ -816,6 +826,148 @@ fn main() {
 - **L27–L30** Link, update the root's size, and count the merge.
 :::
 
+## 17.6 A trie: sharing the beginnings of words
+
+How does a phone suggest words after two letters? A sorted list works, but there's a structure made for it. A **trie** (say "try") is a tree in which each *edge* is a letter. All words with the same beginning share the same path.
+
+```rust
+use std::collections::BTreeMap;
+
+#[derive(Default, Debug)]
+struct Trie { children: BTreeMap<char, Trie>, is_word: bool }
+
+impl Trie {
+    fn insert(&mut self, word: &str) {
+        let mut node = self;
+        for c in word.chars() {
+            node = node.children.entry(c).or_default();
+        }
+        node.is_word = true;
+    }
+
+    fn contains(&self, word: &str) -> bool {
+        self.node(word).is_some_and(|n| n.is_word)
+    }
+
+    fn node(&self, prefix: &str) -> Option<&Trie> {
+        prefix.chars().try_fold(self, |n, c| n.children.get(&c))
+    }
+}
+
+fn main() {
+    let mut t = Trie::default();
+    for w in ["rust", "ruby", "run", "go"] { t.insert(w); }
+    println!("{} {} {}", t.contains("run"), t.contains("ru"), t.node("ru").is_some());
+    println!("letters after 'ru': {:?}", t.node("ru").unwrap().children.keys().collect::<Vec<_>>());
+}
+```
+
+Look at the ownership: each node owns its children through the map, so there's no `Box`, no `Rc` and no lifetime. `node = node.children.entry(c).or_default()` moves a mutable reference one step down the tree, which the borrow checker accepts, because the old reference isn't used again.
+
+A lookup costs one step per letter, however many words are stored. The price is memory: a map per node. Real implementations pack long unbranched paths into one node (a *radix tree*).
+
+| Task | Good choice |
+|---|---|
+| Is this exact word there? | `HashSet` |
+| All words between "ca" and "cz" | `BTreeSet` and `range` |
+| Suggestions for a prefix, routing by the longest prefix | trie |
+| Words with a typing mistake | trie, or edit distance (Module 18) |
+
+:::quiz single
+The words "car", "cart" and "care" are in a trie of single letters. How many nodes are there, without the root?
+- [ ] 11
+- [x] 5
+- [ ] 4
+- [ ] 3
+> c, a, r, t and e. The first three are shared by all the words.
+:::
+
+:::exercise Autocomplete
+Add `fn complete(&self, prefix: &str) -> Vec<String>` to the trie: all stored words that start with `prefix`, in alphabetical order. (A `BTreeMap` already hands out its keys in order.)
+:::hint Hint
+First walk to the node of the prefix. Then a recursive helper carries the word built so far, and pushes it whenever `is_word` is set.
+:::
+```rust starter
+use std::collections::BTreeMap;
+
+#[derive(Default)]
+struct Trie { children: BTreeMap<char, Trie>, is_word: bool }
+
+impl Trie {
+    fn insert(&mut self, word: &str) {
+        let mut node = self;
+        for c in word.chars() { node = node.children.entry(c).or_default(); }
+        node.is_word = true;
+    }
+    fn complete(&self, prefix: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        if self.is_word { out.push(prefix.to_string()); }
+        out
+    }
+}
+```
+```rust solution
+use std::collections::BTreeMap;
+
+#[derive(Default)]
+struct Trie { children: BTreeMap<char, Trie>, is_word: bool }
+
+impl Trie {
+    fn insert(&mut self, word: &str) {
+        let mut node = self;
+        for c in word.chars() { node = node.children.entry(c).or_default(); }
+        node.is_word = true;
+    }
+    fn complete(&self, prefix: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        let start = prefix.chars().try_fold(self, |n, c| n.children.get(&c));
+        if let Some(node) = start {
+            node.collect(&mut prefix.to_string(), &mut out);
+        }
+        out
+    }
+    fn collect(&self, word: &mut String, out: &mut Vec<String>) {
+        if self.is_word { out.push(word.clone()); }
+        for (&c, child) in &self.children {
+            word.push(c);
+            child.collect(word, out);
+            word.pop();
+        }
+    }
+}
+```
+```rust tests
+fn main() {
+    let mut t = Trie::default();
+    for w in ["run", "rust", "ruby", "go", "ru"] { t.insert(w); }
+    check_eq!(t.complete("ru"), vec!["ru", "ruby", "run", "rust"]);
+    check_eq!(t.complete("rus"), vec!["rust"]);
+    check_eq!(t.complete("x"), Vec::<String>::new());
+    check_eq!(t.complete("").len(), 5);
+    cm::done();
+}
+```
+- **L14** Follow the prefix. A missing letter gives `None`, and the list stays empty.
+- **L21** A word can end in the middle of the tree: "ru" is a word and also the start of others.
+- **L22–L26** One shared `String` grows and shrinks along the path, so only the finished words are copied.
+:::
+
+## This module on one page
+
+- Trees: `Option<Box<Node>>`. Parents own children.
+- Graphs and anything with cycles: nodes in a `Vec`, links as indices.
+- Doubly linked lists are the hard case. You seldom need one.
+- A hash map is an array of buckets with a good hash function and a limit on how full it gets.
+- Contiguous memory beats clever pointers on modern processors.
+
+**Common mistakes**
+
+| Mistake | Remedy |
+|---|---|
+| Learning Rust by writing a doubly linked list | begin with a tree or an arena |
+| `Rc<RefCell<Node>>` for a graph | `Vec<Node>` with `usize` links |
+| Recursion in `Drop` for a long list | an iterative `Drop` |
+
 ## Module project: an LRU cache
 
 **Goal.** Build a **least-recently-used cache** with O(1) `get` and `put`: when it's full, inserting evicts the entry that hasn't been used for the longest time. The classic design combines a hash map (key → slot) with a **doubly linked list** ordered by recency. In Rust, the list lives in an **arena** — a `Vec` of nodes linked by indices — so there are no `Rc`s, no `RefCell`s and no `unsafe`. An evicted entry's slot is reused immediately for the new entry, so the arena never grows beyond the capacity. A simulation then feeds the cache a skewed ("Zipf-like") request stream and reports hit rates for several capacities.
@@ -972,4 +1124,21 @@ after updating 3: [3, 4, 1], get(3) = Some("page3-v2")
      1000     65.7%
      5000     88.1%
 ```
+:::
+
+## Five books, one chapter
+
+:::merge
+all: Shape your data so that everything has one owner. Where that's impossible, own the nodes in one place and link them by index.
+progrust | builds a binary tree with an enum and gives it an iterator.
+inaction | admits early that cyclic structures are one of Rust's difficult corners, and later writes an index on disk.
+rustaceans | shows the tools that library authors use for such structures: raw pointers, ownership markers and drop checks.
+differ: *The Rust Book* isn't in this list: it uses data structures but doesn't build the classic ones. None of the five is a data-structures book, so this module goes further than all of them.
+:::
+
+**Further reading on this topic**
+
+:::books
+nomicon | Implementing Vec; Implementing Arc and Mutex | Containers with unsafe code, done properly
+effective | Item 8 | Choosing among reference and pointer types
 :::

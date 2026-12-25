@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 type: software
 title: "Rust Mastery: from first program to systems programming"
-abstract: "An exhaustive, interactive, open Rust course in 28 modules (~340 hours). It starts at fn main() and works up through:"
+abstract: "An exhaustive, interactive, open Rust course in 35 modules (~430 hours). It starts at fn main() and works up through:"
 authors:
   - family-names: Shukla
     given-names: Gokaran
