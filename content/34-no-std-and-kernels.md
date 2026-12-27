@@ -541,7 +541,7 @@ free blocks with holes: 4, after freeing all: 1
 **Extensions.** Try *best fit* instead of first fit, and count the holes. Support larger alignments. Then compare the speed with the system's allocator: ours has to search a list, and you'll see why professional ones don't.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Rust needs very little below it. What it needs, you can write yourself.
@@ -549,12 +549,8 @@ rustaceans | has the chapter on life without the standard library: `core` and `a
 inaction | builds a small kernel in five steps: it starts, prints, saves power, survives exceptions and reports its own panics.
 atomics | supplies the lock, and shows how the system calls below the standard library work.
 progrust | gives the rules for raw pointers and unsafe traits that every allocator depends on.
+embedded | takes you to real hardware: a board, its peripherals as types, and interrupts.
+nomicon | `no_std`, panic handlers and minimal programs *(Beneath std)*
+effective | Making library code `no_std` compatible *(Item 33)*
 differ: Tools for bare metal change quickly, and commands from a printed book often need an update. Take the ideas from the books, and the exact commands from the *Embedded Rust Book* and *Writing an OS in Rust*, both free online.
-:::
-
-**Further reading on this topic**
-
-:::books
-nomicon | Beneath std | `no_std`, panic handlers and minimal programs
-effective | Item 33 | Making library code `no_std` compatible
 :::

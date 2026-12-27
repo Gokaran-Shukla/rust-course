@@ -97,5 +97,61 @@
   "ed": "2022, updated since",
   "url": "https://www.zero2prod.com/",
   "best": "one web service, from the empty folder to a tested and monitored system."
+ },
+ "samson": {
+  "title": "Asynchronous Programming in Rust",
+  "by": "Carl Fredrik Samson",
+  "ed": "2024",
+  "best": "seeing how futures, wakers and a runtime work by building each one.",
+  "url": "https://www.packtpub.com/en-us/product/asynchronous-programming-in-rust-9781805128137",
+  "free": false
+ },
+ "handson": {
+  "title": "Hands-on Rust",
+  "by": "Herbert Wolverson",
+  "ed": "2021",
+  "best": "learning by making a game, with an entity component system.",
+  "url": "https://pragprog.com/titles/hwrust/hands-on-rust/",
+  "free": false
+ },
+ "codepro": {
+  "title": "Code Like a Pro in Rust",
+  "by": "Brenden Matthews",
+  "ed": "2024",
+  "best": "the everyday tools and habits of a professional project.",
+  "url": "https://www.manning.com/books/code-like-a-pro-in-rust",
+  "free": false
+ },
+ "embedded": {
+  "title": "The Embedded Rust Book",
+  "by": "the Rust embedded working group",
+  "ed": "online",
+  "best": "the first steps on a microcontroller.",
+  "url": "https://docs.rust-embedded.org/book/",
+  "free": true
+ },
+ "lists": {
+  "title": "Learn Rust With Entirely Too Many Linked Lists",
+  "by": "Aria Desires and others",
+  "ed": "online",
+  "best": "ownership and unsafe code, learned the hard way on one small data structure.",
+  "url": "https://rust-unofficial.github.io/too-many-lists/",
+  "free": true
+ },
+ "patterns": {
+  "title": "Rust Design Patterns",
+  "by": "the Rust Unofficial community",
+  "ed": "online",
+  "best": "idioms, patterns and anti-patterns, one short page each.",
+  "url": "https://rust-unofficial.github.io/patterns/",
+  "free": true
+ },
+ "refactoring": {
+  "title": "Refactoring to Rust",
+  "by": "Lily Mara and Joel Holmes",
+  "ed": "2025",
+  "best": "replacing the slow part of a C or Python program step by step.",
+  "url": "https://www.manning.com/books/refactoring-to-rust",
+  "free": false
  }
 }

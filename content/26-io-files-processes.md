@@ -926,19 +926,14 @@ step,time,x0,x1,x2,energy
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: A few traits carry all I/O, and buffering makes it fast.
 trpl | builds a small search tool, with arguments, environment variables and proper error output.
 progrust | is the most complete: readers, writers, seeking, directories, and a first look at the network.
 inaction | goes to the bytes: a hex dump, file modes, and a format of its own (section 26.6 here).
+cmdline | Fourteen Unix tools, each rebuilt with tests *(the whole book)*
+rbe | Files, paths, child processes, sockets *(Std misc)*
 differ: *The Rust Book* improves one program in small steps and tests it. *Rust in Action* starts from the format on disk. Do the first for design, the second for understanding.
-:::
-
-**Further reading on this topic**
-
-:::books
-cmdline | the whole book | Fourteen Unix tools, each rebuilt with tests
-rbe | Std misc | Files, paths, child processes, sockets
 :::

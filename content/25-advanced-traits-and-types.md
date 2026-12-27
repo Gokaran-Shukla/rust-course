@@ -1210,7 +1210,7 @@ units carried through: 0.0005 m s^-2; density of water 1000.0000 m^-3 kg
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Push knowledge into types, and mistakes turn into compile errors.
@@ -1218,12 +1218,7 @@ trpl | closes with a chapter of these tools: associated types, supertraits, newt
 progrust | has a whole chapter on operators, with every trait you can implement.
 rustaceans | is the main source: dispatch, coherence, trait bounds, marker traits and existential types.
 inaction | explains trait objects by means of a small role-playing game.
+effective | Newtypes, and when to choose trait objects *(Items 2, 6 and 12)*
+nomicon | Why the compiler needs a marker at all *(PhantomData)*
 differ: The books of 2021 couldn't use generic associated types or `async fn` in traits. Both are stable now, so some of their workarounds are no longer needed.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Items 2, 6 and 12 | Newtypes, and when to choose trait objects
-nomicon | PhantomData | Why the compiler needs a marker at all
 :::

@@ -481,7 +481,7 @@ reopened: 2 keys, counter = 999
 **Try it.** 1000 changes of the counter took 21 950 bytes; after compaction, 45 are left. **Extensions:** compact automatically when half of the log is garbage. Store the index in a "hint file", so that opening is faster. Offer the store over the network with the server of Module 31.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Files are bytes, and only a format, a checksum and a careful order of steps turn them into a database.
@@ -489,12 +489,7 @@ inaction | is the source of this topic: a chapter on files that grows into an ap
 progrust | covers the tools: readers, writers, seeking, and the byte-order helpers.
 trpl | contributes the habits: errors as values, a library and a thin `main`, tests for both.
 rustaceans | helps with the next step: turning the program into a library whose interface can last.
+nomicon | For faster reading, once you've measured *(Working with Uninitialized Memory)*
+effective | Don't panic: especially not with other people's data *(Item 18)*
 differ: *Rust in Action* keeps the program short for teaching, and leaves torn writes and garbage for the reader. A database is mostly made of exactly those cases.
-:::
-
-**Further reading on this topic**
-
-:::books
-nomicon | Working with Uninitialized Memory | For faster reading, once you've measured
-effective | Item 18 | Don't panic: especially not with other people's data
 :::

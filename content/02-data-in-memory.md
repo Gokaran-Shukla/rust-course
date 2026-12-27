@@ -720,7 +720,7 @@ nan: NaN
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Know how many bits a value has, and you can predict overflow, rounding and memory use.
@@ -728,12 +728,7 @@ trpl | introduces the scalar and compound types with the least vocabulary.
 progrust | gives the complete tables: every numeric type, its range, its methods and its conversions.
 inaction | takes a float apart bit by bit and builds a fixed-point type of its own (section 2.6 here).
 rustaceans | returns to layout later, with alignment and padding (Module 8 here).
+rbe | Short runnable examples of every type *(Primitives; Types; Conversion)*
+effective | Using types to express your design, and understanding conversions *(Items 1 and 5)*
 differ: *The Rust Book* stays with what you need today; *Rust in Action* goes down to the bits in its fifth chapter, after ownership. Here the bits come early, because everything later rests on them.
-:::
-
-**Further reading on this topic**
-
-:::books
-rbe | Primitives; Types; Conversion | Short runnable examples of every type
-effective | Items 1 and 5 | Using types to express your design, and understanding conversions
 :::

@@ -996,7 +996,7 @@ dropping the whole tree:
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Ownership rules can be bent in controlled ways, and each smart pointer bends exactly one of them.
@@ -1004,12 +1004,8 @@ trpl | builds a `Box` of its own to explain `Deref` and `Drop`, then shows a lea
 progrust | spreads the topic: `Rc` with ownership, `Cell` with structs, `Drop` and `Deref` with the utility traits.
 inaction | presents the whole family in one table and shows raw pointers beside it.
 rustaceans | treats interior mutability as part of the type foundations, and shows drop order in detail.
+lists | uses `Rc` and `RefCell` for a deque, and shows honestly how awkward that becomes.
+effective | Pointer types, and `Drop` for RAII patterns *(Items 8 and 11)*
+nomicon | What really happens in `drop` *(Destructors)*
 differ: Some texts present `Rc<RefCell<T>>` as the normal way to write a graph. Module 17 here shows the alternative that most production code prefers: one `Vec` and indices.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Items 8 and 11 | Pointer types, and `Drop` for RAII patterns
-nomicon | Destructors | What really happens in `drop`
 :::

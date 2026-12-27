@@ -527,7 +527,7 @@ message passing  00 01 11                00 01 11                00 01 10 11
 **Not modelled:** ARM64 can also carry out *loads* early, so on real hardware the reader needs Acquire as well. Add that as an exercise: let a thread execute a load before an earlier load of a different address.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Atomics are the ground floor of all sharing. Know the pair Release and Acquire, and use the higher floors whenever you can.
@@ -535,12 +535,7 @@ atomics | is the authority. Its chapters on atomics, ordering and the processor 
 rustaceans | gives a compact account of the memory model and of how to test concurrent code, including `loom`.
 progrust | shows atomics as a small tool: a flag for cancelling work, and a global counter.
 trpl | only mentions that they exist, and recommends locks and channels. For most programs that's the right advice.
+nomicon | The C++ memory model as Rust uses it *(Atomics)*
+perfbook | When sharing is worth it at all *(Parallelism)*
 differ: *Atomics and Locks* argues that `SeqCst` is hardly ever the right answer. Other texts suggest it as a safe default. The first view is the more useful one: an ordering you can't explain is a bug you haven't found.
-:::
-
-**Further reading on this topic**
-
-:::books
-nomicon | Atomics | The C++ memory model as Rust uses it
-perfbook | Parallelism | When sharing is worth it at all
 :::

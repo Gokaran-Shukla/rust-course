@@ -1058,19 +1058,15 @@ Output:
 Five tasks interleave on a single thread: three downloads progress together, the heartbeat keeps its rhythm, and the supervisor gives up at its 200 ms deadline while the video and the dataset are still running. Every run prints exactly this, because time is simulated: change a duration and the interleaving changes predictably. Real runtimes provide the same kind of facility for tests (`tokio::time::pause` makes tokio's clock virtual).
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: A future is a state machine that somebody has to poll. Async is for waiting, threads are for working.
 trpl | has a full chapter in its recent editions: futures, joining, racing, streams, and how it all compares with threads.
 progrust | builds a chat server and an executor of its own.
 rustaceans | explains the machinery: generated state machines, `Pin` and wakers.
+samson | builds what this module describes, down to the system calls. Module 36 follows its path.
+asyncbook | The official guide, free *(the whole book)*
+zero2prod | Async in a real web service *(Chapters 3 and 10)*
 differ: *Rust Atomics and Locks* and *Rust in Action* leave async out. Examples from 2021 often use the `async-std` crate, which is no longer maintained. New projects generally use Tokio or smol.
-:::
-
-**Further reading on this topic**
-
-:::books
-asyncbook | the whole book | The official guide, free
-zero2prod | Chapters 3 and 10 | Async in a real web service
 :::

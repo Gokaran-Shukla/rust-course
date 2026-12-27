@@ -549,7 +549,7 @@ Err(BadOpcode(65535))
 **Extensions.** Add the remaining instructions (arithmetic with borrow, random numbers, timers, the keyboard). Then any of the free CHIP-8 games will run on your computer.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Systems programming begins where the comfortable interfaces end, and Rust lets you go there without giving up safety.
@@ -557,12 +557,7 @@ inaction | is the heart of this module: its chapters on data, time, processes an
 progrust | covers starting and connecting other programs, and passing data between them.
 rustaceans | explains what a handler or a foreign callback may assume about its surroundings.
 trpl | gives the foundation: enums, `match`, and errors as values.
+rbe | Threads, processes, pipes *(Std misc)*
+cmdline | `tail` and `cal`: files and dates in practice *(Chapters 11 and 13)*
 differ: *Rust in Action* installs its signal handlers directly through `libc` and also shows how to jump out of nested calls. In new code, prefer a flag and a well-tested crate.
-:::
-
-**Further reading on this topic**
-
-:::books
-rbe | Std misc | Threads, processes, pipes
-cmdline | Chapters 11 and 13 | `tail` and `cal`: files and dates in practice
 :::

@@ -929,19 +929,14 @@ A*        cost 45, 37 steps, expanded 93 cells
 Both searches find the same optimal cost (45: the route wades through two swamp cells rather than taking a longer detour), but A\* expands about a quarter fewer cells. On open maps the difference is far larger; on mazes full of dead ends, the heuristic helps less, because the Manhattan distance keeps pointing into walls.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
-all: The five books teach a language, not algorithms, but each uses a few good ones.
+all: The books teach a language, not algorithms, but each uses a few good ones.
 trpl | lets you search and group with collections and iterators.
 progrust | computes the Mandelbrot set in parallel, and its chapter on collections explains what each operation costs.
 inaction | implements checksums, bit-level tricks and a hash-indexed store.
+perfbook | Making a good algorithm fast in Rust *(Iterators; Heap Allocations)*
+rbe | The containers these algorithms use *(Std library types)*
 differ: For algorithms you need another shelf: *Introduction to Algorithms* (Cormen and others) for proofs, or Skiena's *Algorithm Design Manual* for judgement. This module gives you both kinds of question in Rust.
-:::
-
-**Further reading on this topic**
-
-:::books
-perfbook | Iterators; Heap Allocations | Making a good algorithm fast in Rust
-rbe | Std library types | The containers these algorithms use
 :::

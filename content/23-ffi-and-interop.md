@@ -843,7 +843,7 @@ void   stats_free(Stats *s);
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: C is the common language. Match its layout, agree on who frees what, and hide all of it behind a safe interface.
@@ -851,12 +851,8 @@ progrust | wraps a real library, libgit2, twice: first raw, then safe (the metho
 rustaceans | covers linking, symbols, callbacks, and which safety promises can cross the border.
 inaction | calls the operating system through `libc` to set the clock and to receive signals.
 trpl | shows only the two basic forms, inside its section on unsafe Rust.
+refactoring | treats the most common reason for FFI: replacing the slow or fragile part of a C or Python program step by step, with tests that compare old and new.
+effective | Controlling what crosses the border, and preferring bindgen *(Items 34 and 35)*
+nomicon | Callbacks, nullable pointers, unwinding *(Foreign Function Interface)*
 differ: Older texts write `extern "C" { … }` and `#[no_mangle]`. In the 2024 edition these are `unsafe extern "C"` and `#[unsafe(no_mangle)]`.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Items 34 and 35 | Controlling what crosses the border, and preferring bindgen
-nomicon | Foreign Function Interface | Callbacks, nullable pointers, unwinding
 :::

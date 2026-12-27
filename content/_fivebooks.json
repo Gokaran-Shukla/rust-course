@@ -1,407 +1,281 @@
 {
- "trpl": [
-  [
-   "1",
-   "Getting Started",
-   "1.2 1.3 1.4 1.6"
-  ],
-  [
-   "2",
-   "Programming a Guessing Game",
-   "3.6"
-  ],
-  [
-   "3",
-   "Common Programming Concepts",
-   "2.1 2.2 2.5 3.2 3.3 3.4 4.1"
-  ],
-  [
-   "4",
-   "Understanding Ownership",
-   "4.2 4.4 5.1 5.2 5.3 5.5 6.1 6.2 6.3 6.4 7.1"
-  ],
-  [
-   "5",
-   "Using Structs to Structure Related Data",
-   "8.1 8.3 8.4"
-  ],
-  [
-   "6",
-   "Enums and Pattern Matching",
-   "9.1 9.2 9.3 9.4"
-  ],
-  [
-   "7",
-   "Packages, Crates, and Modules",
-   "16.1 16.2"
-  ],
-  [
-   "8",
-   "Common Collections",
-   "7.2 7.3 12.1 12.3"
-  ],
-  [
-   "9",
-   "Error Handling",
-   "10.1 10.2 10.3 10.6"
-  ],
-  [
-   "10",
-   "Generic Types, Traits, and Lifetimes",
-   "13.1 13.2 11.1 11.2 11.3 11.4"
-  ],
-  [
-   "11",
-   "Writing Automated Tests",
-   "16.3 16.6"
-  ],
-  [
-   "12",
-   "An I/O Project: Building a Command Line Program",
-   "7.6 18.3 26.2 26.4 27.1 32.4"
-  ],
-  [
-   "13",
-   "Functional Language Features: Iterators and Closures",
-   "14.1 14.2 14.3 14.4 14.5 19.4"
-  ],
-  [
-   "14",
-   "More about Cargo and Crates.io",
-   "16.4 16.5 28.2 28.7"
-  ],
-  [
-   "15",
-   "Smart Pointers",
-   "15.1 15.2 15.3 15.4 15.5"
-  ],
-  [
-   "16",
-   "Fearless Concurrency",
-   "20.1 20.2 20.3 20.4 29.1 30.1"
-  ],
-  [
-   "17",
-   "Fundamentals of Asynchronous Programming",
-   "21.1 21.2 21.3 21.5 21.6"
-  ],
-  [
-   "18",
-   "Object Oriented Programming Features",
-   "9.5 13.4 35.1 35.2 35.3"
-  ],
-  [
-   "19",
-   "Patterns and Matching",
-   "9.3 9.6 33.1"
-  ],
-  [
-   "20",
-   "Advanced Features",
-   "22.1 22.2 23.1 24.1 24.4 25.1 25.3 25.5 25.7"
-  ],
-  [
-   "21",
-   "Final Project: Building a Multithreaded Web Server",
-   "31.1 31.3 31.4 31.5"
-  ]
- ],
- "progrust": [
-  [
-   "1",
-   "Systems Programmers Can Have Nice Things",
-   "1.1 22.1"
-  ],
-  [
-   "2",
-   "A Tour of Rust",
-   "1.3 1.4 18.4 31.3"
-  ],
-  [
-   "3",
-   "Fundamental Types",
-   "2.2 2.3 2.4 2.5 7.1 7.2"
-  ],
-  [
-   "4",
-   "Ownership and Moves",
-   "5.2 5.3 5.4 15.3"
-  ],
-  [
-   "5",
-   "References",
-   "6.1 6.2 6.3 6.5 11.2 11.4"
-  ],
-  [
-   "6",
-   "Expressions",
-   "3.1 3.2 3.3 3.5 4.1 4.5"
-  ],
-  [
-   "7",
-   "Error Handling",
-   "10.1 10.2 10.3 10.4 10.5"
-  ],
-  [
-   "8",
-   "Crates and Modules",
-   "16.1 16.2 16.3 16.4 28.2"
-  ],
-  [
-   "9",
-   "Structs",
-   "8.1 8.2 8.3 8.6 15.4"
-  ],
-  [
-   "10",
-   "Enums and Patterns",
-   "9.1 9.3 9.6 17.2 27.3 27.4"
-  ],
-  [
-   "11",
-   "Traits and Generics",
-   "13.1 13.2 13.4 13.5 35.1"
-  ],
-  [
-   "12",
-   "Operator Overloading",
-   "13.3 25.2"
-  ],
-  [
-   "13",
-   "Utility Traits",
-   "13.6 15.2 15.6"
-  ],
-  [
-   "14",
-   "Closures",
-   "14.1 14.2 25.7 35.2"
-  ],
-  [
-   "15",
-   "Iterators",
-   "14.3 14.4 14.6 19.4"
-  ],
-  [
-   "16",
-   "Collections",
-   "12.1 12.2 12.3 12.4 12.5 12.6 17.4 17.5 18.2"
-  ],
-  [
-   "17",
-   "Strings and Text",
-   "7.3 7.4 7.5 7.6"
-  ],
-  [
-   "18",
-   "Input and Output",
-   "26.1 26.2 26.4 26.5 32.4 33.5"
-  ],
-  [
-   "19",
-   "Concurrency",
-   "18.4 19.5 20.1 20.3 20.4 29.1 30.4"
-  ],
-  [
-   "20",
-   "Asynchronous Programming",
-   "21.2 21.3 21.4 31.4"
-  ],
-  [
-   "21",
-   "Macros",
-   "24.1 24.2 24.3 24.5"
-  ],
-  [
-   "22",
-   "Unsafe Code",
-   "22.2 22.3 22.4 22.6 34.4"
-  ],
-  [
-   "23",
-   "Foreign Functions",
-   "23.1 23.2 23.5"
-  ]
- ],
- "rustaceans": [
-  [
-   "1",
-   "Foundations",
-   "2.5 5.3 6.3 11.5 11.6 15.4"
-  ],
-  [
-   "2",
-   "Types",
-   "8.2 13.1 13.4 14.2 25.4 25.5 25.6"
-  ],
-  [
-   "3",
-   "Designing Interfaces",
-   "28.3 31.3 32.5 35.1 35.4 35.5"
-  ],
-  [
-   "4",
-   "Error Handling",
-   "10.4 10.6"
-  ],
-  [
-   "5",
-   "Project Structure",
-   "16.2 28.2 28.7"
-  ],
-  [
-   "6",
-   "Testing",
-   "16.5 16.6 19.1 28.4"
-  ],
-  [
-   "7",
-   "Macros",
-   "24.1 24.4 24.5"
-  ],
-  [
-   "8",
-   "Asynchronous Programming",
-   "21.2 21.4 21.5"
-  ],
-  [
-   "9",
-   "Unsafe Code",
-   "17.3 22.3 22.4 22.5 22.6 30.1"
-  ],
-  [
-   "10",
-   "Concurrency (and Parallelism)",
-   "20.2 20.5 29.3 30.3"
-  ],
-  [
-   "11",
-   "Foreign Function Interfaces",
-   "23.1 23.3 23.4 23.5 33.4"
-  ],
-  [
-   "12",
-   "Rust Without the Standard Library",
-   "28.6 34.1 34.2 34.3 34.4"
-  ],
-  [
-   "13",
-   "The Rust Ecosystem",
-   "28.1 28.5 27.1"
-  ]
- ],
- "atomics": [
-  [
-   "1",
-   "Basics of Rust Concurrency",
-   "20.1 20.2 20.3 20.6"
-  ],
-  [
-   "2",
-   "Atomics",
-   "20.5 29.1 29.2"
-  ],
-  [
-   "3",
-   "Memory Ordering",
-   "29.3 29.4"
-  ],
-  [
-   "4",
-   "Building Our Own Spin Lock",
-   "30.1 34.4"
-  ],
-  [
-   "5",
-   "Building Our Own Channels",
-   "22.4 30.2"
-  ],
-  [
-   "6",
-   "Building Our Own \"Arc\"",
-   "22.5 30.3"
-  ],
-  [
-   "7",
-   "Understanding the Processor",
-   "19.2 29.4 29.5"
-  ],
-  [
-   "8",
-   "Operating System Primitives",
-   "30.4 34.2"
-  ],
-  [
-   "9",
-   "Building Our Own Locks",
-   "30.4"
-  ],
-  [
-   "10",
-   "Ideas and Inspiration",
-   "30.5"
-  ]
- ],
- "inaction": [
-  [
-   "1",
-   "Introducing Rust",
-   "1.1 1.5 17.1"
-  ],
-  [
-   "2",
-   "Language foundations",
-   "1.2 2.2 2.3 3.3 3.4 7.6 28.1"
-  ],
-  [
-   "3",
-   "Compound data types",
-   "8.1 8.5 9.1 10.2 13.2 16.4"
-  ],
-  [
-   "4",
-   "Lifetimes, ownership, and borrowing",
-   "5.5 5.6 6.1 6.6 11.1"
-  ],
-  [
-   "5",
-   "Data in depth",
-   "2.3 2.6 27.5 33.1"
-  ],
-  [
-   "6",
-   "Memory",
-   "4.2 4.6 15.1 19.3 19.6 22.2"
-  ],
-  [
-   "7",
-   "Files and storage",
-   "12.4 18.1 26.2 26.3 26.6 32.1 32.2 32.3"
-  ],
-  [
-   "8",
-   "Networking",
-   "9.6 10.4 13.4 25.4 26.5 31.1 31.2"
-  ],
-  [
-   "9",
-   "Time and timekeeping",
-   "23.1 33.2 33.3"
-  ],
-  [
-   "10",
-   "Processes, threads, and containers",
-   "14.1 20.1 20.4 33.5 35.2"
-  ],
-  [
-   "11",
-   "Kernel",
-   "28.6 34.2 34.3"
-  ],
-  [
-   "12",
-   "Signals, interrupts, and exceptions",
-   "33.4 34.5"
-  ]
- ]
+"trpl": [
+ ["1", "Getting Started", "1.2 1.3 1.4 1.6"],
+ ["2", "Programming a Guessing Game", "3.6"],
+ ["3", "Common Programming Concepts", "2.1 2.2 2.5 3.2 3.3 3.4 4.1"],
+ ["4", "Understanding Ownership", "4.2 4.4 5.1 5.2 5.3 5.5 6.1 6.2 6.3 6.4 7.1"],
+ ["5", "Using Structs to Structure Related Data", "8.1 8.3 8.4"],
+ ["6", "Enums and Pattern Matching", "9.1 9.2 9.3 9.4"],
+ ["7", "Packages, Crates, and Modules", "16.1 16.2"],
+ ["8", "Common Collections", "7.2 7.3 12.1 12.3"],
+ ["9", "Error Handling", "10.1 10.2 10.3 10.6"],
+ ["10", "Generic Types, Traits, and Lifetimes", "13.1 13.2 11.1 11.2 11.3 11.4"],
+ ["11", "Writing Automated Tests", "16.3 16.6"],
+ ["12", "An I/O Project: Building a Command Line Program", "7.6 18.3 26.2 26.4 27.1 32.4"],
+ ["13", "Functional Language Features: Iterators and Closures", "14.1 14.2 14.3 14.4 14.5 19.4"],
+ ["14", "More about Cargo and Crates.io", "16.4 16.5 28.2 28.7"],
+ ["15", "Smart Pointers", "15.1 15.2 15.3 15.4 15.5"],
+ ["16", "Fearless Concurrency", "20.1 20.2 20.3 20.4 29.1 30.1"],
+ ["17", "Fundamentals of Asynchronous Programming", "21.1 21.2 21.3 21.5 21.6"],
+ ["18", "Object Oriented Programming Features", "9.5 13.4 35.1 35.2 35.3"],
+ ["19", "Patterns and Matching", "9.3 9.6 33.1"],
+ ["20", "Advanced Features", "22.1 22.2 23.1 24.1 24.4 25.1 25.3 25.5 25.7"],
+ ["21", "Final Project: Building a Multithreaded Web Server", "31.1 31.3 31.4 31.5"]
+],
+"progrust": [
+ ["1", "Systems Programmers Can Have Nice Things", "1.1 22.1"],
+ ["2", "A Tour of Rust", "1.3 1.4 18.4 31.3"],
+ ["3", "Fundamental Types", "2.2 2.3 2.4 2.5 7.1 7.2"],
+ ["4", "Ownership and Moves", "5.2 5.3 5.4 15.3"],
+ ["5", "References", "6.1 6.2 6.3 6.5 11.2 11.4"],
+ ["6", "Expressions", "3.1 3.2 3.3 3.5 4.1 4.5"],
+ ["7", "Error Handling", "10.1 10.2 10.3 10.4 10.5"],
+ ["8", "Crates and Modules", "16.1 16.2 16.3 16.4 28.2"],
+ ["9", "Structs", "8.1 8.2 8.3 8.6 15.4"],
+ ["10", "Enums and Patterns", "9.1 9.3 9.6 17.2 27.3 27.4"],
+ ["11", "Traits and Generics", "13.1 13.2 13.4 13.5 35.1"],
+ ["12", "Operator Overloading", "13.3 25.2"],
+ ["13", "Utility Traits", "13.6 15.2 15.6"],
+ ["14", "Closures", "14.1 14.2 25.7 35.2"],
+ ["15", "Iterators", "14.3 14.4 14.6 19.4"],
+ ["16", "Collections", "12.1 12.2 12.3 12.4 12.5 12.6 17.4 17.5 18.2"],
+ ["17", "Strings and Text", "7.3 7.4 7.5 7.6"],
+ ["18", "Input and Output", "26.1 26.2 26.4 26.5 32.4 33.5"],
+ ["19", "Concurrency", "18.4 19.5 20.1 20.3 20.4 29.1 30.4"],
+ ["20", "Asynchronous Programming", "21.2 21.3 21.4 31.4"],
+ ["21", "Macros", "24.1 24.2 24.3 24.5"],
+ ["22", "Unsafe Code", "22.2 22.3 22.4 22.6 34.4"],
+ ["23", "Foreign Functions", "23.1 23.2 23.5"]
+],
+"rustaceans": [
+ ["1", "Foundations", "2.5 5.3 6.3 11.5 11.6 15.4"],
+ ["2", "Types", "8.2 13.1 13.4 14.2 25.4 25.5 25.6"],
+ ["3", "Designing Interfaces", "28.3 31.3 32.5 35.1 35.4 35.5"],
+ ["4", "Error Handling", "10.4 10.6"],
+ ["5", "Project Structure", "16.2 28.2 28.7"],
+ ["6", "Testing", "16.5 16.6 19.1 28.4"],
+ ["7", "Macros", "24.1 24.4 24.5"],
+ ["8", "Asynchronous Programming", "21.2 21.4 21.5"],
+ ["9", "Unsafe Code", "17.3 22.3 22.4 22.5 22.6 30.1"],
+ ["10", "Concurrency (and Parallelism)", "20.2 20.5 29.3 30.3"],
+ ["11", "Foreign Function Interfaces", "23.1 23.3 23.4 23.5 33.4"],
+ ["12", "Rust Without the Standard Library", "28.6 34.1 34.2 34.3 34.4"],
+ ["13", "The Rust Ecosystem", "28.1 28.5 27.1"]
+],
+"atomics": [
+ ["1", "Basics of Rust Concurrency", "20.1 20.2 20.3 20.6"],
+ ["2", "Atomics", "20.5 29.1 29.2"],
+ ["3", "Memory Ordering", "29.3 29.4"],
+ ["4", "Building Our Own Spin Lock", "30.1 34.4"],
+ ["5", "Building Our Own Channels", "22.4 30.2"],
+ ["6", "Building Our Own \"Arc\"", "22.5 30.3"],
+ ["7", "Understanding the Processor", "19.2 29.4 29.5"],
+ ["8", "Operating System Primitives", "30.4 34.2"],
+ ["9", "Building Our Own Locks", "30.4"],
+ ["10", "Ideas and Inspiration", "30.5"]
+],
+"inaction": [
+ ["1", "Introducing Rust", "1.1 1.5 17.1"],
+ ["2", "Language foundations", "1.2 2.2 2.3 3.3 3.4 7.6 28.1"],
+ ["3", "Compound data types", "8.1 8.5 9.1 10.2 13.2 16.4"],
+ ["4", "Lifetimes, ownership, and borrowing", "5.5 5.6 6.1 6.6 11.1"],
+ ["5", "Data in depth", "2.3 2.6 27.5 33.1"],
+ ["6", "Memory", "4.2 4.6 15.1 19.3 19.6 22.2"],
+ ["7", "Files and storage", "12.4 18.1 26.2 26.3 26.6 32.1 32.2 32.3"],
+ ["8", "Networking", "9.6 10.4 13.4 25.4 26.5 31.1 31.2"],
+ ["9", "Time and timekeeping", "23.1 33.2 33.3"],
+ ["10", "Processes, threads, and containers", "14.1 20.1 20.4 33.5 35.2"],
+ ["11", "Kernel", "28.6 34.2 34.3"],
+ ["12", "Signals, interrupts, and exceptions", "33.4 34.5"]
+],
+"effective": [
+ ["1", "Types", "9.5 10.6 13.6 14.2 25.3"],
+ ["2", "Traits", "13.2 13.5 25.5 28.3"],
+ ["3", "Concepts", "11.5 6.5 15.6 17.3 20.3"],
+ ["4", "Dependencies", "28.2 28.7"],
+ ["5", "Tooling", "16.5 28.1 28.4"],
+ ["6", "Beyond Standard Rust", "28.6 23.5"]
+],
+"nomicon": [
+ ["1", "Meet Safe and Unsafe", "22.1"],
+ ["2", "Data Layout", "8.2 25.7"],
+ ["3", "Ownership", "11.6 22.5"],
+ ["4", "Type Conversions", "2.4 22.2"],
+ ["5", "Uninitialized Memory", "22.4"],
+ ["6", "Ownership Based Resource Management", "15.2 15.6"],
+ ["7", "Unwinding", "10.1 23.3"],
+ ["8", "Concurrency", "20.2 29.3 22.5"],
+ ["9", "Implementing Vec", "22.4"],
+ ["10", "Implementing Arc and Mutex", "30.3"],
+ ["11", "FFI", "23.1 23.2"],
+ ["12", "Beneath std", "34.2"]
+],
+"rbe": [
+ ["1", "Hello World", "1.4 1.5"],
+ ["2", "Primitives", "2.2 2.3 2.4 2.5"],
+ ["3", "Custom Types", "8.1 9.1"],
+ ["4", "Variable Bindings", "2.1"],
+ ["5", "Types", "2.4 25.3"],
+ ["6", "Conversion", "13.6"],
+ ["7", "Expressions", "3.1"],
+ ["8", "Flow of Control", "3.2 3.3 3.4 3.5 9.4"],
+ ["9", "Functions", "4.1 4.5 14.1"],
+ ["10", "Modules", "16.1"],
+ ["11", "Crates", "16.2"],
+ ["12", "Cargo", "16.2 1.3"],
+ ["13", "Attributes", "16.5"],
+ ["14", "Generics", "13.1 25.3"],
+ ["15", "Scoping rules", "5.2 5.3 6.2 11.1"],
+ ["16", "Traits", "13.2 13.3 13.4"],
+ ["17", "macro_rules!", "24.1 24.2"],
+ ["18", "Error handling", "10.1 10.2 10.3 10.4"],
+ ["19", "Std library types", "12.1 12.3 15.1 15.3"],
+ ["20", "Std misc", "20.1 26.2 26.4"],
+ ["21", "Testing", "16.3 16.4"],
+ ["22", "Unsafe Operations", "22.1 22.2"],
+ ["23", "Compatibility", "1.3"],
+ ["24", "Meta", "16.4"]
+],
+"asyncbook": [
+ ["1", "Concurrent programming", "21.1 36.1"],
+ ["2", "Async and await", "21.3"],
+ ["3", "More async/await topics", "21.3 25.6"],
+ ["4", "IO and issues with blocking", "36.2 36.5"],
+ ["5", "Composing futures concurrently", "36.4"],
+ ["6", "Channels, locking, and synchronization", "20.4 21.5"],
+ ["7", "Tools for async programming", "28.5"],
+ ["8", "Destruction and clean-up", "21.6 36.5"],
+ ["9", "Futures", "21.2"],
+ ["10", "Runtimes", "21.4 36.3"],
+ ["11", "Timers and signal handling", "36.3 33.4"],
+ ["12", "Async iterators (streams)", "21.6"]
+],
+"perfbook": [
+ ["1", "Introduction", "19.1"],
+ ["2", "Benchmarking", "19.1 16.5"],
+ ["3", "Build Configuration", "16.2 19.4"],
+ ["4", "Linting", "28.1"],
+ ["5", "Profiling", "19.1"],
+ ["6", "Inlining", "19.4"],
+ ["7", "Hashing", "12.3 17.4"],
+ ["8", "Heap Allocations", "19.3 19.6"],
+ ["9", "Type Sizes", "8.2 9.1"],
+ ["10", "Standard Library Types", "12.5 15.4"],
+ ["11", "Iterators", "14.5"],
+ ["12", "Bounds Checks", "19.4"],
+ ["13", "I/O", "26.1"],
+ ["14", "Logging and Debugging", "28.4"],
+ ["15", "Wrapper Types", "15.4 20.3"],
+ ["16", "Machine Code", "19.4"],
+ ["17", "Parallelism", "19.5"],
+ ["18", "General Tips", "19.2"],
+ ["19", "Compile Times", "28.1"]
+],
+"macrobook": [
+ ["1", "Syntax Extensions", "24.1 24.5"],
+ ["2", "Declarative Macros", "24.1 24.2 24.3"],
+ ["3", "Procedural Macros", "24.4"]
+],
+"cmdline": [
+ ["1", "Truth or Consequences", "1.4 26.4"],
+ ["2", "Test for Echo", "26.4 16.6"],
+ ["3", "On the Catwalk", "26.1 26.2"],
+ ["4", "Head Aches", "26.1 7.3"],
+ ["5", "Word to Your Mother", "7.4"],
+ ["6", "Den of Uniquity", "26.1"],
+ ["7", "Finders Keepers", "26.2"],
+ ["8", "Shave and a Haircut", "7.4 3.4"],
+ ["9", "Jack the Grepper", "7.6"],
+ ["10", "Boston Commons", "26.1 14.3"],
+ ["11", "Tailor Swyfte", "26.2"],
+ ["12", "Fortunate Son", "26.2 18.6"],
+ ["13", "Rascalry", "33.2"],
+ ["14", "Elless Island", "26.2 9.5"]
+],
+"zero2prod": [
+ ["1", "Getting Started", "1.3 28.1"],
+ ["2", "Building an Email Newsletter", "28.2"],
+ ["3", "Sign Up a New Subscriber", "31.1 31.3"],
+ ["4", "Telemetry", "28.4"],
+ ["5", "Going Live", "33.5"],
+ ["6", "Reject Invalid Subscribers #1", "8.5 31.2"],
+ ["7", "Reject Invalid Subscribers #2", "25.3 16.6"],
+ ["8", "Error Handling", "10.4 10.6"],
+ ["9", "Naive Newsletter Delivery", "31.4"],
+ ["10", "Securing Our API", "31.2 31.5"],
+ ["11", "Fault-tolerant Workflows", "32.4 31.5"]
+],
+"samson": [
+ ["1", "Concurrency and Asynchronous Programming: a Detailed Overview", "21.1"],
+ ["2", "How Programming Languages Model Asynchronous Program Flow", "36.1"],
+ ["3", "Understanding OS-Backed Event Queues, System Calls, and Cross-Platform Abstractions", "36.2"],
+ ["4", "Create Your Own Event Queue", "36.2"],
+ ["5", "Creating Our Own Fibers", "36.1"],
+ ["6", "Futures in Rust", "21.2"],
+ ["7", "Coroutines and async/await", "36.1 21.3"],
+ ["8", "Runtimes, Wakers, and the Reactor-Executor Pattern", "36.3"],
+ ["9", "Coroutines, Self-Referential Structs, and Pinning", "21.5"],
+ ["10", "Creating Your Own Runtime", "36.3 36.4"]
+],
+"handson": [
+ ["1", "Rust and Your Development Environment", "1.3"],
+ ["2", "First Steps with Rust", "1.4 3.5"],
+ ["3", "Build Your First Game with Rust", "37.1"],
+ ["4", "Design a Dungeon Crawler", "28.2"],
+ ["5", "Build a Dungeon Crawler", "37.3"],
+ ["6", "Compose Dungeon Denizens", "37.2"],
+ ["7", "Take Turns with the Monsters", "37.1 37.2"],
+ ["8", "Health and Melee Combat", "37.2 37.4"],
+ ["9", "Victory and Defeat", "9.5"],
+ ["10", "Fields of View", "37.5"],
+ ["11", "More Interesting Dungeons", "37.3"],
+ ["12", "Map Themes", "35.2 37.3"],
+ ["13", "Inventory and Power-Ups", "37.2"],
+ ["14", "Deeper Dungeons", "37.3"],
+ ["15", "Combat Systems and Loot", "37.2 28.2"],
+ ["16", "Final Steps and Finishing Touches", "16.2"]
+],
+"codepro": [
+ ["1", "Feelin' Rusty", "1.1"],
+ ["2", "Project management with Cargo", "16.2 28.2"],
+ ["3", "Rust tooling", "28.1"],
+ ["4", "Data structures", "12.1 12.3 7.2"],
+ ["5", "Working with memory", "5.1 15.1 34.4"],
+ ["6", "Unit testing", "16.3"],
+ ["7", "Integration testing", "16.3 28.4"],
+ ["8", "Async Rust", "21.3 21.4"],
+ ["9", "Building an HTTP REST API service", "31.1 31.3"],
+ ["10", "Building an HTTP REST API CLI", "26.4 26.5"],
+ ["11", "Optimizations", "19.4 19.5"]
+],
+"embedded": [
+ ["1", "Introduction", "28.6 34.1"],
+ ["2", "Getting started", "34.2"],
+ ["3", "Peripherals", "34.3"],
+ ["4", "Static Guarantees", "25.3 34.3"],
+ ["5", "Portability", "13.2 34.1"],
+ ["6", "Concurrency", "34.5"],
+ ["7", "Collections", "34.4"],
+ ["8", "Design Patterns", "35.4 34.3"],
+ ["9", "Tips for embedded C developers", "34.3"],
+ ["10", "Interoperability", "23.1 23.3"]
+],
+"lists": [
+ ["1", "A Bad Stack", "17.1 5.6"],
+ ["2", "An Ok Stack", "17.1 14.3"],
+ ["3", "A Persistent Stack", "15.3 17.1"],
+ ["4", "A Bad Safe Deque", "15.5"],
+ ["5", "An Ok Unsafe Queue", "22.2 22.5"],
+ ["6", "A Production Unsafe Deque", "22.3 25.3"],
+ ["7", "A Bunch of Silly Lists", "17.3"]
+],
+"patterns": [
+ ["1", "Idioms", "8.6 13.6 15.6 28.3"],
+ ["2", "Design Patterns", "35.2 35.3 23.5"],
+ ["3", "Anti-patterns", "35.5 6.6"],
+ ["4", "Functional Programming", "13.1 14.4"]
+],
+"refactoring": [
+
+]
 }

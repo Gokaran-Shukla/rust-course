@@ -534,7 +534,7 @@ In the output, "make it safe" took three steps (one per word), so the first undo
 **Extensions.** Add a cursor. Add `Replace`, built from a list of two commands. Save the undo list to the disk with the log of Module 32: since commands are data, it's just another record format.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Rust programs are organised around data and what it can do, not around a family tree of classes.
@@ -542,12 +542,8 @@ trpl | asks directly whether Rust is object-oriented, and implements the state p
 rustaceans | formulates what a good interface is: unsurprising, flexible, obvious and constrained.
 progrust | shows how traits, enums and operator overloading replace what other languages do with classes.
 inaction | keeps programs small, and shows how far plain structs and enums go before you need any pattern.
+patterns | is the catalogue: a page for each idiom, pattern and anti-pattern, with a small example.
+effective | Behaviour in types, builders, generics or trait objects *(Items 2, 7 and 12)*
+zero2prod | Types that make wrong input impossible *(Chapter 6)*
 differ: *The Rust Book* shows trait objects first and enums and types as an alternative. In everyday Rust the order is the reverse: enum first, trait object when the set must stay open.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Items 2, 7 and 12 | Behaviour in types, builders, generics or trait objects
-zero2prod | Chapter 6 | Types that make wrong input impossible
 :::

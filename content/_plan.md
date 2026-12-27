@@ -1,6 +1,6 @@
 ## Study plan and how the course is weighted
 
-The course runs to about **430 hours** and is deliberately **unequal**. What makes Rust different from every other mainstream language is **ownership, borrowing and lifetimes**: the rules that give memory safety and data-race freedom without a garbage collector. They are also what newcomers find hardest. So the heaviest weight goes to Part II (ownership and memory) and Part III (abstraction and real programs), which together make up nearly half of the course. Every module also asks you to picture **where your data lives**: on the stack, on the heap, or borrowed from somewhere else.
+The course runs to about **454 hours** and is deliberately **unequal**. What makes Rust different from every other mainstream language is **ownership, borrowing and lifetimes**: the rules that give memory safety and data-race freedom without a garbage collector. They are also what newcomers find hardest. So the heaviest weight goes to Part II (ownership and memory) and Part III (abstraction and real programs), which together make up nearly half of the course. Every module also asks you to picture **where your data lives**: on the stack, on the heap, or borrowed from somewhere else.
 
 | Part | Modules | Level | Hours | Share |
 |---|---|---|---|---|
@@ -9,9 +9,9 @@ The course runs to about **430 hours** and is deliberately **unequal**. What mak
 | III · Abstraction and Real Programs ★ | 13–19 | Advanced | 92 h | 21% |
 | IV · Systems and Expert | 20–26 | Expert | 86 h | 20% |
 | V · Capstone and Practice | 27–28 | Expert | 26 h | 6% |
-| VI · The Complete Picture | 29–35 | Expert | 94 h | 22% |
+| VI · The Complete Picture | 29–37 | Expert | 118 h | 26% |
 
-**New to Rust? Take the short way first.** Open the contents of a module and choose *First reading only*. The advanced sections fold away, and Modules 1–16 take roughly half the time. Come back for the rest once you've written a few programs of your own. The seven modules of Part VI are independent of each other: pick the ones you like.
+**New to Rust? Take the short way first.** Open the contents of a module and choose *First reading only*. The advanced sections fold away, and Modules 1–16 take roughly half the time. Come back for the rest once you've written a few programs of your own. The nine modules of Part VI are independent of each other: pick the ones you like.
 
 **Choose a pace**
 

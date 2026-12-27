@@ -947,7 +947,7 @@ loaded: demo on port 8080, 4 workers, debug true
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Put failure in the return type, pass it on with `?`, and keep panics for bugs.
@@ -955,12 +955,7 @@ trpl | compares panic and `Result`, and ends with guidelines for choosing.
 progrust | covers printing, combining, ignoring and defining errors, and what happens during a panic.
 inaction | shows the older style with a global error variable first, then why `Result` is better, and later wraps several error types into one.
 rustaceans | is short and sharp: enumerated or opaque errors, and what each promises to the caller (section 10.6 here).
+effective | Idiomatic error types, and when not to panic *(Items 3, 4 and 18)*
+zero2prod | Errors in a real web service: for operators and for users *(Chapter 8)*
 differ: The books from 2021 write conversions by hand or box everything. In today's code, `thiserror` for libraries and `anyhow` for applications are the usual tools, and both do what you see here.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Items 3, 4 and 18 | Idiomatic error types, and when not to panic
-zero2prod | Chapter 8 | Errors in a real web service: for operators and for users
 :::

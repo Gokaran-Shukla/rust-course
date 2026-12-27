@@ -904,7 +904,7 @@ after dropping a half-used iterator: 10 drops in total for 10 values
 The drop counts check ownership, but not every rule of unsafe code. Run the program under Miri (tick 🔬 Miri, or `cargo +nightly miri run` locally) to have every pointer operation checked for undefined behaviour and the program checked for leaks.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Unsafe code is a promise. Make it small, write down why it holds, and give everybody else a safe function.
@@ -913,12 +913,8 @@ progrust | gives the contracts of unsafe functions and builds a gap buffer, the 
 rustaceans | is the deepest: validity, panics in the wrong place, casting, drop check, and how to live with it all (section 22.6 here).
 inaction | uses raw pointers early, to look around in its own memory.
 atomics | uses unsafe on every second page, always with a reason, and is a good place to see the habit.
+lists | rewrites the same queue with raw pointers, and explains the aliasing rules when Miri complains.
+nomicon | The official guide to unsafe Rust, free *(the whole book)*
+effective | Avoid writing unsafe code *(Item 16)*
 differ: The older books write unsafe operations directly inside an `unsafe fn`. The 2024 edition wants a separate block for each of them, and warns otherwise.
-:::
-
-**Further reading on this topic**
-
-:::books
-nomicon | the whole book | The official guide to unsafe Rust, free
-effective | Item 16 | Avoid writing unsafe code
 :::

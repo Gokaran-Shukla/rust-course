@@ -1035,19 +1035,14 @@ f'(x) = 3·(x + 1)^2
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Make impossible states impossible to write down, and let `match` check that you've covered the rest.
 trpl | has two chapters: enums early on, and near the end every place and every form of pattern.
 progrust | shows how enums are stored, then uses patterns to build a binary tree.
 inaction | uses an enum as a connection's state machine for a hand-made HTTP request (section 9.6 here).
+effective | Making invalid states unrepresentable, and transforming `Option` *(Items 1 and 3)*
+rbe | One small program per pattern *(Enums; match)*
 differ: *The Rust Book* separates enums from the full pattern syntax by thirteen chapters. Here the full table comes at once. Skim it now, and return when you need it.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Items 1 and 3 | Making invalid states unrepresentable, and transforming `Option`
-rbe | Enums; match | One small program per pattern
 :::

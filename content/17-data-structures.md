@@ -1126,19 +1126,15 @@ after updating 3: [3, 4, 1], get(3) = Some("page3-v2")
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Shape your data so that everything has one owner. Where that's impossible, own the nodes in one place and link them by index.
 progrust | builds a binary tree with an enum and gives it an iterator.
 inaction | admits early that cyclic structures are one of Rust's difficult corners, and later writes an index on disk.
 rustaceans | shows the tools that library authors use for such structures: raw pointers, ownership markers and drop checks.
-differ: *The Rust Book* isn't in this list: it uses data structures but doesn't build the classic ones. None of the five is a data-structures book, so this module goes further than all of them.
-:::
-
-**Further reading on this topic**
-
-:::books
-nomicon | Implementing Vec; Implementing Arc and Mutex | Containers with unsafe code, done properly
-effective | Item 8 | Choosing among reference and pointer types
+lists | is one long lesson about this module's first section: six linked lists, from naive to production quality, with every compiler error on the way.
+nomicon | Containers with unsafe code, done properly *(Implementing Vec; Implementing Arc and Mutex)*
+effective | Choosing among reference and pointer types *(Item 8)*
+differ: *The Rust Book* isn't in this list: it uses data structures but doesn't build the classic ones. *Too Many Lists* stops at lists. So this module goes further than all of them.
 :::

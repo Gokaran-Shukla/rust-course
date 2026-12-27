@@ -650,7 +650,7 @@ full after 256 items; the ring drops them when it goes
 **Extensions.** Let the producer remember the last `head` it has seen, and look again only when the buffer *seems* full. Measure how much that saves. Then compare with `std::sync::mpsc::sync_channel(256)`.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Synchronisation tools are ordinary programs. Once you've built one, you'll choose and use them better.
@@ -658,12 +658,7 @@ atomics | is the model for this module: spin lock, channels, `Arc`, and finally 
 rustaceans | explains the traits, `UnsafeCell` and aliasing rules that such code must obey.
 trpl | shows the same tools from outside, which is where you should normally stay.
 progrust | shows the full menu in the standard library, so that you know what you don't have to build.
+nomicon | The official walk through `Arc` *(Implementing Arc and Mutex)*
+effective | Why shared state needs respect *(Item 17)*
 differ: *Atomics and Locks* starts from the problem and arrives at the type. *The Rust Book* starts from the type. If one of them leaves you cold, try the other direction.
-:::
-
-**Further reading on this topic**
-
-:::books
-nomicon | Implementing Arc and Mutex | The official walk through `Arc`
-effective | Item 17 | Why shared state needs respect
 :::

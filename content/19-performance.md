@@ -809,7 +809,7 @@ checksum 239
 Two lessons. First, the release build is 8–30× faster than the debug build, and the **ranking changes**: in debug mode the transposed kernel was the slowest (its iterator chain isn't inlined), in release mode it beats the naive loop — measuring debug builds misleads. Second, with the same arithmetic in every kernel, memory access order alone makes a factor of five, and blocking wins once data reuse in the cache is organised. With larger N, as the matrices outgrow the caches, the gaps grow further.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Rust makes fast code possible, but only measuring tells you where speed is missing.
@@ -818,12 +818,7 @@ progrust | explains the cost of each abstraction where it introduces it.
 inaction | explains why dynamic allocation costs time, and what page tables have to do with it.
 rustaceans | shows how to benchmark without fooling yourself.
 atomics | explains caches and cache lines, the reason why shared counters are slow (Module 29 here).
+perfbook | Free, short and practical *(the whole book)*
+effective | Avoiding the temptation to over-optimise *(Item 20)*
 differ: Advice about `HashMap` speed or `inline` ages quickly. Trust the principle, and check each number on your own machine and compiler.
-:::
-
-**Further reading on this topic**
-
-:::books
-perfbook | the whole book | Free, short and practical
-effective | Item 20 | Avoiding the temptation to over-optimise
 :::

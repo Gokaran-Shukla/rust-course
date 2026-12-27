@@ -1064,7 +1064,7 @@ data error on line 4: 'x.5' is not a number
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Good tools and careful interfaces keep a project alive after the first version works.
@@ -1072,12 +1072,8 @@ trpl | covers profiles, publishing, workspaces and custom commands, and lists us
 progrust | explains publishing and workspaces at the end of its chapter on crates.
 rustaceans | is about exactly this: interfaces that don't surprise, project structure, testing, and a tour of the ecosystem.
 inaction | shows by example how many fields Rust reaches, from the command line to a kernel.
+codepro | shows a professional's toolbox at work, from `cargo` tricks and tests to a small REST service.
+effective | Dependencies, tooling, and life beyond standard Rust *(Items 21 to 35)*
+zero2prod | One service, from an empty folder to production *(the whole book)*
 differ: Lists of recommended crates go out of date faster than anything else in a book. Use crates.io, lib.rs and the questions in section 28.7 to check them.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Items 21 to 35 | Dependencies, tooling, and life beyond standard Rust
-zero2prod | the whole book | One service, from an empty folder to production
 :::

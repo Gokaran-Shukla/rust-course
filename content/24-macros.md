@@ -765,19 +765,15 @@ equal: true
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Macros generate code from patterns. Use them for what functions can't do.
 trpl | gives a compact section: a small `vec!`, then a derive macro from start to finish.
 progrust | builds a `json!` macro over a whole chapter, with every trap on the way. The project of this module follows the same path with its own code.
 rustaceans | compares the kinds of macro and what each one costs in compile time.
+patterns | reminds you that a function or a generic type is often the better answer.
+macrobook | Patterns and tricks for `macro_rules!`, free *(the whole book)*
+effective | Using macros judiciously *(Item 28)*
 differ: *The Rust Book* gives more space to procedural macros, *Programming Rust* to `macro_rules!`. You will write far more of the second kind.
-:::
-
-**Further reading on this topic**
-
-:::books
-macrobook | the whole book | Patterns and tricks for `macro_rules!`, free
-effective | Item 28 | Using macros judiciously
 :::

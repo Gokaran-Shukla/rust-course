@@ -900,19 +900,15 @@ sell 50 @ 98.00 traded 1 times:
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: `Vec`, `String` and `HashMap` cover most needs. Know the cost of the rest before you reach for them.
 trpl | teaches these three thoroughly and only mentions the others.
 progrust | is the reference: every standard collection, every method worth knowing, and hashing your own types (section 12.6 here).
 inaction | compares `HashMap` and `BTreeMap` while building an index for a database on disk.
+codepro | compares the collections from the point of view of daily work.
+perfbook | Faster hashers, and small habits that save time *(Hashing; Standard Library Types)*
+rbe | Vectors, strings, maps and sets *(Std library types)*
 differ: *The Rust Book* leaves out `BTreeMap`, `VecDeque` and `BinaryHeap`. Modules 17 and 18 here show what they look like inside.
-:::
-
-**Further reading on this topic**
-
-:::books
-perfbook | Hashing; Standard Library Types | Faster hashers, and small habits that save time
-rbe | Std library types | Vectors, strings, maps and sets
 :::

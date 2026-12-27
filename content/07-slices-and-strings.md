@@ -761,19 +761,14 @@ the first word "The" is a view into TEXT at byte offset 0, not a copy
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Take slices, return owned strings, and never assume that one character is one byte.
 trpl | finds the first word of a sentence, and lets the borrow checker catch the bug in the naive version.
 progrust | has the fullest treatment: Unicode, every search method, formatting, regular expressions and normalisation.
 inaction | grows a small `grep` step by step, up to regular expressions and files.
+cmdline | `wc`, `uniq`, `find`, `cut` and `grep`, each as a tested program *(Chapters 5 to 9)*
+rbe | Literals, escapes and byte strings *(Strings (in Std library types))*
 differ: *The Rust Book* splits the subject over two chapters (slices, then `String` as a collection). *Programming Rust* gives text a chapter of its own, close to a reference: read the first, look things up in the second.
-:::
-
-**Further reading on this topic**
-
-:::books
-cmdline | Chapters 5 to 9 | `wc`, `uniq`, `find`, `cut` and `grep`, each as a tested program
-rbe | Strings (in Std library types) | Literals, escapes and byte strings
 :::

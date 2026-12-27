@@ -545,7 +545,7 @@ server stopped cleanly
 **Extensions.** Add `DELETE`. Store the notes with the key-value store of Module 32. Then write the same service with `axum`, and compare the length of the two programs.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Sockets, parsing, threads and ownership come together in one small server.
@@ -553,12 +553,7 @@ trpl | uses exactly this as its final project, and takes you from one thread to 
 inaction | comes from the other side: a client that goes down layer by layer, from a library call to raw TCP and even a virtual network device.
 progrust | writes a small web service with a framework in its tour, and later an asynchronous chat server.
 rustaceans | contributes the design questions: which types your interface exposes, and how to test it.
+zero2prod | The same subject with today's professional tools *(the whole book)*
+asyncbook | A web server made asynchronous *(Final project)*
 differ: The first server answers fixed pages, the second program only asks questions, the third lets a framework do the work. This module adds what a real service needs on top: limits, timeouts and status codes.
-:::
-
-**Further reading on this topic**
-
-:::books
-zero2prod | the whole book | The same subject with today's professional tools
-asyncbook | Final project | A web server made asynchronous
 :::

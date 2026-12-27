@@ -823,19 +823,14 @@ solved with 4208 placements:
 **Extensions.** Choose the empty cell with the fewest legal digits first (the "minimum remaining values" heuristic) and watch the guess count drop; count all solutions instead of stopping at the first.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: A call pushes a frame, a return pops it. Ownership (the next module) is built on that picture.
 trpl | teaches the syntax of functions, and meets the stack when it explains ownership.
 progrust | treats calls as one more kind of expression.
 inaction | devotes a chapter to memory: stack, heap, and the operating system's virtual addresses (section 4.6 here).
+rbe | Methods, closures and functions as parameters *(Functions)*
+perfbook | Why the heap costs more than the stack *(Heap Allocations)*
 differ: Only *Rust in Action* looks below the language at how the system provides memory. If you like that view, read its sixth chapter now.
-:::
-
-**Further reading on this topic**
-
-:::books
-rbe | Functions | Methods, closures and functions as parameters
-perfbook | Heap Allocations | Why the heap costs more than the stack
 :::

@@ -1018,7 +1018,7 @@ serial 4.97ms, 4 threads 3.15ms
 Rows near the middle of the set cost thousands of iterations per pixel while rows at the edges cost a few, so the workers receive uneven work; pulling jobs from a shared queue (rather than giving each thread a fixed block of rows) balances that automatically. The first output line comes from the pool's `Drop`, which runs at the end of the inner block, before the image is printed; the uneven job counts show that some workers were busy with expensive rows while others picked up several cheap ones. (With only 28 small rows, thread start-up and hand-off costs limit the speed-up; real workloads have far more work per job.)
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Ownership and the traits `Send` and `Sync` turn data races into compile errors.
@@ -1027,12 +1027,7 @@ progrust | organises the topic by style: fork and join, channels, shared state.
 rustaceans | asks why concurrency is hard at all: correctness, performance and scalability.
 atomics | is the best single chapter on the basics, with the clearest explanation of condition variables and parking (section 20.6 here).
 inaction | draws many small pictures and measures how the number of threads changes the time.
+effective | Being wary of shared-state parallelism *(Item 17)*
+nomicon | Data races, `Send` and `Sync` in detail *(Concurrency)*
 differ: The books from 2021 use external crates for scoped threads. Today `std::thread::scope` is built in, and this course uses it from the start.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Item 17 | Being wary of shared-state parallelism
-nomicon | Concurrency | Data races, `Send` and `Sync` in detail
 :::

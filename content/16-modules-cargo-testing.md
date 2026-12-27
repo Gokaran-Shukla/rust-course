@@ -950,7 +950,7 @@ test result: FAILED. 1 passed; 1 failed; 6 filtered out; slowest: stats::median_
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Hide details behind modules, let Cargo manage the rest, and test through the interface people will use.
@@ -958,12 +958,8 @@ trpl | gives the subject three chapters: modules, tests, and more about Cargo an
 progrust | follows one growing library from a single file to a workspace on crates.io.
 inaction | documents a small crate and splits a database into a library and two programs.
 rustaceans | goes on where others stop: features, workspaces, conditional compilation, test harnesses, fuzzing and performance tests.
+codepro | goes further into workspaces, features and cross-compiling.
+zero2prod | Integration tests and logging for a real service *(Chapters 3 and 4)*
+effective | Dependencies, visibility, documentation and tests *(Items 21 to 27 and 30)*
 differ: *The Rust Book* waits until chapter 11 to test. This course has tested your code since the first exercise.
-:::
-
-**Further reading on this topic**
-
-:::books
-zero2prod | Chapters 3 and 4 | Integration tests and logging for a real service
-effective | Items 21 to 27 and 30 | Dependencies, visibility, documentation and tests
 :::

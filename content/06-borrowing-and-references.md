@@ -825,7 +825,7 @@ second system: None
 The tiny errors in the last digits of `x` are ordinary floating-point rounding (Module 2); the check confirms all three equations to six decimals.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Shared or mutable, never both. That single rule prevents dangling pointers, iterator invalidation and data races.
@@ -833,12 +833,7 @@ trpl | states the two rules and lets you break them one at a time.
 progrust | draws a value's "tree of ownership" and shows what a borrow freezes in it.
 inaction | meets references as the first repair for an ownership error.
 rustaceans | shows what the rule buys: the optimiser may assume that nobody else changes the data.
+rbe | Mutability, aliasing and the `ref` pattern *(Borrowing)*
+effective | Understanding the borrow checker, with strategies *(Item 15)*
 differ: The first three present the borrow checker as protection. The fourth presents it as information for the compiler. Both are true, and the second explains why unsafe code must obey the rule as well.
-:::
-
-**Further reading on this topic**
-
-:::books
-rbe | Borrowing | Mutability, aliasing and the `ref` pattern
-effective | Item 15 | Understanding the borrow checker, with strategies
 :::

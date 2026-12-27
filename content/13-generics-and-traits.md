@@ -1026,7 +1026,7 @@ RK4          steps          error    order
 The measured orders approach 1, 2 and 4, exactly as theory predicts. The practical lesson is dramatic: with 100 steps, Euler's error (10) is larger than the oscillation itself, while RK4's is below 0.001 — and RK4 costs only four derivative evaluations per step. Adding a new method or a new system (a pendulum, the Lorenz equations) means implementing one trait, without touching the rest.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Generic code states its needs as traits, and the compiler checks both sides of the bargain.
@@ -1034,12 +1034,7 @@ trpl | removes duplicated code step by step until a generic function remains.
 progrust | gives traits three chapters: the idea, operator overloading, and the utility traits (section 13.6 here).
 inaction | meets traits through `Read` and `Display`, and adds trait objects with a small game.
 rustaceans | shows what the compiler really does: dispatch, coherence, and how to keep an interface flexible.
+effective | Standard traits, conversions, and generics versus trait objects *(Items 2, 5, 10 and 12)*
+rbe | Bounds, associated types and derive *(Generics; Traits)*
 differ: The first three teach you to *use* traits; the fourth how to *design* with them, for code that others depend on. That part is in Modules 25 and 28 here.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Items 2, 5, 10 and 12 | Standard traits, conversions, and generics versus trait objects
-rbe | Generics; Traits | Bounds, associated types and derive
 :::

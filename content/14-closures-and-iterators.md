@@ -771,7 +771,7 @@ SMA(5/20) crossover: -14.4% with 15 switches; buy-and-hold: -5.4%
 With this seed, the market drifts sideways and down, and the crossover strategy does **worse** than simply holding: in a choppy market, moving averages cross back and forth (15 switches) and the strategy keeps buying after rises and selling after falls. Change the seed or the window lengths and the ranking changes — which is exactly why one backtest proves nothing about a strategy.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Closures capture, iterators are lazy, and the abstraction costs nothing at run time.
@@ -779,12 +779,7 @@ trpl | presents both as functional features and then improves its command-line p
 progrust | has a chapter for each, with every adapter and consumer and how to write your own (section 14.6 here).
 inaction | uses closures mainly to start threads.
 rustaceans | explains what a closure really is: a struct with a call method, and what that means for `dyn Fn` and function pointers.
+effective | Closures as parameters, and iterators instead of loops *(Items 2 and 9)*
+perfbook | When a chain helps the optimiser, and when it doesn't *(Iterators)*
 differ: *Rust in Action* introduces closures in the chapter on threads. If you met them there first, `move` seems to belong to every closure. It doesn't.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Items 2 and 9 | Closures as parameters, and iterators instead of loops
-perfbook | Iterators | When a chain helps the optimiser, and when it doesn't
 :::

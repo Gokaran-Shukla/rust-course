@@ -865,7 +865,7 @@ rock  energy 153.0000 J -> 153.2434 J (drift 0.1591%)
 Between bounces, velocity Verlet is exact for constant acceleration, so the energy only changes at the bounces: the reflection happens at the end of a time step rather than at the exact moment of impact, which costs a fraction of a percent. Halve `dt` and the drift halves. Replace `step` with the naive Euler method (`pos += vel * dt; vel += a * dt`) and the drift grows steadily even without bounces.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Name the parts of your data, keep the rules about them next to the data, and let methods be the only way to change it.
@@ -873,12 +873,7 @@ trpl | turns loose width and height variables into a `Rectangle`, step by step.
 progrust | explains the three kinds of struct, their layout in memory, and generic and associated items.
 inaction | models a file as a struct and improves it version by version.
 rustaceans | explains alignment, padding and `repr` for readers who must control every byte.
+effective | Types that express your design, and builders for complex ones *(Items 1 and 7)*
+rbe | Runnable basics *(Custom Types; Methods)*
 differ: *The Rust Book* keeps layout out of the picture. *Programming Rust* draws it. *Rust for Rustaceans* measures it. Section 8.5 here lets you do so yourself.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Items 1 and 7 | Types that express your design, and builders for complex ones
-rbe | Custom Types; Methods | Runnable basics
 :::

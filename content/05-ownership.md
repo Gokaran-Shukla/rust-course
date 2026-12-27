@@ -830,20 +830,15 @@ Output:
 Count the lines: six items were created or cloned (sword, apple, map, sword copy, shield, torch) and exactly six were dropped. No leaks, no double frees, and not a single explicit `free` in the code.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
-all: One owner, moved explicitly, dropped automatically. All five books agree that this is the idea to master, and that the rest of the language follows from it.
+all: One owner, moved explicitly, dropped automatically. All the books agree that this is the idea to master, and that the rest of the language follows from it.
 trpl | tells the story of one `String` and what happens to its three words when it moves.
 progrust | compares the same assignment in Python, C++ and Rust, with memory drawings.
 inaction | builds a satellite ground station, runs into the errors, and lists the ways out (section 5.6 here).
 rustaceans | re-explains ownership for people who already use it: values, variables and places are different things.
+rbe | Ownership, moves and RAII in runnable form *(Scoping rules)*
+nomicon | The precise version, for later *(Ownership)*
 differ: *Rust for Rustaceans* offers two mental models: a variable as a *named value* that flows through the program, or as a *box in memory*. The first explains the borrow checker, the second explains unsafe code. Keep both.
-:::
-
-**Further reading on this topic**
-
-:::books
-rbe | Scoping rules | Ownership, moves and RAII in runnable form
-nomicon | Ownership | The precise version, for later
 :::

@@ -904,7 +904,7 @@ author.legs = Some(Num(10.0))
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Lifetimes link outputs to inputs, so that the compiler can check each function on its own.
@@ -912,12 +912,7 @@ trpl | introduces them last among generics, traits and lifetimes, with the funct
 progrust | puts them in the chapter on references, where the dangling pointer is the main actor.
 inaction | mentions them early in passing, and returns when structs need them.
 rustaceans | adds what the others leave out: lifetimes as regions of the control flow, generic lifetimes, and variance (section 11.6 here).
+nomicon | The exact rules, with the drop check *(Lifetimes; Subtyping and Variance)*
+effective | Understanding lifetimes *(Item 14)*
 differ: The first three let you use lifetimes. The fourth lets you predict the compiler. You need it when you write your own containers.
-:::
-
-**Further reading on this topic**
-
-:::books
-nomicon | Lifetimes; Subtyping and Variance | The exact rules, with the drop check
-effective | Item 14 | Understanding lifetimes
 :::

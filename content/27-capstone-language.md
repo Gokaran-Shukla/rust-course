@@ -1215,7 +1215,7 @@ fn down(n) { return down(n + 1); } print down(0); -> runtime error in down (line
 **Where to go next.** Closures (capturing variables in heap-allocated "upvalues"), arrays and maps with a garbage collector (or `Rc` plus cycle collection), a REPL, better error recovery (reporting several errors per run), static types with inference, and a register-based VM or a JIT. *Crafting Interpreters* by Robert Nystrom covers most of these in depth and translates naturally to Rust.
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: No book in this set builds a language, but each has a piece that this project uses.
@@ -1223,12 +1223,7 @@ trpl | contributes the state of mind: enums for alternatives, `Box` for trees, t
 progrust | shows how a whole JSON document fits into one small enum, and how the compiler lays it out.
 inaction | runs a program on a hand-made processor, the closest relative of our virtual machine (Module 33 here).
 rustaceans | explains the interface questions that appear once your language is a library.
+effective | Types that describe your syntax exactly *(Item 1)*
+perfbook | Small tokens and tree nodes are fast ones *(Type Sizes)*
 differ: The standard text on this subject is *Crafting Interpreters* by Robert Nystrom, free online, with code in Java and C. After this module you can follow it and write everything in Rust.
-:::
-
-**Further reading on this topic**
-
-:::books
-effective | Item 1 | Types that describe your syntax exactly
-perfbook | Type Sizes | Small tokens and tree nodes are fast ones
 :::

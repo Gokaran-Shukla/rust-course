@@ -814,19 +814,14 @@ population first changed at generation 52
 ```
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: `if`, `match` and loops produce values, and `match` makes you handle every case.
 trpl | starts with the guessing game and explains control flow afterwards.
 progrust | treats the whole expression language in one chapter, with a table of precedence.
 inaction | uses the loops to draw the Mandelbrot set and then to write a small `grep`.
+rbe | Every form, runnable *(Flow of Control)*
+cmdline | Exit codes and tests for tiny programs *(Chapter 1)*
 differ: The first book teaches `loop`, `while` and `for` in that order. The third starts with `for`, because that is what you'll write most.
-:::
-
-**Further reading on this topic**
-
-:::books
-rbe | Flow of Control | Every form, runnable
-cmdline | Chapter 1 | Exit codes and tests for tiny programs
 :::

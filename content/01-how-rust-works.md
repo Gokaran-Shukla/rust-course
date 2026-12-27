@@ -683,19 +683,14 @@ TOTAL                               51.56
 **Extensions.** Raise the coffee beans' quantity to 2 so the discount line appears; add a "you saved" line; read the tax rate from a command-line argument with `std::env::args()` (Module 26).
 :::
 
-## Five books, one chapter
+## Twenty books, one chapter
 
 :::merge
 all: Rust gives you the control of C without its memory errors, and Cargo is there from the first minute.
 trpl | gets you from installation to a first Cargo project, one command at a time.
 progrust | opens with the case for the language: what undefined behaviour has cost C and C++, and how types prevent it.
 inaction | is frank about the downsides (compile times, strictness, the size of the language) and shows where Rust fits best.
+rbe | Tiny programs to run and change *(Hello World)*
+effective | Listening to Clippy, the compiler's helpful cousin *(Item 29)*
 differ: *The Rust Book* teaches by small steps, *Programming Rust* starts with a fast tour of complete programs. If the tour feels too quick, that's normal: come back to it after Module 7.
-:::
-
-**Further reading on this topic**
-
-:::books
-rbe | Hello World | Tiny programs to run and change
-effective | Item 29 | Listening to Clippy, the compiler's helpful cousin
 :::

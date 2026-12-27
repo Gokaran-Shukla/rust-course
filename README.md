@@ -1,6 +1,6 @@
 # Rust Mastery: from first program to systems programming
 
-An exhaustive, interactive, open Rust course in **35 modules (~430 hours)**. It starts at `fn main()` and works up through:
+An exhaustive, interactive, open Rust course in **37 modules (~454 hours)**. It starts at `fn main()` and works up through:
 
 - how data sits in memory, and **ownership, borrowing and lifetimes** explained through stack-and-heap diagrams;
 - enums and pattern matching, error handling, collections, traits and generics, closures and iterators, and smart pointers;
@@ -37,7 +37,7 @@ An exhaustive, interactive, open Rust course in **35 modules (~430 hours)**. It 
   - a C-compatible library, a `json!` macro, compile-time dimensional analysis and a crash-safe checkpoint store;
   - **Ferrite**, a complete language with lexer, Pratt parser, bytecode compiler and VM;
   - a production-style CLI tool;
-  - a memory-model explorer, a lock-free ring buffer, an HTTP service, a crash-safe key-value store, a CHIP-8 emulator, a global allocator and an editor core with undo.
+  - a memory-model explorer, a lock-free ring buffer, an HTTP service, a crash-safe key-value store, a CHIP-8 emulator, a global allocator, an editor core with undo, an async runtime and a dungeon that plays itself.
 - **Practice Arena:** random exams drawn from the whole course, plus a personal review deck of the questions you got wrong.
 - **Usability:** progress tracking (stored locally), full-text search, dark mode, keyboard shortcuts (`/` to search, `n`/`p` for the next or previous module), a cheat sheet and print-friendly pages.
 - **Everything is verified.** `tools/check.py` checks the whole course with rustc:
@@ -46,19 +46,13 @@ An exhaustive, interactive, open Rust course in **35 modules (~430 hours)**. It 
   - every exercise's solution must pass its tests, and every starter must compile and fail them;
   - every line reference in the explanations must point to a real line of the solution.
 
-## New in this edition: five books, one course
+## Twenty books, one course
 
-Every module now merges what five standard books teach about its topic:
+Every module merges what twenty books teach about its topic. The first five are the backbone: *The Rust Programming Language*, *Programming Rust*, *Rust for Rustaceans*, *Rust Atomics and Locks* and *Rust in Action*. The others are *Effective Rust*, the *Rustonomicon*, *Rust by Example*, the *Async Book*, the *Rust Performance Book*, *The Little Book of Rust Macros*, *Command-Line Rust*, *Zero to Production in Rust*, *Asynchronous Programming in Rust* (Samson), *Hands-on Rust*, *Code Like a Pro in Rust*, *The Embedded Rust Book*, *Too Many Linked Lists*, *Rust Design Patterns* and *Refactoring to Rust*.
 
-1. *The Rust Programming Language* (Klabnik, Nichols, Krycho; free online)
-2. *Programming Rust* (Blandy, Orendorff, Tindall)
-3. *Rust for Rustaceans* (Gjengset)
-4. *Rust Atomics and Locks* (Bos; free online)
-5. *Rust in Action* (McNamara)
-
-- Each module ends with **Five books, one chapter**: what the books agree on, what each one adds, and where they differ.
-- The page [Five books, one course](https://gokaran-shukla.github.io/rust-course/five-books.html) maps every chapter of all five to the sections here.
-- **Part VI** adds seven modules on topics that mainly one of them covers: atomics and memory ordering, building your own locks, a web server, a storage engine, an emulator with clocks and signals, `no_std` and allocators, and design patterns.
+- Each module ends with **Twenty books, one chapter**: what the books agree on, what each one adds, and where they differ.
+- The page [Twenty books, one course](https://gokaran-shukla.github.io/rust-course/book-map.html) maps their chapters to the sections here.
+- **Part VI** adds nine modules on topics that mainly one of them covers: atomics and memory ordering, building your own locks, a web server, a storage engine, an emulator with clocks and signals, `no_std` and allocators, design patterns, an async runtime, and game worlds.
 - **Easier to start:** plain-words introductions, tap-to-explain vocabulary, a *First reading only* switch, reading times, and a one-page summary in every module.
 
 The text, programs and exercises are original. The books were consulted through their published tables of contents, and nothing is copied from them.
@@ -102,6 +96,8 @@ The text, programs and exercises are original. The books were consulted through 
 | 33 | ★ Close to the Machine: A Processor, Clocks, Signals and Processes | VI |
 | 34 | ★ Without an Operating System: no_std, Allocators and Kernels | VI |
 | 35 | ★ Objects, Patterns and the Shape of Good Rust | VI |
+| 36 | An Async Runtime from Scratch | VI |
+| 37 | Worlds in Motion: Entities, Dungeons and Games | VI |
 
 ## Repository layout
 
