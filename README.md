@@ -12,6 +12,17 @@ An exhaustive, interactive, open Rust course in **37 modules (~454 hours)**. It 
 
 **▶ Open the course website: https://gokaran-shukla.github.io/rust-course/**
 
+## Friendly ways in
+
+| You … | Go to |
+|---|---|
+| have never programmed | [Gentle Start](https://gokaran-shukla.github.io/rust-course/start.html): 14 short lessons in everyday language, up to a first real program |
+| know another language | [Phrasebook](https://gokaran-shukla.github.io/rust-course/phrasebook.html): from Python, C++, Java and JavaScript |
+| want to practise | [Drills](https://gokaran-shukla.github.io/rust-course/drills.html): 54 small tasks with tests and explained solutions |
+| are building something | [Cookbook](https://gokaran-shukla.github.io/rust-course/cookbook.html): 65 ready answers to "how do I …?" |
+| have an error message | [Error Clinic](https://gokaran-shukla.github.io/rust-course/errors.html): 66 errors and panics in plain words, broken and repaired |
+| don't know which type to take | [Chooser](https://gokaran-shukla.github.io/rust-course/chooser.html): two questions, one recommendation |
+
 ## What makes it different
 
 - **Run and edit every example in your browser.** Code runs on the official Rust Playground (stable, edition 2024). The page shows the compiler's errors and warnings, the program's output and its exit status. A **🔬 Miri** switch runs code under Miri, which detects undefined behaviour in `unsafe` code. Examples that are *meant* not to compile are labelled with their error code, so you learn to read rustc's diagnostics. Examples using popular crates (serde, rayon, tokio, anyhow, thiserror) run too, because the Playground provides them.

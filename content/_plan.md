@@ -11,6 +11,8 @@ The course runs to about **454 hours** and is deliberately **unequal**. What mak
 | V · Capstone and Practice | 27–28 | Expert | 26 h | 6% |
 | VI · The Complete Picture | 29–37 | Expert | 118 h | 26% |
 
+**Never programmed, or Rust seemed too hard?** Begin with the [Gentle Start](start.html): 14 short lessons in everyday language. Afterwards the modules below will feel familiar. For practice in between there are the [Drills](drills.html), and for red messages the [Error Clinic](errors.html).
+
 **New to Rust? Take the short way first.** Open the contents of a module and choose *First reading only*. The advanced sections fold away, and Modules 1–16 take roughly half the time. Come back for the rest once you've written a few programs of your own. The nine modules of Part VI are independent of each other: pick the ones you like.
 
 **Choose a pace**

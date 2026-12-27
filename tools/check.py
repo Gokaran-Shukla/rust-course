@@ -197,6 +197,8 @@ def check_ex(args):
 def main():
     pat = sys.argv[1] if len(sys.argv) > 1 else "*"
     files = sorted((ROOT / "content").glob(f"{pat}.md"))
+    if pat == "*":                                          # everything: also the Gentle Start and the helper pages
+        files += sorted((ROOT / "content" / "start").glob("*.md")) + sorted((ROOT / "content" / "extra").glob("*.md"))
     bjobs, ejobs, warns = [], [], []
     for f in files:
         text = f.read_text()

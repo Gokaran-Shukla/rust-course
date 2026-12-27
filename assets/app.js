@@ -509,7 +509,7 @@
       box.innerHTML = res.slice(0, 12).map(({ d }) => {
         const i = d.x.toLowerCase().indexOf(terms[0]);
         const snip = escapeHtml(d.x.slice(Math.max(0, i - 50), i + 110)).replace(rx, "<mark>$1</mark>");
-        return `<a class="sr" href="${ROOT}modules/${d.m}.html${d.s ? "#" + d.s : ""}"><span class="sr-mod">${escapeHtml(d.mt)}</span><b>${escapeHtml(d.t)}</b><span class="sr-snip">…${snip}…</span></a>`;
+        return `<a class="sr" href="${ROOT}${d.u || "modules/" + d.m + ".html"}${d.s ? "#" + d.s : ""}"><span class="sr-mod">${escapeHtml(d.mt)}</span><b>${escapeHtml(d.t)}</b><span class="sr-snip">…${snip}…</span></a>`;
       }).join("");
       box.hidden = false;
     }

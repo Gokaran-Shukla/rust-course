@@ -48,7 +48,7 @@ import hashlib as _hashlib
 def _asset_version() -> str:
     h = _hashlib.sha1()
     base = Path(__file__).resolve().parent.parent
-    for f in sorted(list((base / "assets").glob("*")) + list((base / "content").glob("*.md"))):
+    for f in sorted(list((base / "assets").glob("*")) + list((base / "content").rglob("*.md"))):
         if f.is_file():
             h.update(f.read_bytes())
     return h.hexdigest()[:10]
@@ -757,10 +757,11 @@ def page(title: str, body: str, nav: str, depth: str = "", extra_head: str = "",
     <div id="search-results" class="search-results" hidden></div>
   </div>
   <nav class="top-links">
-    <a href="{depth}book-map.html">Book Map</a>
-    <a href="{depth}glossary.html">Glossary</a>
+    <a href="{depth}start.html">Gentle Start</a>
+    <a href="{depth}drills.html">Drills</a>
+    <a href="{depth}cookbook.html">Cookbook</a>
+    <a href="{depth}errors.html">Error Clinic</a>
     <a href="{depth}playground.html">Playground</a>
-    <a href="{depth}arena.html">Practice Arena</a>
     <a href="{depth}progress.html">Progress</a>
   </nav>
   <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
@@ -776,8 +777,14 @@ def page(title: str, body: str, nav: str, depth: str = "", extra_head: str = "",
 <script src="{depth}assets/memviz.js?v={ASSET_VER}" defer></script>
 <script src="{depth}assets/widgets.js?v={ASSET_VER}" defer></script>
 <script src="{depth}assets/app.js?v={ASSET_VER}" defer></script>
+<script src="{depth}assets/chooser.js?v={ASSET_VER}" defer></script>
+<script src="{depth}assets/extra.js?v={ASSET_VER}" defer></script>
 </body>
 </html>"""
+
+
+FRIENDLY = [("start", "🌱 Gentle Start", "never programmed? 14 short lessons"), ("drills", "🏋 Drills", "small tasks with solutions"), ("cookbook", "🍳 Cookbook", "how do I …?"),
+            ("errors", "🩺 Error Clinic", "what does this message mean?"), ("phrasebook", "🗣 Phrasebook", "from Python, C++, Java, JS"), ("chooser", "🧭 Chooser", "which type should I take?")]
 
 
 def sidebar(modules: list[dict], active: str, depth: str) -> str:
@@ -790,7 +797,8 @@ def sidebar(modules: list[dict], active: str, depth: str) -> str:
         items.append(f'<li class="{cls}"><a href="{depth}modules/{m["id"]}.html" data-mod="{m["id"]}">'
                      f'<span class="mnum">{m["num"]}</span><span class="mtitle">{esc(m["title"])}</span>'
                      f'<span class="mprog" data-mod="{m["id"]}"></span></a></li>')
-    return (f'<div class="side-head">Course modules</div><ol class="modlist">{"".join(items)}</ol>'
+    first = "".join(f'<a href="{depth}{u}.html"><b>{t}</b><span>{d}</span></a>' for u, t, d in FRIENDLY)
+    return (f'<div class="side-head">Friendly ways in</div><div class="side-friendly">{first}</div><div class="side-head">Course modules</div><ol class="modlist">{"".join(items)}</ol>'
             f'<div class="side-foot"><a href="{depth}index.html#plan">Study plan</a> · '
             f'<a href="{depth}cheatsheet.html">Cheat sheet</a> · <a href="{depth}glossary.html">Glossary</a> · '
             f'<a href="{depth}book-map.html">Book map</a> · <a href="{depth}bookshelf.html">Bookshelf</a> · <a href="{depth}playground.html">Playground</a> · '
@@ -862,6 +870,81 @@ def reading_minutes(sec: str) -> int:
     words = len(text_of(prose).split())
     return max(1, round(words / 180 + 1.0 * sec.count('<div class="quiz"') + 12 * sec.count('<div class="exercise"')
                         + 1.5 * sec.count('class="code runnable"') + 2 * sec.count('class="memviz"')))
+
+
+def friendly_pages(modules: list[dict], nav: str) -> tuple[list, int, dict]:
+    """The Gentle Start (content/start/) and the helper pages (content/extra/)."""
+    docs, counts = [], {}
+    (OUT / "start").mkdir()
+    lessons = []
+    for f in sorted((CONTENT / "start").glob("*.md")):
+        meta, body = parse_frontmatter(f.read_text())
+        lessons.append({"id": f.stem, "num": int(f.stem[:2]), **meta, "body": body})
+    for i, l in enumerate(lessons):
+        r = Renderer("start-" + l["id"])
+        h = r.render(l["body"])
+        h = re.sub(r"<h2>(.*?)</h2>", lambda m: f'<h2 id="{slugify(m.group(1))}">{m.group(1)}</h2>', h)
+        docs.append({"u": f'start/{l["id"]}.html', "mt": f'Gentle Start {l["num"]}', "s": "", "t": l["title"], "x": text_of(h)[:2500]})
+        pn = (f'<a class="prev" href="{lessons[i - 1]["id"]}.html">← {lessons[i - 1]["title"]}</a>' if i else '<a class="prev" href="../start.html">← All lessons</a>')
+        pn += (f'<a class="next" href="{lessons[i + 1]["id"]}.html">{lessons[i + 1]["title"]} →</a>' if i + 1 < len(lessons) else f'<a class="next" href="../modules/{modules[0]["id"]}.html">On to Module 1 →</a>')
+        dots = "".join(f'<a class="{"on" if k == i else ""}" href="{q["id"]}.html" title="{esc(q["title"])}" data-lesson="{q["id"]}">{q["num"]}</a>' for k, q in enumerate(lessons))
+        body = (f'<article class="module gentle" data-lesson-id="{l["id"]}"><div class="ls-dots">{dots}</div><div class="module-hero"><div class="kicker">Gentle Start · Lesson {l["num"]} of {len(lessons)} <span class="pill">⏱ {l["time"]}</span></div>'
+                f'<h1>{esc(l["title"])}</h1><p class="idea"><b>The idea:</b> {md_inline(l["idea"])}</p></div>{add_tooltips(h)}'
+                f'<div class="module-done"><button class="btn ls-done" data-lesson="{l["id"]}">I\'ve done this lesson ✓</button></div><nav class="prevnext">{pn}</nav></article>')
+        (OUT / "start" / f'{l["id"]}.html').write_text(page(l["title"], body, nav_depth(modules), "../", page_id="lesson"))
+    cards = "".join(f'<a class="ls-card" href="start/{l["id"]}.html" data-lesson="{l["id"]}"><b>{l["num"]}. {esc(l["title"])}</b><span>{md_inline(l["idea"])}</span><span class="muted small">{l["time"]}</span></a>' for l in lessons)
+    (OUT / "start.html").write_text(page("Gentle Start", f"""<h1>🌱 Gentle Start</h1>
+<p class="lede">Never written a program? Or tried Rust and given up? Begin here. {len(lessons)} short lessons, one idea each, in everyday language. All you need is this page: the programs run in your browser.</p>
+<p>One or two lessons a day, and in a week or two you'll have written your first real program. Every lesson has something to run, something to change, a question and a small exercise with an explained solution.</p>
+<div class="ls-cards">{cards}</div>
+<p>You already know another language? Then the <a href="phrasebook.html">Phrasebook</a> is quicker. You want all the details? Start with <a href="modules/{modules[0]["id"]}.html">Module 1</a>.</p>""", nav, "", page_id="start"))
+
+    META = {"errors": ("🩺 Error Clinic", "Error Clinic", "Filter: type E0382, or a word such as moved, borrowed, usize"), "cookbook": ("🍳 Cookbook", "Cookbook", "Filter: type sort, file, random …"),
+            "drills": ("🏋 Drills", "Drills", "Filter: type prime, text, ★★★ …"), "phrasebook": ("🗣 Phrasebook", "Phrasebook", ""), "chooser": ("🧭 Chooser", "Chooser", "")}
+    for key, (head, title, flt) in META.items():
+        r = Renderer(key)
+        h = r.render((CONTENT / "extra" / f"{key}.md").read_text())
+        toc = []
+        h = re.sub(r"<h2>(.*?)</h2>", lambda m: toc.append(m.group(1)) or f'<h2 id="{slugify(m.group(1))}">{m.group(1)}</h2>', h)
+        n = 0
+        if key in ("errors", "cookbook"):                       # each h3 section becomes a collapsible entry
+            parts = re.split(r"(?=<h3>|<h2 id)", h)
+            out, seen = [], {}
+            for part in parts:
+                m = re.match(r"<h3>(.*?)</h3>(.*)", part, re.S)
+                if not m:
+                    out.append(part); continue
+                n += 1
+                sid = slugify(text_of(m.group(1)))
+                seen[sid] = seen.get(sid, 0) + 1
+                sid += f"-{seen[sid]}" if seen[sid] > 1 else ""
+                docs.append({"u": f"{key}.html", "mt": title, "s": sid, "t": text_of(m.group(1)), "x": text_of(m.group(2))[:1200]})
+                out.append(f'<details class="xitem" id="{sid}"><summary>{m.group(1)}</summary><div class="xbody">{m.group(2)}</div></details>')
+            h = "".join(out)
+        elif key == "drills":
+            chunks = re.split(r'(?=<div class="exercise")', h)
+            out = [chunks[0]]
+            for c in chunks[1:]:
+                tail = ""
+                k = c.find("<h2 id")
+                if k >= 0:
+                    c, tail = c[:k], c[k:]
+                t = re.search(r'class="ex-title">(.*?)</span>', c).group(1)
+                eid = re.search(r'data-eid="(.*?)"', c).group(1)
+                n += 1
+                docs.append({"u": "drills.html", "mt": "Drills", "s": eid, "t": html.unescape(t), "x": text_of(c)[:900]})
+                out.append(f'<details class="xitem drill" id="{eid}"><summary>{t} <span class="dr-ok" data-eid="{eid}"></span></summary><div class="xbody">{c}</div></details>{tail}')
+            h = "".join(out)
+        counts[key] = n
+        jump = '<p class="xjump">' + " ".join(f'<a class="chap" href="#{slugify(t)}">{t}</a>' for t in toc) + "</p>" if len(toc) > 2 else ""
+        bar = (f'<div class="xbar"><input class="gl-filter xfilter" type="search" placeholder="{flt}" aria-label="Filter"><span class="xcount muted small">{n} entries</span></div>' if flt else "")
+        intro, sep, rest = h.partition("<h2 id")
+        (OUT / f"{key}.html").write_text(page(title, f'<article class="module" data-extra="{key}"><h1>{head}</h1>{intro}{bar}{jump}{sep}{rest}</article>', nav, "", page_id=key))
+    return docs, len(lessons), counts
+
+
+def nav_depth(modules: list[dict]) -> str:
+    return sidebar(modules, "", "../")
 
 
 def build() -> None:
@@ -965,6 +1048,11 @@ def build() -> None:
     (OUT / "assets" / "quizbank.js").write_text("window.CM_QUIZBANK=" + json.dumps(quizbank, ensure_ascii=False) + ";\n")
 
     nav = sidebar(modules, "", "")
+    extra_docs, n_lessons, counts = friendly_pages(modules, nav)
+    search_docs.extend(extra_docs)
+    (OUT / "assets" / "search-index.js").write_text(
+        "window.CM_SEARCH=" + json.dumps(search_docs, ensure_ascii=False) + ";\n"
+        "window.CM_MANIFEST=" + json.dumps(manifest, ensure_ascii=False) + ";\n")
     cards, last_part = [], None
     for m in manifest:
         if m["part"] and m["part"] != last_part:
@@ -985,6 +1073,16 @@ def build() -> None:
     <a class="btn ghost big" href="playground.html">Open the playground</a>
   </div>
   <div class="hero-stats" id="hero-stats"></div>
+</section>
+<h2 class="section-title">Where are you starting from?</h2>
+<section class="ways">
+  <a href="start.html"><b>🌱 I've never programmed</b><span>{n_lessons} short lessons in everyday language, up to your first real program.</span></a>
+  <a href="phrasebook.html"><b>🗣 I know another language</b><span>Python, C++, Java or JavaScript on the left, Rust on the right.</span></a>
+  <a href="modules/{modules[0]['id']}.html"><b>📚 I want to understand it all</b><span>{len(modules)} modules from the first program to your own database and async runtime.</span></a>
+  <a href="drills.html"><b>🏋 I want to practise</b><span>{counts['drills']} small tasks, sorted by topic and difficulty, solutions explained line by line.</span></a>
+  <a href="cookbook.html"><b>🍳 I'm building something</b><span>{counts['cookbook']} ready answers to "how do I …?".</span></a>
+  <a href="errors.html"><b>🩺 I have an error message</b><span>{counts['errors']} errors in plain words, with the broken and the repaired program.</span></a>
+  <a href="chooser.html"><b>🧭 I don't know which type to take</b><span>Answer two questions, get a recommendation.</span></a>
 </section>
 <section class="features">
   <div><b>▶ Compile & run</b><span>Real rustc on the Rust Playground, plus 🔬 Miri for unsafe code.</span></div>
